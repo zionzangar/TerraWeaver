@@ -1,0 +1,126 @@
+name: TerraWeaver Windows alpha
+on:
+  push:
+    branches: [main]
+    paths: ['terraweaver.patch.gz', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terraweaver-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: aL1-robot/terrain3d_scatter
+          ref: 06bd45bec5dfc8987074eebcbd1b379c60127f6b
+          path: upstream
+      - run: |
+          gzip -dc terraweaver.patch.gz > terraweaver.patch
+          cd upstream
+          git apply --check ../terraweaver.patch
+          git apply ../terraweaver.patch
+          python3 tests/locale_test.py
+          python3 tests/delimiter_test.py
+          g++ -O2 -std=c++17 -pthread tests/core_test.cpp -o /tmp/core_test
+          /tmp/core_test
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [template_debug, template_release]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: aL1-robot/terrain3d_scatter
+          ref: 06bd45bec5dfc8987074eebcbd1b379c60127f6b
+          path: upstream
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Apply and test changes
+        shell: bash
+        run: |
+          python -c "import gzip,pathlib; pathlib.Path('terraweaver.patch').write_bytes(gzip.decompress(pathlib.Path('terraweaver.patch.gz').read_bytes()))"
+          cd upstream
+          git apply --check ../terraweaver.patch
+          git apply ../terraweaver.patch
+          python tests/locale_test.py
+          python tests/delimiter_test.py
+      - run: python -m pip install scons
+      - name: Configure SCons cache
+        shell: pwsh
+        working-directory: upstream
+        run: |
+          $cache = Join-Path $env:RUNNER_TEMP 'terraweaver-scons'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          "TW_CACHE=$cache" >> $env:GITHUB_ENV
+          "TW_TOOLCHAIN=$env:ImageOS-$env:ImageVersion-$(python -c 'import SCons; print(SCons.__version__)')" >> $env:GITHUB_ENV
+          @'
+          from pathlib import Path
+          p = Path("SConstruct")
+          s = p.read_text(encoding="utf8")
+          p.write_text(s.replace("import os", "import os\nCacheDir(os.environ['TW_CACHE'])", 1), encoding="utf8")
+          '@ | python -
+      - uses: actions/cache@v5
+        with:
+          path: ${{ env.TW_CACHE }}
+          key: tw-scons-v1-${{ runner.os }}-${{ env.TW_TOOLCHAIN }}-06bd45b-${{ matrix.target }}-${{ github.sha }}
+          restore-keys: tw-scons-v1-${{ runner.os }}-${{ env.TW_TOOLCHAIN }}-06bd45b-${{ matrix.target }}-
+      - name: Build
+        shell: pwsh
+        working-directory: upstream
+        run: |
+          $jobs = [Math]::Max(1, [Math]::Min(8, [Environment]::ProcessorCount))
+          scons platform=windows arch=x86_64 target=${{ matrix.target }} api_version=4.7 -j$jobs --cache-show
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bin-${{ matrix.target }}
+          path: upstream/project/addons/terrain3d_scatter/bin/*.dll
+          if-no-files-found: error
+      - name: Prepare addon
+        if: matrix.target == 'template_debug'
+        shell: pwsh
+        run: |
+          Copy-Item upstream/LICENSE,upstream/README.md upstream/project/addons/terrain3d_scatter
+          Copy-Item README.md upstream/project/addons/terrain3d_scatter/TerraWeaver.md
+          Copy-Item branding/terraweaver.svg upstream/project/addons/terrain3d_scatter/terraweaver.svg
+      - uses: actions/upload-artifact@v6
+        if: matrix.target == 'template_debug'
+        with:
+          name: addon-base
+          path: upstream/project/addons/terrain3d_scatter/**
+          if-no-files-found: error
+  package:
+    needs: [verify, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: addon-base
+          path: dist/addons/terrain3d_scatter
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: bin-*
+          merge-multiple: true
+          path: dist/addons/terrain3d_scatter/bin
+      - run: |
+          test -f dist/addons/terrain3d_scatter/bin/libterrain3d_scatter.windows.template_debug.x86_64.dll
+          test -f dist/addons/terrain3d_scatter/bin/libterrain3d_scatter.windows.template_release.x86_64.dll
+          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.1_Windows.zip addons)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TerraWeaver-0.1.0-alpha.1-Windows
+          path: TerraWeaver_0.1.0-alpha.1_Windows.zip
+          if-no-files-found: error
