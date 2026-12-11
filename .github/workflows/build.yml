@@ -2,7 +2,7 @@ name: TerraWeaver Windows alpha
 on:
   push:
     branches: [main]
-    paths: ['terraweaver.patch.gz', '.github/workflows/build.yml']
+    paths: ['terraweaver.patch.gz']
   workflow_dispatch:
 permissions:
   contents: read
@@ -109,14 +109,16 @@ jobs:
           path: upstream/project/addons/terrain3d_scatter/**
           if-no-files-found: error
   package:
+    permissions:
+      contents: write
     needs: [verify, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: addon-base
           path: dist/addons/terrain3d_scatter
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           pattern: bin-*
           merge-multiple: true
@@ -130,3 +132,19 @@ jobs:
           name: TerraWeaver-0.1.0-alpha.2-Windows
           path: TerraWeaver_0.1.0-alpha.2_Windows.zip
           if-no-files-found: error
+      - name: Publish Windows alpha release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          file=$(find . -maxdepth 1 -name 'TerraWeaver_*_Windows.zip' -print -quit)
+          test -n "$file"
+          version=${file#./TerraWeaver_}
+          version=${version%_Windows.zip}
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; not replacing existing binaries."
+          else
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "TerraWeaver $version" --notes "Windows x86_64 / Godot 4.7. Development alpha; interactive validation pending." --prerelease
+          fi

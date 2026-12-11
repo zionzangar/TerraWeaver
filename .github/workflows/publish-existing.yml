@@ -1,0 +1,36 @@
+name: Publish existing TerraWeaver alphas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-existing.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish verified alpha.1 and alpha.2 without rebuilding
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish() {
+            local version="$1" run="$2" sha="$3"
+            local tag="v$version"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag exists; no replacement"
+              return
+            fi
+            mkdir -p "$version"
+            gh run download "$run" -n "TerraWeaver-$version-Windows" -D "$version"
+            local file="$version/TerraWeaver_${version}_Windows.zip"
+            test -s "$file"
+            unzip -t "$file"
+            gh release create "$tag" "$file" --target "$sha" --title "TerraWeaver $version" --notes "Windows x86_64 / Godot 4.7. Successfully built development alpha; interactive validation pending." --prerelease
+          }
+          publish 0.1.0-alpha.1 48848339075 5d41521e93eec15a61b25068e778a278929ce74f
+          publish 0.1.0-alpha.2 48863534403 8fb0e7c450502d257bba2d8911334e69cc228b43
