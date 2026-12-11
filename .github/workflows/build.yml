@@ -124,9 +124,9 @@ jobs:
       - run: |
           test -f dist/addons/terrain3d_scatter/bin/libterrain3d_scatter.windows.template_debug.x86_64.dll
           test -f dist/addons/terrain3d_scatter/bin/libterrain3d_scatter.windows.template_release.x86_64.dll
-          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.1_Windows.zip addons)
+          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.2_Windows.zip addons)
       - uses: actions/upload-artifact@v6
         with:
-          name: TerraWeaver-0.1.0-alpha.1-Windows
-          path: TerraWeaver_0.1.0-alpha.1_Windows.zip
+          name: TerraWeaver-0.1.0-alpha.2-Windows
+          path: TerraWeaver_0.1.0-alpha.2_Windows.zip
           if-no-files-found: error
