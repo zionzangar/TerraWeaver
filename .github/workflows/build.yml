@@ -72,10 +72,10 @@ jobs:
           s = p.read_text(encoding="utf8")
           p.write_text(s.replace("import os", "import os\nCacheDir(os.environ['TW_CACHE'])", 1), encoding="utf8")
           '@ | python -
-      - uses: actions/cache@v5
+      - uses: actions/cache/restore@v5
+        id: scons-cache
         with:
           path: ${{ env.TW_CACHE }}
-          save-always: true
           key: tw-scons-v1-${{ runner.os }}-${{ env.TW_TOOLCHAIN }}-06bd45b-${{ matrix.target }}-${{ github.sha }}
           restore-keys: tw-scons-v1-${{ runner.os }}-${{ env.TW_TOOLCHAIN }}-06bd45b-${{ matrix.target }}-
       - name: Build
@@ -83,8 +83,13 @@ jobs:
         working-directory: upstream
         run: |
           $jobs = [Math]::Max(1, [Math]::Min(8, [Environment]::ProcessorCount))
-          scons platform=windows arch=x86_64 target=${{ matrix.target }} api_version=4.7 -j $jobs --cache-show
+          scons platform=windows arch=x86_64 target=${{ matrix.target }} api_version=4.7 -j $jobs --keep-going --cache-show
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/cache/save@v5
+        if: always() && steps.scons-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.TW_CACHE }}
+          key: ${{ steps.scons-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v6
         with:
           name: bin-${{ matrix.target }}
