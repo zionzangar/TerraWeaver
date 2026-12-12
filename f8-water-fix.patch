@@ -1,0 +1,107 @@
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -958,6 +958,13 @@
+ 	if (!mesh_instance.is_valid()) return;
+ 	if (RenderingServer *rs = RenderingServer::get_singleton()) rs->free_rid(mesh_instance);
+ 	mesh_instance = RID();
++	displayed_surface_material.unref();
++}
++
++static bool has_usable_surface_material(const Ref<Material> &p_material) {
++	if (p_material.is_null()) return false;
++	const Ref<ShaderMaterial> shader_material = p_material;
++	return shader_material.is_null() || shader_material->get_shader().is_valid();
+ }
+ 
+ void TerraWeaverPath::show_mesh() {
+@@ -968,6 +975,15 @@
+ 	const Ref<ArrayMesh> shown = live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) : surface_mesh;
+ 	const bool on = mesh_type != 0 && get_enabled() && shown.is_valid();
+ 	rs->instance_set_base(mesh_instance, on ? shown->get_rid() : RID());
++	displayed_surface_material.unref();
++	if (on && shown->get_surface_count() > 0) {
++		displayed_surface_material = shown->surface_get_material(0);
++		if (!has_usable_surface_material(displayed_surface_material)) displayed_surface_material = surface_material();
++		// The editor can reload the cached ArrayMesh from its geometry-only file after play stops.
++		// Keep the material on the rendering instance, whose lifetime is independent of that reload.
++		const RID material_rid = displayed_surface_material.is_valid() ? displayed_surface_material->get_rid() : RID();
++		rs->instance_set_surface_override_material(mesh_instance, 0, material_rid);
++	}
+ 	rs->instance_geometry_set_cast_shadows_setting(mesh_instance, mesh_cast_shadows ? RenderingServer::SHADOW_CASTING_SETTING_ON : RenderingServer::SHADOW_CASTING_SETTING_OFF);
+ 	rs->instance_set_visible(mesh_instance, on && is_visible_in_tree());
+ 	push_water_params();
+@@ -1035,9 +1051,7 @@
+ 	}
+ 	if (!mesh_instance.is_valid() || mesh_type != 2) return;
+ 	// only for a material that uses this addon's water shader (its instance uniforms); other materials are left alone
+-	const Ref<ArrayMesh> shown = live_mesh.is_valid() ? live_mesh : surface_mesh;
+-	Ref<Material> mat = shown.is_valid() && shown->get_surface_count() > 0 ? shown->surface_get_material(0) : Ref<Material>();
+-	Ref<ShaderMaterial> sm = mat;
++	const Ref<ShaderMaterial> sm = displayed_surface_material;
+ 	if (sm.is_null() || sm->get_shader().is_null() || !sm->get_shader()->get_code().contains("flow_speed_mult")) return;
+ 	RenderingServer *rs = RenderingServer::get_singleton();
+ 	auto set = [&](const char *p_name, const Variant &p_value) { rs->instance_geometry_set_shader_parameter(mesh_instance, p_name, p_value); };
+@@ -1254,7 +1268,7 @@
+ }
+ 
+ void TerraWeaverPath::restore_mesh_material() {
+-	if (surface_mesh.is_null() || surface_mesh->get_surface_count() == 0 || surface_mesh->surface_get_material(0).is_valid()) return;
++	if (surface_mesh.is_null() || surface_mesh->get_surface_count() == 0 || has_usable_surface_material(surface_mesh->surface_get_material(0))) return;
+ 	surface_mesh->surface_set_material(0, surface_material());
+ }
+ 
+@@ -1283,10 +1297,9 @@
+ 		show_mesh();
+ 	}
+ 	DirAccess::make_dir_recursive_absolute(path.get_base_dir());
+-	const Ref<Material> mat = surface_mesh->get_surface_count() > 0 ? surface_mesh->surface_get_material(0) : Ref<Material>();
+-	if (mat.is_valid()) surface_mesh->surface_set_material(0, Ref<Material>()); // the file without it
+-	const Error e = ResourceSaver::get_singleton()->save(surface_mesh, path, ResourceSaver::FLAG_COMPRESS);
+-	if (mat.is_valid()) surface_mesh->surface_set_material(0, mat);
++	Ref<ArrayMesh> saved_mesh = surface_mesh->duplicate();
++	if (saved_mesh.is_valid() && saved_mesh->get_surface_count() > 0) saved_mesh->surface_set_material(0, Ref<Material>());
++	const Error e = saved_mesh.is_valid() ? ResourceSaver::get_singleton()->save(saved_mesh, path, ResourceSaver::FLAG_COMPRESS) : ERR_CANT_CREATE;
+ 	if (e != OK) {
+ 		UtilityFunctions::push_warning(String("TerraWeaverPath '") + String(get_name()) + "': could not write '" + path + "'; the mesh is saved in the scene.");
+ 		return;
+@@ -1299,7 +1312,7 @@
+ 
+ // The material for the surface mesh: yours, or the default (the addon's river shader for water, plain grey for roads).
+ Ref<Material> TerraWeaverPath::surface_material() {
+-	if (mesh_material.is_valid()) return mesh_material;
++	if (has_usable_surface_material(mesh_material)) return mesh_material;
+ 	if (mesh_type <= 0 || mesh_type > 2) return Ref<Material>();
+ 	const bool water = mesh_type == 2;
+ 	if (default_material[mesh_type].is_null()) {
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -142,6 +142,7 @@
+ 	// E1: road / water surface mesh, built from the final (carved) terrain after every scatter run
+ 	int mesh_type = 0; // 0 None, 1 Road surface, 2 Water surface
+ 	Ref<Material> mesh_material; // empty = a plain default (grey road, see-through blue water)
++	Ref<Material> displayed_surface_material;
+ 	float mesh_offset = 0.04f; // road: above the ground, against z-fighting
+ 	float water_level = 1.f; // water: above the river bed (the carved centre)
+ 	float mesh_extra_width = 0.3f; // road: beyond the flat width; water: under the banks
+--- a/src/river_spray.cpp
++++ b/src/river_spray.cpp
+@@ -31,7 +31,7 @@
+ }
+ 
+ void RiverSpray::update(Node *p_parent, const Ref<ArrayMesh> &p_mesh, const Ref<PackedScene> &p_scene, float p_spacing, bool p_shown) {
+-	if (p_scene.is_null() || p_mesh.is_null() || p_mesh->get_surface_count() == 0 || !p_parent || !p_parent->is_inside_tree()) {
++	if (p_scene.is_null() || !p_scene->can_instantiate() || p_mesh.is_null() || p_mesh->get_surface_count() == 0 || !p_parent || !p_parent->is_inside_tree()) {
+ 		clear();
+ 		return;
+ 	}
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -2508,7 +2508,7 @@
+ 					", ", v->get_polygon_xz().size(), " outline points, x ", b.position.x, "..", b.position.x + b.size.x, " z ", b.position.z, "..", b.position.z + b.size.z);
+ 			if (v->get_enabled() && (v->is_scatter() || v->is_sculpt() || v->is_patch())) positive++;
+ 		}
+-		if (vols.empty())
++		if (vols.empty() && find_paths().empty())
+ 			UtilityFunctions::push_warning("TerraWeaverWorld: no TerraWeaverArea found. Add one as a CHILD of this node. Nothing scattered.");
+ 		else if (positive == 0 && !vols.empty())
+ 			UtilityFunctions::push_warning("TerraWeaverWorld: only hole, protect-terrain or disabled volumes found, so there is nowhere to scatter. Add or enable a Scatter volume.");

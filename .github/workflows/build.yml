@@ -1,8 +1,8 @@
 name: TerraWeaver Windows alpha
 on:
   push:
-    branches: [main]
-    paths: ['terraweaver.patch.gz', 'rebrand_alpha3.py', '.github/workflows/build.yml']
+    branches: [main, fix/river-water-editor-reload]
+    paths: ['terraweaver.patch.gz', 'rebrand_alpha3.py', 'f8-water-fix.patch', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,7 @@ jobs:
           git apply --check ../terraweaver.patch
           git apply ../terraweaver.patch
           python ../rebrand_alpha3.py
+          git apply ../f8-water-fix.patch
           python3 tests/locale_test.py
           python3 tests/delimiter_test.py
           g++ -O2 -std=c++17 -pthread tests/core_test.cpp -o /tmp/core_test
@@ -57,6 +58,7 @@ jobs:
           git apply --check ../terraweaver.patch
           git apply ../terraweaver.patch
           python ../rebrand_alpha3.py
+          git apply ../f8-water-fix.patch
           python tests/locale_test.py
           python tests/delimiter_test.py
       - run: python -m pip install scons
