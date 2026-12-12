@@ -1,0 +1,958 @@
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -896,6 +896,7 @@
+ 		return;
+ 	}
+ 	if (p_what == NOTIFICATION_EXIT_TREE) {
++		drag_preview_mesh.unref();
+ 		river_live::remove(this);
+ 		sound.reset(); // (its players leave with the path)
+ 		spray.reset(); // (its copies of the spray scene go)
+@@ -958,6 +959,13 @@
+ 	if (!mesh_instance.is_valid()) return;
+ 	if (RenderingServer *rs = RenderingServer::get_singleton()) rs->free_rid(mesh_instance);
+ 	mesh_instance = RID();
++	displayed_surface_material.unref();
++}
++
++static bool has_usable_surface_material(const Ref<Material> &p_material) {
++	if (p_material.is_null()) return false;
++	const Ref<ShaderMaterial> shader_material = p_material;
++	return shader_material.is_null() || shader_material->get_shader().is_valid();
+ }
+ 
+ void TerraWeaverPath::show_mesh() {
+@@ -965,9 +973,19 @@
+ 	RenderingServer *rs = RenderingServer::get_singleton();
+ 	// while rivers simulate with the live view, the one that runs them shows the water of all of them
+ 	const bool live = sim_job && is_live_previewing();
+-	const Ref<ArrayMesh> shown = live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) : surface_mesh;
++	const Ref<ArrayMesh> shown = live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) :
++			(drag_preview_mesh.is_valid() ? drag_preview_mesh : surface_mesh);
+ 	const bool on = mesh_type != 0 && get_enabled() && shown.is_valid();
+ 	rs->instance_set_base(mesh_instance, on ? shown->get_rid() : RID());
++	displayed_surface_material.unref();
++	if (on && shown->get_surface_count() > 0) {
++		displayed_surface_material = shown->surface_get_material(0);
++		if (!has_usable_surface_material(displayed_surface_material)) displayed_surface_material = surface_material();
++		// The editor can reload the cached ArrayMesh from its geometry-only file after play stops.
++		// Keep the material on the rendering instance, whose lifetime is independent of that reload.
++		const RID material_rid = displayed_surface_material.is_valid() ? displayed_surface_material->get_rid() : RID();
++		rs->instance_set_surface_override_material(mesh_instance, 0, material_rid);
++	}
+ 	rs->instance_geometry_set_cast_shadows_setting(mesh_instance, mesh_cast_shadows ? RenderingServer::SHADOW_CASTING_SETTING_ON : RenderingServer::SHADOW_CASTING_SETTING_OFF);
+ 	rs->instance_set_visible(mesh_instance, on && is_visible_in_tree());
+ 	push_water_params();
+@@ -1035,9 +1053,7 @@
+ 	}
+ 	if (!mesh_instance.is_valid() || mesh_type != 2) return;
+ 	// only for a material that uses this addon's water shader (its instance uniforms); other materials are left alone
+-	const Ref<ArrayMesh> shown = live_mesh.is_valid() ? live_mesh : surface_mesh;
+-	Ref<Material> mat = shown.is_valid() && shown->get_surface_count() > 0 ? shown->surface_get_material(0) : Ref<Material>();
+-	Ref<ShaderMaterial> sm = mat;
++	const Ref<ShaderMaterial> sm = displayed_surface_material;
+ 	if (sm.is_null() || sm->get_shader().is_null() || !sm->get_shader()->get_code().contains("flow_speed_mult")) return;
+ 	RenderingServer *rs = RenderingServer::get_singleton();
+ 	auto set = [&](const char *p_name, const Variant &p_value) { rs->instance_geometry_set_shader_parameter(mesh_instance, p_name, p_value); };
+@@ -1254,7 +1270,7 @@
+ }
+ 
+ void TerraWeaverPath::restore_mesh_material() {
+-	if (surface_mesh.is_null() || surface_mesh->get_surface_count() == 0 || surface_mesh->surface_get_material(0).is_valid()) return;
++	if (surface_mesh.is_null() || surface_mesh->get_surface_count() == 0 || has_usable_surface_material(surface_mesh->surface_get_material(0))) return;
+ 	surface_mesh->surface_set_material(0, surface_material());
+ }
+ 
+@@ -1283,10 +1299,9 @@
+ 		show_mesh();
+ 	}
+ 	DirAccess::make_dir_recursive_absolute(path.get_base_dir());
+-	const Ref<Material> mat = surface_mesh->get_surface_count() > 0 ? surface_mesh->surface_get_material(0) : Ref<Material>();
+-	if (mat.is_valid()) surface_mesh->surface_set_material(0, Ref<Material>()); // the file without it
+-	const Error e = ResourceSaver::get_singleton()->save(surface_mesh, path, ResourceSaver::FLAG_COMPRESS);
+-	if (mat.is_valid()) surface_mesh->surface_set_material(0, mat);
++	Ref<ArrayMesh> saved_mesh = surface_mesh->duplicate();
++	if (saved_mesh.is_valid() && saved_mesh->get_surface_count() > 0) saved_mesh->surface_set_material(0, Ref<Material>());
++	const Error e = saved_mesh.is_valid() ? ResourceSaver::get_singleton()->save(saved_mesh, path, ResourceSaver::FLAG_COMPRESS) : ERR_CANT_CREATE;
+ 	if (e != OK) {
+ 		UtilityFunctions::push_warning(String("TerraWeaverPath '") + String(get_name()) + "': could not write '" + path + "'; the mesh is saved in the scene.");
+ 		return;
+@@ -1299,7 +1314,7 @@
+ 
+ // The material for the surface mesh: yours, or the default (the addon's river shader for water, plain grey for roads).
+ Ref<Material> TerraWeaverPath::surface_material() {
+-	if (mesh_material.is_valid()) return mesh_material;
++	if (has_usable_surface_material(mesh_material)) return mesh_material;
+ 	if (mesh_type <= 0 || mesh_type > 2) return Ref<Material>();
+ 	const bool water = mesh_type == 2;
+ 	if (default_material[mesh_type].is_null()) {
+@@ -1331,6 +1346,7 @@
+ 
+ void TerraWeaverPath::rebuild_surface_mesh() {
+ 	if (!is_inside_tree()) return;
++	if (!preview_build) drag_preview_mesh.unref();
+ 	ensure_mesh_node();
+ 	if (sim_active && mesh_type == 2 && get_enabled() && surface_mesh.is_valid()) {
+ 		// P4: the simulated water stays; if what it was made for changed, it is flagged (and re-run if asked)
+@@ -1363,6 +1379,7 @@
+ 		return;
+ 	}
+ 	TerraWeaverWorld *ts = get_scatter();
++	const bool preview_carve = preview_build && carve && ts && ts->get_auto_update() && !ts->get_pause_updates();
+ 	PackedVector3Array cl = get_centerline(std::max(0.25f, mesh_spacing)); // water: falls add rows (further down)
+ 	int n = cl.size();
+ 	if (n < 2) {
+@@ -1411,7 +1428,7 @@
+ 	if (water) {
+ 		for (int i = 0; i < n; i++) {
+ 			const float fb = cl[i].y - get_surface_offset();
+-			if (preview_build) { // P6: dragging: the channel isn't carved here yet; the bed it will get
++			if (preview_carve) { // P6: the channel isn't carved here yet; show the bed it will get
+ 				const float base = ts ? ts->get_base_height(Vector3(cl[i].x, 0.f, cl[i].z)) : NAN;
+ 				bed[i] = (std::isfinite(base) ? base : fb) - depth;
+ 				lvl[i] = bed[i] + water_level;
+@@ -1427,6 +1444,8 @@
+ 		sc::smooth_heights(dm, std::max(1, (int)std::lround(4.f / std::max(0.05f, mesh_spacing))));
+ 		for (int i = 0; i < n; i++) lvl[i] += dm[i];
+ 	}
++	float junction_start = 1e30f;
++	float junction_level = 0.f;
+ 	if (water && is_branch()) {
+ 		// A branch joins its main river without a simulation: near the junction its level eases into the main river's
+ 		// level there, and inside the main river's water it runs a few cm under the main surface (the main water,
+@@ -1458,10 +1477,38 @@
+ 				main_lvl = sl[std::min(sl.size() - 1, (int64_t)std::lround((float)kj / (float)std::max(1, (int)pcl.size() - 1) * (float)(sl.size() - 1)))];
+ 			} else {
+ 				const float pfb = pcl[kj].y - par->get_surface_offset();
+-				const float pb = preview_build ? (ts ? ts->get_base_height(Vector3(pcl[kj].x, 0.f, pcl[kj].z)) : NAN) - par->get_depth() : H(pcl[kj].x, pcl[kj].z, pfb);
+-				main_lvl = (std::isfinite(pb) ? pb : pfb) + (preview_build ? 0.f : pdd[kj]) + par->get_water_level();
+-			}
+-			const float reach = phw[kj] + std::max(0.f, par->get_shoulder_width()) + 1.f; // as far as the main water can spread
++				const bool parent_preview = preview_carve && par->get_carve();
++				const float pb = parent_preview ? ts->get_base_height(Vector3(pcl[kj].x, 0.f, pcl[kj].z)) - par->get_depth() : H(pcl[kj].x, pcl[kj].z, pfb);
++				main_lvl = (std::isfinite(pb) ? pb : pfb) + (parent_preview ? 0.f : pdd[kj]) + par->get_water_level();
++			}
++			float reach = phw[kj];
++			const Ref<ArrayMesh> parent_mesh = par->get_surface_mesh();
++			if (!par->uses_simulated_levels() && parent_mesh.is_valid() && parent_mesh->get_surface_count() > 0) {
++				const PackedVector3Array vertices = parent_mesh->surface_get_arrays(0)[Mesh::ARRAY_VERTEX];
++				const int cols = std::clamp(par->get_mesh_cross_segments(), 1, 64) + 1;
++				if (vertices.size() >= 2 * cols && vertices.size() % cols == 0) {
++					const Vector2 mouth(cl[n - 1].x, cl[n - 1].z);
++					const Vector2 approach(cl[std::max(0, n - 2)].x, cl[std::max(0, n - 2)].z);
++					float best = 1e30f;
++					for (int k = 0; k + 2 * cols <= vertices.size(); k += cols) {
++						const Vector3 a3 = (vertices[k] + vertices[k + cols - 1]) * 0.5f;
++						const Vector3 b3 = (vertices[k + cols] + vertices[k + 2 * cols - 1]) * 0.5f;
++						const Vector2 a(a3.x, a3.z), b(b3.x, b3.z);
++						const Vector2 delta = b - a;
++						if (delta.length_squared() < 1e-6f) continue;
++						const float t = std::clamp((mouth - a).dot(delta) / delta.length_squared(), 0.f, 1.f);
++						const Vector2 c = a + t * delta;
++						const float distance = mouth.distance_squared_to(c);
++						if (distance >= best) continue;
++						best = distance;
++						const Vector3 left = vertices[k].lerp(vertices[k + cols], t);
++						const Vector3 right = vertices[k + cols - 1].lerp(vertices[k + 2 * cols - 1], t);
++						const Vector2 l(left.x, left.z), r(right.x, right.z);
++						main_lvl = a3.y + (b3.y - a3.y) * t;
++						reach = (approach - c).dot(l - r) >= 0.f ? c.distance_to(l) : c.distance_to(r);
++					}
++				}
++			}
+ 			const float tuck = 0.015f; // under the main surface at its edge (no visible step), deeper toward its middle
+ 			// the first row (from the mouth up) outside the main river's water
+ 			int e = n - 1;
+@@ -1471,10 +1518,14 @@
+ 				if (d >= reach) break;
+ 				e--;
+ 			}
++			if (e + 1 < n) {
++				junction_start = along[e + 1];
++				junction_level = main_lvl - tuck;
++			}
+ 			const float blend = std::max(6.f, 3.f * ws[e]);
+ 			const float own_e = lvl[e];
+ 			bool backwater = true;
+-			for (int i = n - 1; i >= 0; i--) {
++			for (int i = e + 1 < n ? n - 1 : -1; i >= 0; i--) {
+ 				if (i > e) { // inside the main water: just under it, a little deeper toward the middle
+ 					float d;
+ 					nearest(cl[i].x, cl[i].z, d);
+@@ -1570,7 +1621,7 @@
+ 	}
+ 	for (int i = 0; i < n; i++) {
+ 		const float hw = 0.5f * ws[i];
+-		if (!water || preview_build) { // P6 preview: the channel isn't carved here yet, a fixed width
++		if (!water || preview_carve) { // predicted carve: the future banks are not in the terrain yet
+ 			el[i] = er[i] = hw + mesh_extra_width;
+ 			continue;
+ 		}
+@@ -1600,6 +1651,13 @@
+ 		};
+ 		smooth(el);
+ 		smooth(er);
++		for (int i = 0; i < n; i++) {
++			if (along[i] < junction_start) continue;
++			// The parent channel is not a bank of the tributary. Keep its mouth from spreading across both banks.
++			const float limit = 0.5f * ws[i] + std::max(0.f, mesh_extra_width);
++			el[i] = std::min(el[i], limit);
++			er[i] = std::min(er[i], limit);
++		}
+ 	}
+ 	// on the inside of a bend, a row may not reach past where it would cross its neighbours (the bend's radius there)
+ 	for (int i = 1; i + 1 < n; i++) {
+@@ -1681,6 +1739,10 @@
+ 		lvl.swap(lvl2);
+ 		speeds.swap(sp2);
+ 	}
++	// The fixed-level solver can lift a mouth back above the parent, especially if a sampled bed rises at the seam.
++	for (int i = 0; i < n; i++) {
++		if (along[i] >= junction_start) lvl[i] = std::min(lvl[i], junction_level);
++	}
+ 	// P3: how steep the water is along the path (rapids, waterfalls): grade of the level, 1 at 45 degrees
+ 	std::vector<float> steep(n, 0.f);
+ 	if (water) {
+@@ -1754,7 +1816,8 @@
+ 	Ref<ArrayMesh> m = st->commit();
+ 	if (m.is_null() || m->get_surface_count() == 0) return;
+ 	m->surface_set_material(0, surface_material());
+-	surface_mesh = m;
++	if (preview_build) drag_preview_mesh = m;
++	else surface_mesh = m;
+ 	show_mesh();
+ 	if (!preview_build) compute_bank_report(); // P6
+ }
+@@ -1764,6 +1827,12 @@
+ 	preview_build = true;
+ 	rebuild_surface_mesh();
+ 	preview_build = false;
++}
++
++void TerraWeaverPath::finish_surface_preview() {
++	if (drag_preview_mesh.is_null()) return;
++	drag_preview_mesh.unref();
++	show_mesh();
+ }
+ 
+ Dictionary TerraWeaverPath::sim_snapshot() const {
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -63,6 +63,7 @@
+ };
+ 
+ class TerraWeaverPath : public TerraWeaverArea {
++	friend class TerraWeaverEditorPlugin;
+ 	GDCLASS(TerraWeaverPath, TerraWeaverArea);
+ 	friend class RiverSound;
+ 
+@@ -142,6 +143,7 @@
+ 	// E1: road / water surface mesh, built from the final (carved) terrain after every scatter run
+ 	int mesh_type = 0; // 0 None, 1 Road surface, 2 Water surface
+ 	Ref<Material> mesh_material; // empty = a plain default (grey road, see-through blue water)
++	Ref<Material> displayed_surface_material;
+ 	float mesh_offset = 0.04f; // road: above the ground, against z-fighting
+ 	float water_level = 1.f; // water: above the river bed (the carved centre)
+ 	float mesh_extra_width = 0.3f; // road: beyond the flat width; water: under the banks
+@@ -272,6 +274,7 @@
+ 	void parent_channel(PackedVector3Array &r_cl, std::vector<float> &r_hw) const;
+ 	String compute_sim_signature() const;
+ 	Ref<ArrayMesh> surface_mesh; // saved with the scene, so a game needs no rebuild
++	Ref<ArrayMesh> drag_preview_mesh;
+ 	// 0.9.0: with a data folder the surface mesh is saved as <data folder>/scatter_mesh_<area_uid>.res, and the scene
+ 	// refers to it as an external resource (a simulated river's grid is about 0.5 MB of scene text). Godot loads it with
+ 	// the scene, in the editor and in a game, and an export takes it along as a dependency. The file has no material: the
+@@ -549,6 +552,7 @@
+ 	bool start_simulation();
+ 	// P6: a quick surface mesh while the path is being dragged (the carve follows later); not for simulated water.
+ 	void preview_surface_mesh();
++	void finish_surface_preview();
+ 	void _on_sim_result_changed(); // undo / redo of a simulation
+ 	void cancel_simulation();
+ 	// Back to the fixed-level water.
+--- a/src/river_spray.cpp
++++ b/src/river_spray.cpp
+@@ -31,7 +31,7 @@
+ }
+ 
+ void RiverSpray::update(Node *p_parent, const Ref<ArrayMesh> &p_mesh, const Ref<PackedScene> &p_scene, float p_spacing, bool p_shown) {
+-	if (p_scene.is_null() || p_mesh.is_null() || p_mesh->get_surface_count() == 0 || !p_parent || !p_parent->is_inside_tree()) {
++	if (p_scene.is_null() || !p_scene->can_instantiate() || p_mesh.is_null() || p_mesh->get_surface_count() == 0 || !p_parent || !p_parent->is_inside_tree()) {
+ 		clear();
+ 		return;
+ 	}
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -2508,7 +2508,7 @@
+ 					", ", v->get_polygon_xz().size(), " outline points, x ", b.position.x, "..", b.position.x + b.size.x, " z ", b.position.z, "..", b.position.z + b.size.z);
+ 			if (v->get_enabled() && (v->is_scatter() || v->is_sculpt() || v->is_patch())) positive++;
+ 		}
+-		if (vols.empty())
++		if (vols.empty() && find_paths().empty())
+ 			UtilityFunctions::push_warning("TerraWeaverWorld: no TerraWeaverArea found. Add one as a CHILD of this node. Nothing scattered.");
+ 		else if (positive == 0 && !vols.empty())
+ 			UtilityFunctions::push_warning("TerraWeaverWorld: only hole, protect-terrain or disabled volumes found, so there is nowhere to scatter. Add or enable a Scatter volume.");
+--- a/src/scatter_outline_editor.cpp
++++ b/src/scatter_outline_editor.cpp
+@@ -52,9 +52,17 @@
+ }
+ 
+ static bool to_screen(Camera3D *p_cam, const Vector3 &p_world, Vector2 &r_out) {
+-	if (p_cam->is_position_behind(p_world)) return false;
++	if (!p_world.is_finite() || p_cam->is_position_behind(p_world)) return false;
+ 	r_out = p_cam->unproject_position(p_world);
+-	return true;
++	return r_out.is_finite();
++}
++
++static void draw_valid_polygon(Control *p_overlay, const PackedVector2Array &p_points, const Color &p_color) {
++	if (p_points.size() < 3) return;
++	for (int i = 0; i < p_points.size(); i++) {
++		if (!p_points[i].is_finite()) return;
++	}
++	if (!Geometry2D::get_singleton()->triangulate_polygon(p_points).is_empty()) p_overlay->draw_colored_polygon(p_points, p_color);
+ }
+ 
+ static Vector3 bezier(const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, float t) {
+@@ -578,6 +586,7 @@
+ 	TerraWeaverArea *v = get_volume();
+ 	if (!v) return;
+ 	TerraWeaverPath *pth = Object::cast_to<TerraWeaverPath>(v);
++	if (pth) pth->finish_surface_preview();
+ 	const bool height = drag_kind == HIT_HEIGHT && pth && drag_old_height_mode >= 0;
+ 	if (!p_commit || (height && v->get_curve_data() == drag_before)) {
+ 		if (drag_moves_node) v->set_transform(drag_before_xform);
+@@ -1742,9 +1751,7 @@
+ 			PackedVector2Array screen;
+ 			const size_t step = std::max<size_t>(1, world.size() / 300);
+ 			for (size_t i = 0; i < world.size(); i += step) screen.push_back(p_camera->unproject_position(world[i]));
+-			if (screen.size() >= 3 && !Geometry2D::get_singleton()->triangulate_polygon(screen).is_empty()) {
+-				p_overlay->draw_colored_polygon(screen, Color(base.r, base.g, base.b, 0.10f));
+-			}
++			draw_valid_polygon(p_overlay, screen, Color(base.r, base.g, base.b, 0.10f));
+ 		}
+ 		pen.closed_line(world, base, 3.f, true);
+ 
+@@ -1804,7 +1811,7 @@
+ 				d.push_back(ts + Vector2(r, 0));
+ 				d.push_back(ts + Vector2(0, r));
+ 				d.push_back(ts + Vector2(-r, 0));
+-				p_overlay->draw_colored_polygon(d, hot ? Color(1, 1, 1) : Color(1.f, 0.85f, 0.2f));
++			draw_valid_polygon(p_overlay, d, hot ? Color(1, 1, 1) : Color(1.f, 0.85f, 0.2f));
+ 			}
+ 		}
+ 	}
+@@ -1903,7 +1910,7 @@
+ 			tri.push_back(knob + Vector2(r, dir * 1.f));
+ 			PackedVector2Array ol = tri;
+ 			ol.push_back(tri[0]);
+-			p_overlay->draw_colored_polygon(tri, kc);
++			draw_valid_polygon(p_overlay, tri, kc);
+ 			p_overlay->draw_polyline(ol, Color(0, 0, 0, 0.7f), 1.f, true);
+ 		}
+ 		Vector3 kw;
+@@ -1954,7 +1961,7 @@
+ 		tri.push_back(t - d * ah * 1.6f - nrm * ah * 0.7f);
+ 		PackedVector2Array ol = tri;
+ 		ol.push_back(tri[0]);
+-		p_overlay->draw_colored_polygon(tri, col);
++		draw_valid_polygon(p_overlay, tri, col);
+ 		p_overlay->draw_polyline(ol, Color(0, 0, 0, 0.7f), 1.f, true);
+ 		static const char *names[] = { "X", "Y", "Z" };
+ 		if (hot) {
+@@ -2004,7 +2011,7 @@
+ 			diamond.push_back(s + Vector2(-r, 0));
+ 			PackedVector2Array outline = diamond;
+ 			outline.push_back(diamond[0]);
+-			p_overlay->draw_colored_polygon(diamond, radius_hot ? Color(1, 1, 1) : base);
++			draw_valid_polygon(p_overlay, diamond, radius_hot ? Color(1, 1, 1) : base);
+ 			p_overlay->draw_polyline(outline, Color(0, 0, 0, 0.7f), 1.5f, true);
+ 		}
+ 	}
+--- a/src/scatter_editor_plugin.cpp
++++ b/src/scatter_editor_plugin.cpp
+@@ -158,6 +158,7 @@
+ 	scatter_button->set_tooltip_text(scatter_tr("Scatter everything under the volumes now, at full density."));
+ 	scatter_button->connect("pressed", callable_mp(this, &TerraWeaverEditorPlugin::on_scatter_pressed));
+ 	toolbar->add_child(scatter_button);
++	add_route_controls();
+ 
+ 	toolbar->add_child(memnew(VSeparator));
+ 	progress_bar = memnew(ProgressBar);
+@@ -276,6 +277,7 @@
+ 	overlay_cancel_rects.clear();
+ 	sim_cancel_rects.clear();
+ 	if (toolbar) {
++		cancel_route();
+ 		remove_control_from_container(CONTAINER_SPATIAL_EDITOR_BOTTOM, toolbar);
+ 		toolbar->queue_free();
+ 		toolbar = nullptr;
+@@ -284,6 +286,10 @@
+ 		progress_bar = nullptr;
+ 		cancel_button = nullptr;
+ 		status_label = nullptr;
++		route_tool = nullptr;
++		route_point_count = nullptr;
++		route_join = nullptr;
++		route_finish = nullptr;
+ 	}
+ 	// the outline tools belong to the inspector, which frees them
+ 	outline_panel_id = 0;
+@@ -308,6 +314,7 @@
+ }
+ 
+ void TerraWeaverEditorPlugin::_edit(Object *p_object) {
++	if (route_mode != 0) cancel_route();
+ 	TerraWeaverArea *vol = Object::cast_to<TerraWeaverArea>(p_object);
+ 	edited_volume_id = vol ? vol->get_instance_id() : 0;
+ 	if (sculpt) sculpt->set_area(vol && !vol->is_path() ? vol : nullptr); // ends a running stroke while its node is still the target
+@@ -322,11 +329,13 @@
+ 		if (TerraWeaverWorld *ts = v->get_scatter()) target_id = ts->get_instance_id();
+ 	}
+ 	refresh_toolbar(true);
++	refresh_route_controls();
+ }
+ 
+ void TerraWeaverEditorPlugin::_make_visible(bool p_visible) {
+ 	if (toolbar) toolbar->set_visible(p_visible);
+ 	if (!p_visible) {
++		if (route_mode != 0) cancel_route();
+ 		edited_volume_id = 0;
+ 		if (sculpt) sculpt->set_area(nullptr);
+ 		if (outline) outline->set_volume(nullptr);
+@@ -575,6 +584,11 @@
+ }
+ 
+ int32_t TerraWeaverEditorPlugin::_forward_3d_gui_input(Camera3D *p_viewport_camera, const Ref<InputEvent> &p_event) {
++	if (route_mode != 0) {
++		const int32_t handled = route_input(p_viewport_camera, p_event);
++		if (handled != AFTER_GUI_INPUT_PASS) return handled;
++		return AFTER_GUI_INPUT_PASS; // keep the camera controls but suspend other outline edits
++	}
+ 	// A2: Cancel on the viewport progress overlay
+ 	Ref<InputEventMouseButton> mb = p_event;
+ 	if (mb.is_valid() && mb->is_pressed() && mb->get_button_index() == MOUSE_BUTTON_LEFT && p_viewport_camera) {
+@@ -699,7 +713,8 @@
+ void TerraWeaverEditorPlugin::_forward_3d_draw_over_viewport(Control *p_viewport_control) {
+ 	Camera3D *cam = camera_for_overlay(p_viewport_control);
+ 	const bool painting = sculpt && sculpt->is_painting_mode(); // E1
+-	if (outline && edited_volume_id != 0) outline->draw(p_viewport_control, cam, !painting);
++	if (outline && edited_volume_id != 0) outline->draw(p_viewport_control, cam, !painting && route_mode == 0);
++	if (route_mode != 0) draw_route(p_viewport_control, cam);
+ 	if (painting) sculpt->draw(p_viewport_control, cam);
+ 	draw_progress_overlay(p_viewport_control, cam);
+ }
+--- a/src/scatter_editor_plugin.h
++++ b/src/scatter_editor_plugin.h
+@@ -16,6 +16,7 @@
+ #include <godot_cpp/classes/spin_box.hpp>
+ #include <godot_cpp/classes/editor_node3d_gizmo_plugin.hpp>
+ #include <godot_cpp/variant/rect2.hpp>
++#include <godot_cpp/variant/packed_vector3_array.hpp>
+ #include <godot_cpp/variant/transform3d.hpp>
+ #include <map>
+ #include <vector>
+@@ -54,6 +55,26 @@
+ 	ProgressBar *progress_bar = nullptr; // A2: only visible while a run is going
+ 	Button *cancel_button = nullptr;
+ 	Label *status_label = nullptr;
++	OptionButton *route_tool = nullptr;
++	SpinBox *route_point_count = nullptr;
++	Button *route_join = nullptr;
++	Button *route_finish = nullptr;
++	int route_mode = 0;
++	uint64_t route_world_id = 0;
++	uint64_t route_parent_id = 0;
++	PackedVector3Array route_points;
++	std::vector<int> route_section_sizes;
++	Vector3 route_cursor;
++	bool route_cursor_valid = false;
++	bool route_joined = false;
++	String route_status;
++	void add_route_controls();
++	void begin_route(int p_mode);
++	void cancel_route();
++	void finish_route();
++	void refresh_route_controls();
++	int32_t route_input(Camera3D *p_camera, const Ref<InputEvent> &p_event);
++	void draw_route(Control *p_overlay, Camera3D *p_camera) const;
+ 	ConfirmationDialog *overwrite_dialog = nullptr; // B6: "this would overwrite hand-painted instances"
+ 	uint64_t overwrite_target_id = 0;
+ 
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -16,6 +16,7 @@
+ #include "../src/core/river_sound.h"
+ #include "../src/core/river_spray.h"
+ #include "../src/core/terrain_displacement_math.h"
++#include "../src/core/route_grid.h"
+ #include <array>
+ #include <chrono>
+ #include <cstdio>
+@@ -26,6 +27,24 @@
+ #define CHECK(c, msg) do { if (!(c)) { printf("FAIL: %s\n", msg); fails++; } else printf("ok:   %s\n", msg); } while (0)
+ 
+ int main() {
++	{
++		constexpr int width = 15, rows = 9, start = 4 * width + 1, end = 4 * width + 13;
++		std::vector<float> h(width * rows, 0.f);
++		for (int z = 2; z < 7; z++) h[z * width + 7] = 12.f;
++		const auto road = route_grid(h, width, rows, start, end, 1.f, 1.f, false);
++		CHECK(!road.empty() && road.front() == start && road.back() == end &&
++				std::all_of(road.begin(), road.end(), [&](int i) { return h[i] == 0.f; }),
++				"terrain routing: road goes around a steep ridge");
++		for (int z = 0; z < rows; z++) h[z * width + 7] = std::numeric_limits<float>::quiet_NaN();
++		CHECK(route_grid(h, width, rows, start, end, 1.f, 1.f, true).empty(),
++				"terrain routing: missing terrain is impassable");
++		for (int z = 0; z < rows; z++) {
++			for (int x = 0; x < width; x++) h[z * width + x] = (float)(width - x) * 0.1f;
++		}
++		const auto river = route_grid(h, width, rows, start, end, 1.f, 1.f, true);
++		CHECK(river.size() == 13 && river.front() == start && river.back() == end,
++				"terrain routing: river follows an unobstructed downhill grade");
++	}
+ 	// Synthetic terrain: 2x2 regions of 256^2, rolling hills, all texture id 1.
+ 	const int RS = 256;
+ 	std::vector<std::vector<float>> hs;
+--- a/tests/delimiter_test.py
++++ b/tests/delimiter_test.py
+@@ -1,7 +1,7 @@
+ import pathlib,re
+ # Lexical delimiter check on the edited source (ignores C++ strings/comments).
+ rx=re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27|[(){}\[\]]')
+-files=['scatter_editor_plugin.cpp','scatter_inspector.cpp','scatter_i18n.cpp','scatter_status.cpp','sculpt_editor.cpp','terrain_area.cpp','terrain_collider.cpp','terrain_path.cpp','terrain_scatter.cpp','scatter_lod.cpp','scatter_variants.cpp','register_types.cpp']
++files=['scatter_editor_plugin.cpp','path_route_editor.cpp','scatter_inspector.cpp','scatter_i18n.cpp','scatter_status.cpp','sculpt_editor.cpp','terrain_area.cpp','terrain_collider.cpp','terrain_path.cpp','terrain_scatter.cpp','scatter_lod.cpp','scatter_variants.cpp','register_types.cpp']
+ for name in files:
+  s=(pathlib.Path("src")/name).read_text(encoding="utf8")
+  stack=[]
+--- /dev/null
++++ b/src/path_route_editor.cpp
+@@ -0,0 +1,363 @@
++#include "scatter_editor_plugin.h"
++
++#include "core/route_grid.h"
++#include "scatter_i18n.h"
++#include "terrain_path.h"
++#include "terrain_scatter.h"
++
++#include <godot_cpp/classes/curve3d.hpp>
++#include <godot_cpp/classes/editor_interface.hpp>
++#include <godot_cpp/classes/editor_selection.hpp>
++#include <godot_cpp/classes/font.hpp>
++#include <godot_cpp/classes/input_event_key.hpp>
++#include <godot_cpp/classes/input_event_mouse_button.hpp>
++#include <godot_cpp/classes/input_event_mouse_motion.hpp>
++#include <godot_cpp/variant/callable_method_pointer.hpp>
++#include <godot_cpp/variant/utility_functions.hpp>
++
++namespace {
++
++bool terrain_hit(TerraWeaverWorld *p_world, Camera3D *p_camera, const Vector2 &p_mouse, Vector3 &r_hit) {
++	Object *terrain = p_world ? p_world->get_terrain_object() : nullptr;
++	if (!terrain || !p_camera || !terrain->has_method("get_intersection")) return false;
++	const Variant hit = terrain->call("get_intersection", p_camera->project_ray_origin(p_mouse),
++			p_camera->project_ray_normal(p_mouse), false);
++	if (hit.get_type() != Variant::VECTOR3) return false;
++	r_hit = hit;
++	return r_hit.is_finite() && std::abs(r_hit.x) < 1e8f && std::abs(r_hit.y) < 1e8f && std::abs(r_hit.z) < 1e8f;
++}
++
++bool snap_to_route(TerraWeaverPath *p_parent, Vector3 &r_point) {
++	if (!p_parent) return false;
++	const PackedVector3Array line = p_parent->get_centerline(2.f);
++	float best = std::max(8.f, 0.5f * p_parent->get_width() + 3.f);
++	const Vector2 click(r_point.x, r_point.z);
++	Vector3 snapped;
++	bool found = false;
++	for (int i = 0; i + 1 < line.size(); i++) {
++		const Vector2 a(line[i].x, line[i].z), b(line[i + 1].x, line[i + 1].z);
++		const Vector2 delta = b - a;
++		if (delta.length_squared() < 1e-6f) continue;
++		const float t = std::clamp((click - a).dot(delta) / delta.length_squared(), 0.f, 1.f);
++		const float distance = click.distance_to(a + t * delta);
++		if (distance >= best) continue;
++		best = distance;
++		snapped = line[i].lerp(line[i + 1], t);
++		found = true;
++	}
++	if (found) r_point = snapped;
++	return found;
++}
++
++PackedVector3Array find_route(TerraWeaverWorld &p_world, const Vector3 &p_a, const Vector3 &p_b, int p_points, bool p_river) {
++	const Vector2 a(p_a.x, p_a.z), b(p_b.x, p_b.z);
++	const float length = a.distance_to(b);
++	if (length < 0.5f) return {};
++	const Vector2 axis = (b - a) / length, normal(-axis.y, axis.x);
++	const int intervals = std::clamp((int)std::ceil(length), 12, 72);
++	const float step = length / intervals;
++	constexpr int before = 6, half_width = 23;
++	const int cols = intervals + 2 * before + 1, rows = 2 * half_width + 1;
++	const int start = half_width * cols + before, end = start + intervals;
++	std::vector<Vector3> samples(cols * rows);
++	std::vector<float> height(cols * rows);
++	for (int z = 0; z < rows; z++) {
++		for (int x = 0; x < cols; x++) {
++			const int i = z * cols + x;
++			const Vector2 pos = a + axis * (step * (x - before)) + normal * (step * (z - half_width));
++			samples[i] = Vector3(pos.x, 0.f, pos.y);
++			height[i] = p_world.get_terrain_height(samples[i]);
++			samples[i].y = height[i];
++		}
++	}
++	if (!std::isfinite(height[start]) || !std::isfinite(height[end])) return {};
++	samples[start] = p_a;
++	samples[end] = p_b;
++	const std::vector<int> route = sc::route_grid(height, cols, rows, start, end, step, step, p_river);
++	if (route.size() < 2) return {};
++	std::vector<float> distance(route.size(), 0.f);
++	for (size_t i = 1; i < route.size(); i++) {
++		const Vector3 delta = samples[route[i]] - samples[route[i - 1]];
++		distance[i] = distance[i - 1] + Vector2(delta.x, delta.z).length();
++	}
++	PackedVector3Array points;
++	points.push_back(p_a);
++	size_t next = 1;
++	for (int i = 1; i < p_points - 1; i++) {
++		const float d = distance.back() * i / (p_points - 1);
++		while (next + 1 < distance.size() && distance[next] < d) next++;
++		const float t = (d - distance[next - 1]) / (distance[next] - distance[next - 1]);
++		Vector3 pos = samples[route[next - 1]].lerp(samples[route[next]], t);
++		pos.y = p_world.get_terrain_height(pos);
++		if (!pos.is_finite()) return {};
++		points.push_back(pos);
++	}
++	points.push_back(p_b);
++	// Refuse a point budget that would straighten away a detour found by the search.
++	const float tolerance = 1.25f * step;
++	for (int index : route) {
++		const Vector2 sample(samples[index].x, samples[index].z);
++		float nearest = std::numeric_limits<float>::infinity();
++		for (int j = 1; j < points.size(); j++) {
++			const Vector2 from(points[j - 1].x, points[j - 1].z);
++			const Vector2 to(points[j].x, points[j].z);
++			const Vector2 delta = to - from;
++			const float weight = delta.length_squared() > 1e-8f ?
++					std::clamp((sample - from).dot(delta) / delta.length_squared(), 0.f, 1.f) : 0.f;
++			nearest = std::min(nearest, sample.distance_squared_to(from + weight * delta));
++		}
++		if (nearest > tolerance * tolerance) return {};
++	}
++	// Too few requested control points can cut across a gap in the terrain.
++	for (int i = 1; i < points.size(); i++) {
++		const Vector3 delta = points[i] - points[i - 1];
++		const int checks = std::max(1, (int)std::ceil(Vector2(delta.x, delta.z).length() / std::max(0.5f, step * 0.5f)));
++		for (int k = 1; k < checks; k++) {
++			if (!std::isfinite(p_world.get_terrain_height(points[i - 1].lerp(points[i], (float)k / checks)))) return {};
++		}
++	}
++	return points;
++}
++
++bool is_river_mode(int p_mode) { return p_mode == 2 || p_mode == 4; }
++
++} // namespace
++
++void TerraWeaverEditorPlugin::add_route_controls() {
++	route_tool = memnew(OptionButton);
++	route_tool->add_item(scatter_tr("Draw route"), 0);
++	route_tool->add_item(scatter_tr("Road: point by point"), 1);
++	route_tool->add_item(scatter_tr("River: point by point"), 2);
++	route_tool->add_item(scatter_tr("Road: terrain route A to B"), 3);
++	route_tool->add_item(scatter_tr("River: terrain route A to B"), 4);
++	route_tool->set_tooltip_text(scatter_tr("Select a TerraWeaver world or path. Draft in the 3D view, Enter to create, Backspace to remove the last section, Esc to cancel."));
++	route_tool->connect("item_selected", callable_mp(this, &TerraWeaverEditorPlugin::begin_route));
++	toolbar->add_child(route_tool);
++
++	route_join = memnew(Button);
++	route_join->set_text(scatter_tr("Join selected path"));
++	route_join->set_toggle_mode(true);
++	route_join->set_tooltip_text(scatter_tr("Select the receiving river or road before drawing. End the draft near its centreline to snap the connection."));
++	toolbar->add_child(route_join);
++
++	route_point_count = memnew(SpinBox);
++	route_point_count->set_min(2);
++	route_point_count->set_max(128);
++	route_point_count->set_step(1);
++	route_point_count->set_value(12);
++	route_point_count->set_prefix(scatter_tr("Points per section"));
++	route_point_count->set_tooltip_text(scatter_tr("Control points per A to B section, including both ends. Use more points to preserve bends."));
++	route_point_count->hide();
++	toolbar->add_child(route_point_count);
++
++	route_finish = memnew(Button);
++	route_finish->set_text(scatter_tr("Create route"));
++	route_finish->connect("pressed", callable_mp(this, &TerraWeaverEditorPlugin::finish_route));
++	route_finish->hide();
++	toolbar->add_child(route_finish);
++}
++
++void TerraWeaverEditorPlugin::refresh_route_controls() {
++	if (!route_tool) return;
++	route_tool->set_disabled(get_target() == nullptr);
++	Object *edited = edited_volume_id ? UtilityFunctions::instance_from_id((int64_t)edited_volume_id) : nullptr;
++	const TerraWeaverPath *selected = Object::cast_to<TerraWeaverPath>(edited);
++	route_join->set_visible(selected != nullptr);
++	route_join->set_disabled(route_mode != 0);
++	route_point_count->set_visible(route_mode >= 3);
++	route_finish->set_visible(route_mode != 0);
++	route_finish->set_disabled(route_points.size() < 2 || (route_parent_id && !route_joined));
++}
++
++void TerraWeaverEditorPlugin::begin_route(int p_mode) {
++	TerraWeaverWorld *world = get_target();
++	Object *edited = edited_volume_id ? UtilityFunctions::instance_from_id((int64_t)edited_volume_id) : nullptr;
++	TerraWeaverPath *parent = route_join && route_join->is_visible() && route_join->is_pressed() ? Object::cast_to<TerraWeaverPath>(edited) : nullptr;
++	cancel_route();
++	if (!world || p_mode == 0) return;
++	if (parent && parent->get_path_mode() != (is_river_mode(p_mode) ? 1 : 0)) {
++		UtilityFunctions::push_warning(scatter_tr("Join a river to a river, or a road to a road."));
++		return;
++	}
++	route_mode = p_mode;
++	route_world_id = world->get_instance_id();
++	route_parent_id = parent ? uint64_t(parent->get_instance_id()) : 0;
++	route_tool->select(p_mode);
++	refresh_route_controls();
++	update_overlays();
++}
++
++void TerraWeaverEditorPlugin::cancel_route() {
++	route_mode = 0;
++	route_world_id = 0;
++	route_parent_id = 0;
++	route_points.clear();
++	route_section_sizes.clear();
++	route_cursor_valid = false;
++	route_joined = false;
++	route_status = String();
++	if (route_tool) route_tool->select(0);
++	refresh_route_controls();
++	update_overlays();
++}
++
++int32_t TerraWeaverEditorPlugin::route_input(Camera3D *p_camera, const Ref<InputEvent> &p_event) {
++	TerraWeaverWorld *world = Object::cast_to<TerraWeaverWorld>(UtilityFunctions::instance_from_id((int64_t)route_world_id));
++	TerraWeaverPath *parent = route_parent_id ? Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)route_parent_id)) : nullptr;
++	if (!world || (route_parent_id && !parent)) {
++		cancel_route();
++		return AFTER_GUI_INPUT_PASS;
++	}
++	const Ref<InputEventKey> key = p_event;
++	if (key.is_valid() && key->is_pressed() && !key->is_echo()) {
++		if (key->get_keycode() == KEY_ESCAPE) {
++			cancel_route();
++			return AFTER_GUI_INPUT_STOP;
++		}
++		if (key->get_keycode() == KEY_ENTER || key->get_keycode() == KEY_KP_ENTER) {
++			finish_route();
++			return AFTER_GUI_INPUT_STOP;
++		}
++		if (key->get_keycode() == KEY_BACKSPACE && !route_section_sizes.empty()) {
++			route_points.resize(route_points.size() - route_section_sizes.back());
++			route_section_sizes.pop_back();
++			route_joined = false;
++			route_status = String();
++			refresh_route_controls();
++			update_overlays();
++			return AFTER_GUI_INPUT_STOP;
++		}
++	}
++	const Ref<InputEventMouseMotion> motion = p_event;
++	if (motion.is_valid() && !motion->get_button_mask().has_flag(MOUSE_BUTTON_MASK_LEFT) &&
++			!motion->get_button_mask().has_flag(MOUSE_BUTTON_MASK_RIGHT) &&
++			!motion->get_button_mask().has_flag(MOUSE_BUTTON_MASK_MIDDLE)) {
++		route_cursor_valid = !route_joined && terrain_hit(world, p_camera, motion->get_position(), route_cursor);
++		if (route_cursor_valid && !route_points.is_empty()) snap_to_route(parent, route_cursor);
++		update_overlays();
++		return AFTER_GUI_INPUT_PASS;
++	}
++	const Ref<InputEventMouseButton> button = p_event;
++	if (button.is_null() || button->get_button_index() != MOUSE_BUTTON_LEFT || button->is_alt_pressed()) return AFTER_GUI_INPUT_PASS;
++	if (!button->is_pressed() || route_joined) return AFTER_GUI_INPUT_STOP;
++	Vector3 point;
++	if (!terrain_hit(world, p_camera, button->get_position(), point)) return AFTER_GUI_INPUT_STOP;
++	const bool joined = !route_points.is_empty() && snap_to_route(parent, point);
++	if (!route_points.is_empty() && Vector2(point.x, point.z).distance_to(Vector2(route_points[route_points.size() - 1].x, route_points[route_points.size() - 1].z)) < 0.5f) return AFTER_GUI_INPUT_STOP;
++	if (route_mode < 3 || route_points.is_empty()) {
++		route_points.push_back(point);
++		route_section_sizes.push_back(1);
++	} else {
++		const PackedVector3Array section = find_route(*world, route_points[route_points.size() - 1], point,
++				(int)route_point_count->get_value(), is_river_mode(route_mode));
++		if (section.is_empty()) {
++			route_status = scatter_tr("No route in this terrain corridor. Try a closer endpoint or more points.");
++			update_overlays();
++			return AFTER_GUI_INPUT_STOP;
++		}
++		for (int i = 1; i < section.size(); i++) route_points.push_back(section[i]);
++		route_section_sizes.push_back(section.size() - 1);
++	}
++	route_joined = joined;
++	route_cursor_valid = false;
++	route_status = String();
++	refresh_route_controls();
++	update_overlays();
++	return AFTER_GUI_INPUT_STOP;
++}
++
++void TerraWeaverEditorPlugin::finish_route() {
++	if (route_mode == 0 || route_points.size() < 2 || (route_parent_id && !route_joined)) return;
++	TerraWeaverWorld *world = Object::cast_to<TerraWeaverWorld>(UtilityFunctions::instance_from_id((int64_t)route_world_id));
++	TerraWeaverPath *parent = route_parent_id ? Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)route_parent_id)) : nullptr;
++	EditorInterface *editor = EditorInterface::get_singleton();
++	Node *scene = editor ? editor->get_edited_scene_root() : nullptr;
++	EditorUndoRedoManager *undo = get_undo_redo();
++	if (!world || !scene || !undo || (route_parent_id && !parent)) return;
++	const bool river = is_river_mode(route_mode);
++	const PackedVector3Array points = route_points;
++	if (parent) {
++		TerraWeaverPath *branch = parent->make_branch(points);
++		branch->set_name(scatter_tr(river ? "Tributary" : "Side road"));
++		if (!river) branch->set_height_mode(1);
++		cancel_route();
++		parent->add_branch_node(branch, true);
++		return;
++	}
++	TerraWeaverPath *path = memnew(TerraWeaverPath);
++	path->set_name(scatter_tr(river ? "River" : "Road"));
++	path->set_path_mode(river ? 1 : 0);
++	path->set_mesh_type(river ? 2 : 1);
++	Ref<Curve3D> curve;
++	curve.instantiate();
++	PackedVector3Array positions, handles;
++	PackedInt32Array modes;
++	for (int i = 0; i < points.size(); i++) {
++		positions.push_back(world->to_local(points[i]));
++		handles.push_back(Vector3());
++		modes.push_back(TerraWeaverPath::HANDLE_AUTO);
++	}
++	path->set_curve(curve);
++	Array data;
++	data.push_back(positions);
++	data.push_back(handles);
++	data.push_back(handles);
++	data.push_back(PackedFloat32Array());
++	data.push_back(modes);
++	path->set_curve_data(data);
++	cancel_route();
++	undo->create_action(scatter_tr("Create TerraWeaver route"), UndoRedo::MERGE_DISABLE, world);
++	undo->add_do_method(world, "add_child", path, true);
++	undo->add_do_method(path, "set_owner", scene);
++	undo->add_do_reference(path);
++	undo->add_undo_method(world, "remove_child", path);
++	undo->commit_action();
++	if (EditorSelection *selection = editor->get_selection()) {
++		selection->clear();
++		selection->add_node(path);
++	}
++	editor->edit_node(path);
++}
++
++void TerraWeaverEditorPlugin::draw_route(Control *p_overlay, Camera3D *p_camera) const {
++	if (!p_overlay || !p_camera) return;
++	const bool river = is_river_mode(route_mode);
++	const Color color = river ? Color(0.15f, 0.85f, 1.f) : Color(1.f, 0.66f, 0.2f);
++	const float half_width = river ? 3.f : 2.f;
++	auto project = [&](const Vector3 &p, Vector2 &r) {
++		if (p_camera->is_position_behind(p)) return false;
++		r = p_camera->unproject_position(p);
++		return r.is_finite();
++	};
++	auto line = [&](const Vector3 &a, const Vector3 &b, const Color &c, float width) {
++		Vector2 x, y;
++		if (project(a, x) && project(b, y)) p_overlay->draw_line(x, y, c, width, true);
++	};
++	for (int i = 0; i < route_points.size(); i++) {
++		const Vector3 a = route_points[i] + Vector3(0.f, 0.25f, 0.f);
++		if (i > 0) {
++			const Vector3 b = route_points[i - 1] + Vector3(0.f, 0.25f, 0.f);
++			line(a, b, Color(0.f, 0.f, 0.f, 0.8f), 5.f);
++			line(a, b, color, 2.5f);
++			const Vector3 offset = Vector3(a.z - b.z, 0.f, b.x - a.x).normalized() * half_width;
++			line(a + offset, b + offset, Color(color.r, color.g, color.b, 0.55f), 1.25f);
++			line(a - offset, b - offset, Color(color.r, color.g, color.b, 0.55f), 1.25f);
++		}
++		Vector2 pos;
++		if (project(a, pos)) p_overlay->draw_circle(pos, 4.f, color);
++	}
++	if (route_cursor_valid && !route_points.is_empty()) {
++		line(route_points[route_points.size() - 1], route_cursor, Color(color.r, color.g, color.b, 0.45f), 2.f);
++	}
++	const String message = !route_status.is_empty() ? route_status :
++			route_joined ? scatter_tr("Connection snapped. Enter to create or Backspace to revise.") :
++			route_points.is_empty() ? scatter_tr("Click the start on Terrain3D. Esc cancels.") :
++			route_mode >= 3 ? scatter_tr("Click the next section end. Enter creates the route, Backspace removes the last section.") :
++			scatter_tr("Click another point. Enter creates the route, Backspace removes the last point.");
++	const Ref<Font> font = p_overlay->get_theme_default_font();
++	const int size = p_overlay->get_theme_default_font_size();
++	if (font.is_valid()) {
++		p_overlay->draw_rect(Rect2(10.f, 13.f, p_overlay->get_size().x - 20.f, size + 12.f), Color(0.f, 0.f, 0.f, 0.7f));
++		p_overlay->draw_string(font, Vector2(17.f, size + 17.f), message, HORIZONTAL_ALIGNMENT_LEFT, p_overlay->get_size().x - 35.f, size, Color(1, 1, 1));
++	}
++}
+--- /dev/null
++++ b/src/core/route_grid.h
+@@ -0,0 +1,62 @@
++#pragma once
++
++#include <algorithm>
++#include <cmath>
++#include <functional>
++#include <limits>
++#include <queue>
++#include <utility>
++#include <vector>
++
++namespace sc {
++
++// Find a low-cost route over sampled terrain. Height samples with no terrain are impassable.
++inline std::vector<int> route_grid(const std::vector<float> &height, int columns, int rows,
++		int start, int end, float dx, float dz, bool river) {
++	const int count = columns * rows;
++	if (columns < 2 || rows < 2 || dx <= 0.f || dz <= 0.f || (int)height.size() != count ||
++			start < 0 || end < 0 || start >= count || end >= count ||
++			!std::isfinite(height[start]) || !std::isfinite(height[end])) return {};
++	const float inf = std::numeric_limits<float>::infinity();
++	std::vector<float> distance(count, inf);
++	std::vector<int> previous(count, -1);
++	using Entry = std::pair<float, int>;
++	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
++	auto estimate = [&](int i) {
++		return std::hypot(float(i % columns - end % columns) * dx, float(i / columns - end / columns) * dz);
++	};
++	distance[start] = 0.f;
++	open.emplace(estimate(start), start);
++	while (!open.empty()) {
++		const auto [cost, i] = open.top();
++		open.pop();
++		if (cost > distance[i] + estimate(i) + 1e-4f) continue;
++		if (i == end) {
++			std::vector<int> route;
++			for (int k = i; k >= 0; k = previous[k]) route.push_back(k);
++			std::reverse(route.begin(), route.end());
++			return route;
++		}
++		const int x = i % columns, z = i / columns;
++		for (int oz = -1; oz <= 1; oz++) {
++			for (int ox = -1; ox <= 1; ox++) {
++				if ((ox == 0 && oz == 0) || x + ox < 0 || x + ox >= columns || z + oz < 0 || z + oz >= rows) continue;
++				const int j = i + oz * columns + ox;
++				if (!std::isfinite(height[j])) continue;
++				if (ox && oz && (!std::isfinite(height[i + ox]) || !std::isfinite(height[i + oz * columns]))) continue;
++				const float length = std::hypot(float(ox) * dx, float(oz) * dz);
++				const float grade = (height[j] - height[i]) / length;
++				const float flat_cost = river ? 2.f : 14.f;
++				const float up_cost = river ? 70.f * std::max(0.f, grade) : 0.f;
++				const float candidate = distance[i] + length * (1.f + flat_cost * grade * grade + up_cost);
++				if (candidate >= distance[j]) continue;
++				distance[j] = candidate;
++				previous[j] = i;
++				open.emplace(candidate + estimate(j), j);
++			}
++		}
++	}
++	return {};
++}
++
++} // namespace sc
