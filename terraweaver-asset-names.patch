@@ -1,0 +1,115 @@
+--- a/src/scatter_inspector.cpp
++++ b/src/scatter_inspector.cpp
+@@ -78,11 +78,24 @@
+ 	return p_assets->call(p_kind == ScatterAssetPicker::KIND_MESH ? "get_mesh_asset" : "get_texture_asset", p_id);
+ }
+ 
+-static String asset_name(const Ref<Resource> &p_asset, int p_kind, int p_id) {
+-	String n;
+-	if (p_asset.is_valid() && p_asset->has_method("get_name")) n = p_asset->call("get_name");
+-	if (n.is_empty()) n = String(p_kind == ScatterAssetPicker::KIND_MESH ? "Mesh " : "Texture ") + String::num_int64(p_id);
+-	return n;
++String scatter_terrain_asset_label(const Ref<Resource> &p_asset, bool p_mesh, int p_id) {
++	const String id = String::num_int64(p_id);
++	const String default_name = String(p_mesh ? "Mesh " : "Texture ") + id;
++	String name;
++	if (p_asset.is_valid()) {
++		// Match Terrain3D's asset dock. Older versions can expose the name as a property only.
++		if (p_asset->has_method("get_asset_name")) {
++			name = String(p_asset->call("get_asset_name")).strip_edges();
++		}
++		if (name.is_empty()) {
++			const Variant value = p_asset->get("name");
++			if (value.get_type() == Variant::STRING || value.get_type() == Variant::STRING_NAME)
++				name = String(value).strip_edges();
++		}
++	}
++	if (name.is_empty() || name == default_name)
++		return scatter_tr(p_mesh ? "Mesh {id}" : "Texture {id}").replace("{id}", id);
++	return id + " " + name;
+ }
+ 
+ static Ref<Texture2D> asset_icon(const Ref<Resource> &p_asset, int p_kind) {
+@@ -358,17 +371,15 @@
+ 	const Ref<StyleBoxFlat> sel = scatter_selected_style();
+ 	for (int id = 0; id < p_count; id++) {
+ 		const Ref<Resource> a = asset_at(p_assets, kind, id);
+-		const String name = asset_name(a, kind, id);
++		const String label = scatter_terrain_asset_label(a, mesh, id);
+ 		Button *b = memnew(Button);
+ 		b->set_toggle_mode(true);
+-		// Terrain3D's default names are "Mesh 0", "Texture 3"...: then the id is already in the name
+-		const String default_name = String(mesh ? "Mesh " : "Texture ") + String::num_int64(id);
+-		b->set_text(name == default_name ? name : String::num_int64(id) + " " + name);
++		b->set_text(label);
+ 		b->add_theme_stylebox_override("pressed", sel);
+ 		b->add_theme_stylebox_override("hover_pressed", sel);
+ 		b->add_theme_color_override("font_pressed_color", Color(1, 1, 1));
+ 		b->add_theme_color_override("font_hover_pressed_color", Color(1, 1, 1));
+-		b->set_tooltip_text(String(mesh ? "Mesh " : "Texture ") + String::num_int64(id) + ": " + name + "\nClick to add or remove it.");
++		b->set_tooltip_text(label + "\n" + scatter_tr("Click to add or remove it."));
+ 		b->set_clip_text(true);
+ 		b->set_text_overrun_behavior(TextServer::OVERRUN_TRIM_ELLIPSIS);
+ 		const Ref<Texture2D> icon = asset_icon(a, kind);
+@@ -393,7 +404,7 @@
+ 	String sig = String::num_int64(assets ? (int64_t)assets->get_instance_id() : 0) + ":" + String::num_int64(count);
+ 	for (int id = 0; id < count; id++) {
+ 		const Ref<Resource> a = asset_at(assets, kind, id);
+-		sig += String("|") + asset_name(a, kind, id) + (asset_icon(a, kind).is_valid() ? "*" : "");
++		sig += String("|") + scatter_terrain_asset_label(a, kind == KIND_MESH, id) + (asset_icon(a, kind).is_valid() ? "*" : "");
+ 	}
+ 	if (p_force_rebuild || sig != asset_signature) {
+ 		asset_signature = sig;
+--- a/src/scatter_inspector.h
++++ b/src/scatter_inspector.h
+@@ -12,6 +12,7 @@
+ #include <godot_cpp/classes/label.hpp>
+ #include <godot_cpp/classes/line_edit.hpp>
+ #include <godot_cpp/classes/menu_button.hpp>
++#include <godot_cpp/classes/resource.hpp>
+ #include <godot_cpp/classes/style_box_flat.hpp>
+ #include <godot_cpp/classes/v_box_container.hpp>
+ #include <godot_cpp/variant/packed_int32_array.hpp>
+@@ -40,6 +41,7 @@
+ // The Terrain3DAssets of the terrain the editor is working on: the selected TerraWeaverWorld's terrain, otherwise the
+ // first Terrain3D in the edited scene. Null if there is none.
+ Object *scatter_find_terrain_assets();
++String scatter_terrain_asset_label(const Ref<Resource> &p_asset, bool p_mesh, int p_id);
+ Ref<StyleBoxFlat> scatter_selected_style(); // a picked thumbnail
+ 
+ class ScatterAssetPicker : public EditorProperty {
+--- a/src/sculpt_editor.cpp
++++ b/src/sculpt_editor.cpp
+@@ -1007,7 +1007,7 @@
+ 		if (t.is_valid() && t->has_method("get_thumbnail")) th = t->call("get_thumbnail");
+ 		if (th.is_null() && t.is_valid() && t->has_method("get_albedo_texture")) th = t->call("get_albedo_texture");
+ 		icons.push_back(th);
+-		names.push_back((String::num_int64(i) + " " + (t.is_valid() ? String(t->get("name")) : String())).strip_edges());
++		names.push_back(scatter_terrain_asset_label(t, false, i));
+ 		sig += String("|") + names[i] + ":" + String::num_int64(th.is_valid() ? (int64_t)th->get_instance_id() : 0);
+ 	}
+ 	if (sig != texture_signature) {
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1252,5 +1252,8 @@
+   "doc:A road or river that carves the terrain, paints it, and keeps scatter off it.": "Silnice nebo řeka, která tvaruje a texturuje terén a brání rozmísťování objektů v trase.",
+   "doc:Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.": "Procedurálně rozmísťuje trávu, kameny, stromy a další objekty na terénu Terrain3D.",
+   "doc:Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.": "Přidává kolize instancím Terrain3D v okolí hráče, ručně umístěným i automaticky rozmístěným.",
+-  "doc:A river sound placed by hand.": "Ručně umístěný zdroj zvuku řeky."
++  "doc:A river sound placed by hand.": "Ručně umístěný zdroj zvuku řeky.",
++  "Mesh {id}": "Síť {id}",
++  "Texture {id}": "Textura {id}",
++  "Click to add or remove it.": "Kliknutím položku přidáte nebo odeberete."
+ }
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1252,5 +1252,8 @@
+   "doc:A road or river that carves the terrain, paints it, and keeps scatter off it.": "A road or river that carves the terrain, paints it, and keeps scatter off it.",
+   "doc:Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.": "Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.",
+   "doc:Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.": "Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.",
+-  "doc:A river sound placed by hand.": "A river sound placed by hand."
++  "doc:A river sound placed by hand.": "A river sound placed by hand.",
++  "Mesh {id}": "Mesh {id}",
++  "Texture {id}": "Texture {id}",
++  "Click to add or remove it.": "Click to add or remove it."
+ }

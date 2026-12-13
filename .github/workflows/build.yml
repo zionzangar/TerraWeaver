@@ -1,8 +1,8 @@
 name: TerraWeaver Windows alpha
 on:
   push:
-    branches: [main]
-    paths: ['terraweaver.patch.gz', 'rebrand_alpha3.py', 'terraweaver-alpha4.patch', '.github/workflows/build.yml']
+    branches: [main, build/alpha.5]
+    paths: ['terraweaver.patch.gz', 'rebrand_alpha3.py', 'terraweaver-*.patch', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,11 @@ jobs:
           git apply ../terraweaver.patch
           python ../rebrand_alpha3.py
           git apply ../terraweaver-alpha4.patch
+          git apply ../terraweaver-viewport-l10n.patch
+          git apply ../terraweaver-node-picker-l10n.patch
+          git apply ../terraweaver-road-junction-paint.patch
+          git apply ../terraweaver-asset-names.patch
+          git apply ../terraweaver-alpha5.patch
           python3 tests/locale_test.py
           python3 tests/delimiter_test.py
           g++ -O2 -std=c++17 -pthread tests/core_test.cpp -o /tmp/core_test
@@ -59,6 +64,11 @@ jobs:
           git apply ../terraweaver.patch
           python ../rebrand_alpha3.py
           git apply ../terraweaver-alpha4.patch
+          git apply ../terraweaver-viewport-l10n.patch
+          git apply ../terraweaver-node-picker-l10n.patch
+          git apply ../terraweaver-road-junction-paint.patch
+          git apply ../terraweaver-asset-names.patch
+          git apply ../terraweaver-alpha5.patch
           python tests/locale_test.py
           python tests/delimiter_test.py
       - run: python -m pip install scons
@@ -130,11 +140,11 @@ jobs:
       - run: |
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_debug.x86_64.dll
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_release.x86_64.dll
-          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.4_Windows.zip addons)
+          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.5_Windows.zip addons)
       - uses: actions/upload-artifact@v6
         with:
-          name: TerraWeaver-0.1.0-alpha.4-Windows
-          path: TerraWeaver_0.1.0-alpha.4_Windows.zip
+          name: TerraWeaver-0.1.0-alpha.5-Windows
+          path: TerraWeaver_0.1.0-alpha.5_Windows.zip
           if-no-files-found: error
       - name: Publish Windows alpha release
         if: github.ref == 'refs/heads/main'
@@ -150,7 +160,7 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; not replacing existing binaries."
           else
-            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "TerraWeaver $version" --notes "Windows x86_64 / Godot 4.7. Draw routes point by point or in terrain-guided sections. Includes draft Undo, snapped junctions, fixed-level confluence improvements, and water reload and live preview fixes. See the README for controls and limitations." --prerelease
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "TerraWeaver $version" --notes "Windows x86_64 / Godot 4.7. Adds Terrain3D asset names, Czech editor labels, road junction paint cleanup, configurable path endpoint clipping and optional Horizon3D wind direction. See the README for usage and limitations." --prerelease
           fi
 
 

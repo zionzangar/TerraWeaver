@@ -1,0 +1,243 @@
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -97,6 +97,8 @@
+ 	mutable PackedVector3Array step_fall_marks; // world position of each fall's lip
+ 	mutable PackedFloat32Array step_fall_heights;
+ 	bool carve = true;
++	bool clip_start = false;
++	bool clip_end = false;
+ 	PackedInt32Array center_textures, shoulder_textures;
+ 	PackedInt32Array side_textures; // Phase 4: the sloped sides between the bed and the shoulder
+ 	float side_strength = 1.f;
+@@ -360,6 +362,8 @@
+ 	SP_PROP(float, step_pool_depth)
+ 	SP_PROP(float, step_width)
+ 	SP_PROP(bool, carve)
++	SP_PROP(bool, clip_start)
++	SP_PROP(bool, clip_end)
+ 	SP_PROP(PackedInt32Array, center_textures)
+ 	SP_PROP(PackedInt32Array, shoulder_textures)
+ 	SP_PROP(PackedInt32Array, side_textures)
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -3903,6 +3903,8 @@
+ 	ClassDB::bind_method(D_METHOD("get_width_curve"), &TerraWeaverPath::get_width_curve);
+ 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "width_curve", PROPERTY_HINT_RESOURCE_TYPE, "Curve"), "set_width_curve", "get_width_curve");
+ 	SP_BIND(carve, Variant::BOOL)
++	SP_BIND(clip_start, Variant::BOOL)
++	SP_BIND(clip_end, Variant::BOOL)
+ 	ADD_GROUP("Height", "");
+ 	ClassDB::bind_method(D_METHOD("set_height_mode", "value"), &TerraWeaverPath::set_height_mode);
+ 	ClassDB::bind_method(D_METHOD("get_height_mode"), &TerraWeaverPath::get_height_mode);
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -1894,6 +1894,8 @@
+ 		r_def.s.push_back(q);
+ 	}
+ 	r_def.carve = p_path->get_carve();
++	r_def.clip_start = p_path->get_clip_start();
++	r_def.clip_end = p_path->get_clip_end();
+ 	r_def.river = p_path->get_path_mode() == 1; // rivers that meet merge their channels
+ 	r_def.depth = p_path->get_depth();
+ 	r_def.step_reach = unstepped.empty() ? -1.f : p_path->get_step_width();
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -62,6 +62,7 @@
+ struct PathDef {
+ 	std::vector<PathSample> s; // centre line, in order
+ 	bool carve = true; // change the terrain height
++	bool clip_start = false, clip_end = false;
+ 	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
+ 	int receiving_road = -1; // index of the road this branch ends on
+ 	float junction_radius = 0.f; // rebuilt from the two road profiles
+@@ -403,6 +404,7 @@
+ 
+ struct PathHit {
+ 	int path = -1;
++	bool beyond_clip = false;
+ 	float d = 0.f; // lateral distance from the centre line (>= 0)
+ 	float y = 0.f, hw = 0.f, sh = 0.f; // interpolated at the nearest point
+ 	float ys = NAN; // PathSample::ys, interpolated
+@@ -471,6 +473,8 @@
+ 			const float vx = b.x - a.x, vz = b.z - a.z;
+ 			const float len2 = vx * vx + vz * vz;
+ 			float u = len2 > 1e-12f ? ((x - a.x) * vx + (z - a.z) * vz) / len2 : 0.f;
++			const bool beyond_clip = (P.clip_start && ps.second == 0 && u < 0.f) ||
++					(P.clip_end && ps.second + 2 == (int)P.s.size() && u > 1.f);
+ 			u = std::min(1.f, std::max(0.f, u));
+ 			const float px = a.x + vx * u, pz = a.z + vz * u;
+ 			const float d = std::sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+@@ -486,6 +490,7 @@
+ 				h->path = ps.first;
+ 			}
+ 			h->d = d;
++			h->beyond_clip = beyond_clip;
+ 			h->y = a.y + (b.y - a.y) * u;
+ 			h->ys = a.ys + (b.ys - a.ys) * u; // NaN when not stepped
+ 			h->hw = hw;
+@@ -498,6 +503,7 @@
+ 			h->wh = a.wh + (b.wh - a.wh) * u;
+ 			h->wr = a.wr + (b.wr - a.wr) * u;
+ 		}
++		r_out.erase(std::remove_if(r_out.begin(), r_out.end(), [](const PathHit &h) { return h.beyond_clip; }), r_out.end());
+ 		std::sort(r_out.begin(), r_out.end(), [](const PathHit &l, const PathHit &r) { return l.path < r.path; });
+ 	}
+ 
+--- a/src/terrain_area.cpp
++++ b/src/terrain_area.cpp
+@@ -233,7 +233,7 @@
+ }
+ 
+ // W1: the Sky3D node of the scene (a node whose script's class is Sky3D), or null
+-Object *TerraWeaverArea::find_sky3d() {
++Object *TerraWeaverArea::find_wind_provider() {
+ 	if (Object *o = sky3d_id ? ObjectDB::get_instance(ObjectID(sky3d_id)) : nullptr) {
+ 		Node *n = Object::cast_to<Node>(o);
+ 		if (n && n->is_inside_tree()) return o;
+@@ -249,7 +249,8 @@
+ 		Node *n = stack.back();
+ 		stack.pop_back();
+ 		Ref<Script> sc = n->get_script();
+-		if (sc.is_valid() && sc->get_global_name() == StringName("Sky3D")) {
++		const StringName type = sc.is_valid() ? sc->get_global_name() : StringName();
++		if (type == StringName("Sky3D") || type == StringName("Horizon3D")) {
+ 			sky3d_id = n->get_instance_id();
+ 			return n;
+ 		}
+@@ -260,7 +261,13 @@
+ 
+ float TerraWeaverArea::get_wind_direction_now() {
+ 	if (wind_follow_sky3d)
+-		if (Object *sky = find_sky3d()) return (float)Math::rad_to_deg((double)sky->get("wind_direction"));
++		if (Object *sky = find_wind_provider()) {
++			const Variant value = sky->get("wind_direction");
++			if (value.get_type() == Variant::FLOAT || value.get_type() == Variant::INT) {
++				const double radians = value;
++				if (std::isfinite(radians)) return (float)Math::rad_to_deg(radians);
++			}
++		}
+ 	return wind_direction;
+ }
+ 
+--- a/src/terrain_area.h
++++ b/src/terrain_area.h
+@@ -114,7 +114,7 @@
+ 	uint64_t sky3d_id = 0; // the Sky3D found last (0 = look again)
+ 	float sky3d_seen = 1e30f; // its direction when last checked
+ 	float sky3d_poll = 0.f;
+-	Object *find_sky3d();
++	Object *find_wind_provider();
+ 	void push_wind(); // this area's settings into the wind table
+ 	void update_wind_polling();
+ 	String last_warning_key; // so the editor warning icon is only refreshed when the warnings actually change
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -61,7 +61,34 @@
+ }
+ 
+ 
++
++static void test_path_endpoint_clipping() {
++	PathDef road;
++	road.s = { { 0.f, 0.f, 2.f, 2.f, 3.f }, { 9.f, 0.f, 2.f, 2.f, 3.f }, { 10.f, 0.f, 2.f, 2.f, 3.f } };
++	road.n_center = 1;
++	road.center_tex[0] = 3;
++	road.edge_noise = 0.f;
++	PathField f;
++	f.paths = { road };
++	f.build();
++	std::vector<PathHit> tmp;
++	auto height = [&](float x) { return f.carve(x, 0.f, 0.f, tmp); };
++	auto texture = [&](float x) {
++		PathField::PairPaint p;
++		f.paint_pair(x, 0.f, 0.f, 1.f, p, tmp);
++		return p.over;
++	};
++	CHECK(height(11.f) > 1.f && texture(11.f) == 3, "path cap: legacy rounded finish by default");
++	f.paths[0].clip_end = true;
++	CHECK(height(11.f) == 0.f && texture(11.f) < 0, "path cap: no fill or paint past bridge edge");
++	CHECK(height(9.5f) > 1.f && texture(9.5f) == 3, "path cap: approach still works before bridge edge");
++	CHECK(height(-1.f) > 1.f, "path cap: start and end are independent");
++	f.paths[0].clip_start = true;
++	CHECK(height(-1.f) == 0.f && texture(-1.f) < 0, "path cap: road drawn away from the bridge can clip at its start");
++}
++
+ int main() {
++	test_path_endpoint_clipping();
+ 	test_road_junction_paint();
+ 	{
+ 		constexpr int width = 15, rows = 9, start = 4 * width + 1, end = 4 * width + 13;
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1141,8 +1141,8 @@
+   "property_tip:TerraWeaverArea.strokes_in_file": "Určuje, zda jsou tahy uloženy v samostatném datovém souboru.",
+   "property:wind_direction": "Směr větru",
+   "property_tip:TerraWeaverArea.wind_direction": "Směr, odkud vítr vane: 0° sever, 90° východ, 180° jih.",
+-  "property:wind_follow_sky3d": "Převzít vítr ze Sky3D",
+-  "property_tip:TerraWeaverArea.wind_follow_sky3d": "Přebírá směr větru z uzlu Sky3D ve scéně.",
++  "property:wind_follow_sky3d": "Převzít vítr z oblohy",
++  "property_tip:TerraWeaverArea.wind_follow_sky3d": "Přebírá směr větru ze Sky3D nebo Horizon3D. Bez uzlu oblohy použije vlastní směr oblasti.",
+   "property:wind_gust_size": "Velikost poryvů",
+   "property_tip:TerraWeaverArea.wind_gust_size": "Prostorová velikost poryvů v metrech.",
+   "property:wind_gust_strength": "Síla poryvů",
+@@ -1255,5 +1255,9 @@
+   "doc:A river sound placed by hand.": "Ručně umístěný zdroj zvuku řeky.",
+   "Mesh {id}": "Síť {id}",
+   "Texture {id}": "Textura {id}",
+-  "Click to add or remove it.": "Kliknutím položku přidáte nebo odeberete."
++  "Click to add or remove it.": "Kliknutím položku přidáte nebo odeberete.",
++  "property:clip_start": "Oříznout začátek",
++  "property:clip_end": "Oříznout konec",
++  "property_tip:TerraWeaverPath.clip_start": "Ukončí tvarování a malbu na příčném řezu v prvním bodu. Vhodné u nájezdu kresleného od mostu.",
++  "property_tip:TerraWeaverPath.clip_end": "Ukončí tvarování a malbu na příčném řezu v posledním bodu. Vhodné u nájezdu kresleného k mostu."
+ }
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1141,8 +1141,8 @@
+   "property_tip:TerraWeaverArea.strokes_in_file": "Whether the saved scene keeps this area's strokes in its strokes file (see [member strokes]).",
+   "property:wind_direction": "property:wind_direction",
+   "property_tip:TerraWeaverArea.wind_direction": "Scatter and Patch. The compass direction the wind comes from, in degrees: 0 from the north (-Z), 90 from the east (+X), 180 from the south, -90 from the west (the same as Sky3D's [code]wind_direction[/code]). Moves this area's layers with [member TerraWeaverLayer.wind_enabled]; a change shows at once, without re-scattering. Read only while [member wind_follow_sky3d] is on.",
+-  "property:wind_follow_sky3d": "property:wind_follow_sky3d",
+-  "property_tip:TerraWeaverArea.wind_follow_sky3d": "Scatter and Patch. Take the wind direction from the scene's Sky3D node (its [code]wind_direction[/code]) instead of [member wind_direction], so clouds and plants agree. The area checks Sky3D twice a second, in the editor and in a running game, and the plants turn with it without re-scattering.",
++  "property:wind_follow_sky3d": "Follow sky wind",
++  "property_tip:TerraWeaverArea.wind_follow_sky3d": "Uses the wind direction from Sky3D or Horizon3D. With no sky node it uses the area direction.",
+   "property:wind_gust_size": "property:wind_gust_size",
+   "property_tip:TerraWeaverArea.wind_gust_size": "Scatter and Patch. Size in metres of the gusts: neighbouring plants within about this distance bend together, and gusts cross a field as waves of this size.",
+   "property:wind_gust_strength": "property:wind_gust_strength",
+@@ -1255,5 +1255,9 @@
+   "doc:A river sound placed by hand.": "A river sound placed by hand.",
+   "Mesh {id}": "Mesh {id}",
+   "Texture {id}": "Texture {id}",
+-  "Click to add or remove it.": "Click to add or remove it."
++  "Click to add or remove it.": "Click to add or remove it.",
++  "property:clip_start": "Clip start",
++  "property:clip_end": "Clip end",
++  "property_tip:TerraWeaverPath.clip_start": "Stops shaping and painting at the first point cross-section. Useful for an approach drawn away from a bridge.",
++  "property_tip:TerraWeaverPath.clip_end": "Stops shaping and painting at the last point cross-section. Useful for an approach drawn towards a bridge."
+ }
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.4
++0.1.0-alpha.5
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -2,5 +2,5 @@
+ name="TerraWeaver"
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.4"
++version="0.1.0-alpha.5"
+ script="plugin.gd"
+--- a/tests/locale_test.py
++++ b/tests/locale_test.py
+@@ -4,7 +4,8 @@
+ en=json.loads((loc/"en.json").read_text(encoding="utf8"))
+ cs=json.loads((loc/"cs.json").read_text(encoding="utf8"))
+ assert en.keys()==cs.keys()
+-assert all(k==v for k,v in en.items() if not k.startswith('property_tip:'))
++assert all(k.removeprefix('doc:')==v for k,v in en.items() if not k.startswith(('property_tip:', 'property:')))
++assert all(v.strip() for k,v in en.items() if k.startswith('property:'))
+ assert all(v.strip() and v!=k for k,v in en.items() if k.startswith('property_tip:'))
+ assert all(isinstance(v,str) and v.strip() for v in cs.values())
+ rx=re.compile(r'scatter_tr\(("(?:\\.|[^"\\])*")\)')

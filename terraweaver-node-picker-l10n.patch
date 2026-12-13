@@ -1,0 +1,128 @@
+--- a/src/scatter_i18n.cpp
++++ b/src/scatter_i18n.cpp
+@@ -16,6 +16,8 @@
+     Dictionary english;
+     Ref<TranslationDomain> groups_domain;
+     Ref<Translation> groups_translation;
++    Ref<TranslationDomain> docs_domain;
++    Ref<Translation> docs_translation;
+ };
+ LocaleCache *cache = nullptr;
+ }
+@@ -67,9 +69,20 @@
+     if (cache->groups_domain.is_null()) return;
+     cache->groups_translation.instantiate();
+     cache->groups_translation->set_locale(cache->language);
++    cache->docs_domain = server->get_or_add_domain("godot.documentation");
++    if (cache->docs_domain.is_valid()) {
++        cache->docs_translation.instantiate();
++        cache->docs_translation->set_locale(cache->language);
++    }
+     const Array keys = cache->messages.keys();
+     for (int i = 0; i < keys.size(); i++) {
+         const String key = keys[i];
++        if (key.begins_with("doc:") && cache->docs_translation.is_valid()) {
++            const String source = key.trim_prefix("doc:");
++            const String translated = scatter_tr(key);
++            if (translated != key && translated != source && String(cache->docs_domain->translate(source)) == source)
++                cache->docs_translation->add_message(source, translated);
++        }
+         if (!key.begins_with("group:")) continue;
+         const String name = key.trim_prefix("group:");
+         const String translated = scatter_tr(key);
+@@ -78,12 +91,17 @@
+             cache->groups_translation->add_message(name, translated);
+     }
+     cache->groups_domain->add_translation(cache->groups_translation);
++    if (cache->docs_translation.is_valid()) cache->docs_domain->add_translation(cache->docs_translation);
+ }
+ 
+ void scatter_unregister_group_translations() {
+     if (!cache) return;
+     if (cache->groups_domain.is_valid() && cache->groups_translation.is_valid())
+         cache->groups_domain->remove_translation(cache->groups_translation);
++    if (cache->docs_domain.is_valid() && cache->docs_translation.is_valid())
++        cache->docs_domain->remove_translation(cache->docs_translation);
++    cache->docs_translation.unref();
++    cache->docs_domain.unref();
+     cache->groups_translation.unref();
+     cache->groups_domain.unref();
+ }
+--- a/src/scatter_outline_editor.cpp
++++ b/src/scatter_outline_editor.cpp
+@@ -397,7 +397,7 @@
+ 	if (!v || p_before == p_after) return;
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (!ur) return; // the edit stays, it just cannot be undone
+-	ur->create_action(p_name, p_merge, v);
++	ur->create_action(scatter_tr(p_name), p_merge, v);
+ 	ur->add_do_method(v, "set_curve_data", p_after);
+ 	ur->add_undo_method(v, "set_curve_data", p_before);
+ 	ur->commit_action(false); // already applied
+@@ -412,7 +412,7 @@
+ 	if (p_before == p_after && p_old_mode == 1) return;
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (!ur) return;
+-	ur->create_action(p_name, p_merge, p);
++	ur->create_action(scatter_tr(p_name), p_merge, p);
+ 	ur->add_do_method(p, "set_height_mode", 1);
+ 	ur->add_do_method(p, "set_curve_data", p_after);
+ 	ur->add_undo_method(p, "set_curve_data", p_before);
+@@ -1109,7 +1109,7 @@
+ 	const Array after = with_point(before, insert_at, local, tin, tout);
+ 	v->set_curve_data(after);
+ 	selected = insert_at;
+-	commit("Add scatter volume point", before, after);
++	commit(v->is_path() ? "Add path point" : "Add scatter volume point", before, after);
+ 	redraw();
+ }
+ 
+@@ -1158,7 +1158,7 @@
+ 	v->set_curve_data(after);
+ 	selected = std::min(p_index, (int)pos.size() - 1); // the next point: Delete again goes on with it, not with the node
+ 	hover_kind = HIT_NONE;
+-	commit("Delete scatter volume point", before, after);
++	commit(v->is_path() ? "Delete path point" : "Delete scatter volume point", before, after);
+ 	redraw();
+ }
+ 
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1241,5 +1241,16 @@
+   "branch {value} m": "odbočka {value} m",
+   "drag: extend the path": "tažením prodloužíte trasu",
+   "drag: new branch": "tažením vytvoříte větev",
+-  "Extrude: drag an end point to extend the path, any other point to pull out a branch.": "Tažením koncového bodu prodloužíte trasu. Tažením jiného bodu vytvoříte větev."
++  "Extrude: drag an end point to extend the path, any other point to pull out a branch.": "Tažením koncového bodu prodloužíte trasu. Tažením jiného bodu vytvoříte větev.",
++  "Add scatter volume point": "Přidat bod obrysu",
++  "Add path point": "Přidat bod trasy",
++  "Delete scatter volume point": "Odstranit bod obrysu",
++  "Delete path point": "Odstranit bod trasy",
++  "Move scatter volume point": "Posunout bod obrysu",
++  "Change path point height": "Změnit výšku bodu trasy",
++  "doc:A closed outline on the terrain: where a [TerraWeaverWorld] scatters, a hole, a protected area, or a paint area.": "Uzavřený obrys pro rozmísťování objektů, vytváření otvorů, ochranu terénu nebo malování.",
++  "doc:A road or river that carves the terrain, paints it, and keeps scatter off it.": "Silnice nebo řeka, která tvaruje a texturuje terén a brání rozmísťování objektů v trase.",
++  "doc:Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.": "Procedurálně rozmísťuje trávu, kameny, stromy a další objekty na terénu Terrain3D.",
++  "doc:Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.": "Přidává kolize instancím Terrain3D v okolí hráče, ručně umístěným i automaticky rozmístěným.",
++  "doc:A river sound placed by hand.": "Ručně umístěný zdroj zvuku řeky."
+ }
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1241,5 +1241,16 @@
+   "branch {value} m": "branch {value} m",
+   "drag: extend the path": "drag: extend the path",
+   "drag: new branch": "drag: new branch",
+-  "Extrude: drag an end point to extend the path, any other point to pull out a branch.": "Extrude: drag an end point to extend the path, any other point to pull out a branch."
++  "Extrude: drag an end point to extend the path, any other point to pull out a branch.": "Extrude: drag an end point to extend the path, any other point to pull out a branch.",
++  "Add scatter volume point": "Add scatter volume point",
++  "Add path point": "Add path point",
++  "Delete scatter volume point": "Delete scatter volume point",
++  "Delete path point": "Delete path point",
++  "Move scatter volume point": "Move scatter volume point",
++  "Change path point height": "Change path point height",
++  "doc:A closed outline on the terrain: where a [TerraWeaverWorld] scatters, a hole, a protected area, or a paint area.": "A closed outline on the terrain: where a [TerraWeaverWorld] scatters, a hole, a protected area, or a paint area.",
++  "doc:A road or river that carves the terrain, paints it, and keeps scatter off it.": "A road or river that carves the terrain, paints it, and keeps scatter off it.",
++  "doc:Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.": "Procedural scattering of grass, rocks, trees and similar meshes on a Terrain3D terrain.",
++  "doc:Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.": "Gives Terrain3D instances (scattered or hand-painted) solid collision around the player.",
++  "doc:A river sound placed by hand.": "A river sound placed by hand."
+ }

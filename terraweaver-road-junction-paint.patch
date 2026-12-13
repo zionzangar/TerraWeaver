@@ -1,0 +1,179 @@
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -63,6 +63,8 @@
+ 	std::vector<PathSample> s; // centre line, in order
+ 	bool carve = true; // change the terrain height
+ 	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
++	int receiving_road = -1; // index of the road this branch ends on
++	float junction_radius = 0.f; // rebuilt from the two road profiles
+ 	float depth = 0.f; // m below the centre height at the middle (rivers); 0 = flat (roads)
+ 	std::vector<float> bank; // cross profile: depth fraction from the centre (t = 0) to the edge (t = 1); empty = bowl
+ 	float bank_slope = 0.f; // P5: tan(bank angle); 0 = off (the shoulder blend alone)
+@@ -414,6 +416,7 @@
+ struct PathField {
+ 	std::vector<PathDef> paths;
+ 	float bucket = 8.f;
++	bool has_road_junctions = false;
+ 	std::unordered_map<uint64_t, std::vector<std::pair<int, int>>> grid; // bucket -> (path, segment)
+ 
+ 	static uint64_t key(int bx, int bz) { return ((uint64_t)(uint32_t)bx << 32) | (uint32_t)bz; }
+@@ -433,6 +436,24 @@
+ 				const int bz0 = (int)std::floor((std::min(a.z, b.z) - r) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + r) / bucket);
+ 				for (int bz = bz0; bz <= bz1; bz++)
+ 					for (int bx = bx0; bx <= bx1; bx++) grid[key(bx, bz)].push_back({ p, i });
++			}
++		}
++		has_road_junctions = false;
++		std::vector<PathHit> hits;
++		for (PathDef &branch : paths) {
++			branch.junction_radius = 0.f;
++			const int parent = branch.receiving_road;
++			if (branch.river || branch.s.empty() || parent < 0 || parent >= (int)paths.size() ||
++					&paths[parent] == &branch || paths[parent].river) continue;
++			const PathSample &end = branch.s.back();
++			query(end.x, end.z, hits);
++			for (const PathHit &hit : hits) {
++				if (hit.path != parent || hit.d >= hit.hw) continue;
++				const PathDef &receiving = paths[parent];
++				branch.junction_radius = hit.hw + end.hw + std::max(hit.sh, receiving.side_width) +
++						std::max(end.sh, branch.side_width);
++				has_road_junctions = true;
++				break;
+ 			}
+ 		}
+ 	}
+@@ -617,6 +638,25 @@
+ 			if (P.n_side > 0) return true;
+ 		return false;
+ 	}
++	// Only suppress edges where the joined roads form a driving surface. Keep their outer edges and
++	// leave incidental intersections elsewhere along the same curves alone.
++	bool road_junction_surface(float x, float z, const PathHit &p_hit, const std::vector<PathHit> &p_hits) const {
++		if (!has_road_junctions || paths[p_hit.path].river) return false;
++		for (const PathHit &other : p_hits) {
++			if (other.path == p_hit.path || (p_hit.d > p_hit.hw && other.d > other.hw)) continue;
++			const PathDef &candidate = paths[p_hit.path];
++			const PathDef &neighbour = paths[other.path];
++			const PathDef *branch = nullptr;
++			if (candidate.receiving_road == other.path) branch = &candidate;
++			else if (neighbour.receiving_road == p_hit.path) branch = &neighbour;
++			if (!branch || branch->junction_radius <= 0.f) continue;
++			const PathSample &end = branch->s.back();
++			const float dx = x - end.x, dz = z - end.z;
++			if (dx * dx + dz * dz <= branch->junction_radius * branch->junction_radius) return true;
++		}
++		return false;
++	}
++
+ 	// p_ground: the carved ground's height here (NaN: unknown; side_height then has no effect)
+ 	void paint_pair(float x, float z, float p_slope_deg, float p_pixel, PairPaint &r, std::vector<PathHit> &r_tmp, float p_ground = NAN) const {
+ 		query(x, z, r_tmp);
+@@ -624,15 +664,17 @@
+ 		for (const PathHit &e : r_tmp) {
+ 			const PathDef &P = paths[e.path];
+ 			if (P.n_center == 0 && P.n_shoulder == 0 && P.n_side == 0) continue;
++			const bool junction = road_junction_surface(x, z, e, r_tmp);
++			if (junction && e.d > e.hw) continue; // the other road owns this part of the junction
+ 			const float ns = std::max(0.1f, P.noise_scale);
+ 			const float nv = value_noise(P.seed ^ 0xED6Eull, x / ns, z / ns);
+ 			const float n = P.edge_noise > 0.f ? P.edge_noise * (2.f * nv - 1.f) : 0.f;
+-			const float d = std::max(0.f, e.d + n);
++			const float d = std::max(0.f, e.d + (junction ? std::min(n, 0.f) : n));
+ 			const float soft = 2.5f * std::max(0.05f, p_pixel); // no edge sharper than the control map can draw
+ 			const float cf = std::max(soft, P.center_falloff);
+ 			const float c_bed = P.n_center > 0 ? (1.f - smoothstep(e.hw - 0.5f * cf, e.hw + 0.5f * cf, d)) * std::min(1.f, std::max(0.f, P.paint_strength)) : 0.f;
+ 			float c_side = 0.f;
+-			if (P.n_side > 0) {
++			if (!junction && P.n_side > 0) {
+ 				const float sn = std::min(1.f, std::max(0.f, P.side_noise));
+ 				const float sns = std::max(0.1f, P.side_noise_scale);
+ 				const float n1 = value_noise(P.seed ^ 0x51DEull, x / sns, z / sns), n2 = value_noise(P.seed ^ 0x5EEDull, x / (0.37f * sns), z / (0.37f * sns));
+@@ -655,7 +697,7 @@
+ 				}
+ 			}
+ 			float c_sh = 0.f;
+-			if (P.n_shoulder > 0 && d < e.hw + e.sh + soft)
++			if (!junction && P.n_shoulder > 0 && d < e.hw + e.sh + soft)
+ 				c_sh = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, std::max(e.hw + soft, e.hw + e.sh), d)) * std::min(1.f, std::max(0.f, P.shoulder_strength));
+ 			// the sides (the channel's steep walls) over the bed (its flat bottom), both over the shoulder
+ 			float w[3] = { c_sh * (1.f - c_side) * (1.f - c_bed), c_side, c_bed * (1.f - c_side) }; // shoulder, sides, bed
+@@ -728,7 +770,7 @@
+ 					const int *ids[3] = { P.shoulder_tex, P.side_tex, P.center_tex };
+ 					const int cnt[3] = { P.n_shoulder, P.n_side, P.n_center };
+ 					for (int rk = t[a].rank - 1; rk >= 1 && b < 0; rk--)
+-						if (cnt[rk - 1] > 0 && !(rk == 2 && c_side <= 0.f) && ids[rk - 1][0] != t[a].id) { // the same texture is no partner
++						if (!junction && cnt[rk - 1] > 0 && !(rk == 2 && c_side <= 0.f) && ids[rk - 1][0] != t[a].id) { // the same texture is no partner
+ 							t[nt] = { ids[rk - 1][0], 0.f, rk };
+ 							b = nt++;
+ 						}
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -1985,11 +1985,21 @@
+ 		const auto it = parent ? built.find(parent) : built.end();
+ 		if (build_path_def(pth, &r_snap.terrain, d, it != built.end() ? &own->paths[it->second] : nullptr)) {
+ 			path_layer_rules(pth, this, d);
++			if (pth->get_path_mode() == 0) {
++				const TerraWeaverPath *receiving = Object::cast_to<TerraWeaverPath>(pth->get_parent());
++				const auto road = built.find(receiving);
++				if (road != built.end() && receiving->get_path_mode() == 0)
++					d.receiving_road = (int)road->second;
++			}
+ 			built[pth] = own->paths.size();
+ 			own->paths.push_back(d);
+ 		}
+ 	}
+-	for (const sc::PathDef &d : own->paths) field->paths.push_back(d);
++	const int own_offset = (int)field->paths.size();
++	for (const sc::PathDef &d : own->paths) {
++		field->paths.push_back(d);
++		if (d.receiving_road >= 0) field->paths.back().receiving_road += own_offset;
++	}
+ 	r_snap.own_paths = !p_own.empty();
+ 	if (!field->paths.empty()) {
+ 		field->build();
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -26,7 +26,43 @@
+ static int fails = 0;
+ #define CHECK(c, msg) do { if (!(c)) { printf("FAIL: %s\n", msg); fails++; } else printf("ok:   %s\n", msg); } while (0)
+ 
++static void test_road_junction_paint() {
++	PathField field;
++	PathDef road;
++	road.s = { { -15.f, 0.f, 0.f, 2.f, 3.f }, { 15.f, 0.f, 0.f, 2.f, 3.f } };
++	road.n_center = road.n_shoulder = road.n_side = 1;
++	road.center_tex[0] = 3;
++	road.shoulder_tex[0] = 4;
++	road.side_tex[0] = 5;
++	road.edge_noise = road.side_noise = 0.f;
++	PathDef branch = road;
++	branch.s = { { 0.f, 15.f, 0.f, 2.f, 3.f }, { 0.f, 0.f, 0.f, 2.f, 3.f } };
++	branch.receiving_road = 0;
++	field.paths = { road, branch };
++	field.build();
++	std::vector<PathHit> hits;
++	auto paint = [&](float x, float z, float slope) {
++		PathField::PairPaint p;
++		field.paint_pair(x, z, slope, 0.5f, p, hits);
++		return p;
++	};
++	auto only_road = [&](float x, float z) {
++		const auto p = paint(x, z, 45.f);
++		return p.over == 3 && p.base == -1;
++	};
++	CHECK(only_road(0.f, 0.f), "road junction: overlapping lanes show no slope or shoulder");
++	CHECK(only_road(0.f, 3.f), "road junction: main road shoulder stops across branch entrance");
++	CHECK(only_road(3.f, 0.f), "road junction: branch shoulder stops on receiving lane");
++	CHECK(paint(13.f, 3.f, 45.f).over == 5, "road junction: outer slope paint remains");
++	CHECK(paint(13.f, 3.f, 0.f).over == 4, "road junction: outer shoulder paint remains");
++	field.paths[1].s.back().z = 3.f;
++	field.build();
++	CHECK(!field.has_road_junctions, "road junction: moving the endpoint out of the lane clears the junction");
++}
++
++
+ int main() {
++	test_road_junction_paint();
+ 	{
+ 		constexpr int width = 15, rows = 9, start = 4 * width + 1, end = 4 * width + 13;
+ 		std::vector<float> h(width * rows, 0.f);
