@@ -649,6 +649,16 @@
  	end_recording(p_suffix);
  	allow_overwrite = false;
  	// N1: the run changed the terrain and this node's data in memory; both are written when the scene is saved. Make
+--- a/src/terrain_scatter.h
++++ b/src/terrain_scatter.h
+@@ -379,6 +379,7 @@
+ 
+ 	uint64_t run_start_usec = 0;
+ 	int64_t run_instances = 0;
++	AABB road_mesh_updates;
+ 	double last_duration_ms = 0.0;
+ 	int64_t last_instance_count = 0;
+ 	// A2: progress of the current run, in 32 m cells. Total grows when more cells are queued mid-run; both reset when the run ends or is cancelled.
 --- a/tests/core_test.cpp
 +++ b/tests/core_test.cpp
 @@ -85,6 +85,23 @@
