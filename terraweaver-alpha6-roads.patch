@@ -1,6 +1,6 @@
 --- a/src/core/path_field.h
 +++ b/src/core/path_field.h
-@@ -63,6 +63,14 @@
+@@ -63,6 +63,15 @@
  	std::vector<PathSample> s; // centre line, in order
  	bool carve = true; // change the terrain height
  	bool clip_start = false, clip_end = false;
@@ -12,10 +12,11 @@
 +		float distance(float px, float pz) const { return (px - x) * nx + (pz - z) * nz - offset; }
 +	};
 +	EndPlane road_start_plane, road_end_plane;
++	float road_plane_reach = 0.f;
  	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
  	int receiving_road = -1; // index of the road this branch ends on
  	float junction_radius = 0.f; // rebuilt from the two road profiles
-@@ -405,6 +413,7 @@
+@@ -405,6 +414,7 @@
  struct PathHit {
  	int path = -1;
  	bool beyond_clip = false;
@@ -23,7 +24,7 @@
  	float d = 0.f; // lateral distance from the centre line (>= 0)
  	float y = 0.f, hw = 0.f, sh = 0.f; // interpolated at the nearest point
  	float ys = NAN; // PathSample::ys, interpolated
-@@ -427,8 +436,14 @@
+@@ -427,15 +437,26 @@
  	void build() {
  		grid.clear();
  		for (int p = 0; p < (int)paths.size(); p++) {
@@ -32,7 +33,8 @@
 +			PathDef &P = paths[p];
 +			P.update_wall();
 +			P.road_distances.clear();
-+			if (!P.river && (P.clip_start || P.clip_end) && (P.road_clip_start != 0.f || P.road_clip_end != 0.f || P.road_end_fade > 0.f)) {
++			if (!P.river && (((P.clip_start || P.clip_end) && (P.road_clip_start != 0.f || P.road_clip_end != 0.f || P.road_end_fade > 0.f)) ||
++					P.road_start_plane.active() || P.road_end_plane.active())) {
 +				P.road_distances.resize(P.s.size(), 0.f);
 +				for (size_t i = 1; i < P.s.size(); i++)
 +					P.road_distances[i] = P.road_distances[i - 1] + std::hypot(P.s[i].x - P.s[i - 1].x, P.s[i].z - P.s[i - 1].z);
@@ -40,7 +42,20 @@
  			float hw = 0.f;
  			for (const PathSample &q : P.s) hw = std::max(hw, q.hw);
  			const float r = std::max(P.reach(), hw + P.rules_reach()); // (the layer rules may reach further than the carve)
-@@ -473,8 +488,23 @@
++			P.road_plane_reach = r + std::max({ P.road_end_fade, std::fabs(P.road_clip_start), std::fabs(P.road_clip_end) });
+ 			for (int i = 0; i + 1 < (int)P.s.size(); i++) {
+ 				const PathSample &a = P.s[i], &b = P.s[i + 1];
+-				const int bx0 = (int)std::floor((std::min(a.x, b.x) - r) / bucket), bx1 = (int)std::floor((std::max(a.x, b.x) + r) / bucket);
+-				const int bz0 = (int)std::floor((std::min(a.z, b.z) - r) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + r) / bucket);
++				const float cap_extra = std::max(i == 0 && (P.clip_start || P.road_start_plane.active()) ? -P.road_clip_start : 0.f,
++						i + 2 == (int)P.s.size() && (P.clip_end || P.road_end_plane.active()) ? -P.road_clip_end : 0.f);
++				const float reach = r + std::max(0.f, cap_extra);
++				const int bx0 = (int)std::floor((std::min(a.x, b.x) - reach) / bucket), bx1 = (int)std::floor((std::max(a.x, b.x) + reach) / bucket);
++				const int bz0 = (int)std::floor((std::min(a.z, b.z) - reach) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + reach) / bucket);
+ 				for (int bz = bz0; bz <= bz1; bz++)
+ 					for (int bx = bx0; bx <= bx1; bx++) grid[key(bx, bz)].push_back({ p, i });
+ 			}
+@@ -473,10 +494,33 @@
  			const float vx = b.x - a.x, vz = b.z - a.z;
  			const float len2 = vx * vx + vz * vz;
  			float u = len2 > 1e-12f ? ((x - a.x) * vx + (z - a.z) * vz) / len2 : 0.f;
@@ -48,24 +63,35 @@
 +			bool beyond_clip = (P.clip_start && ps.second == 0 && u < 0.f) ||
  					(P.clip_end && ps.second + 2 == (int)P.s.size() && u > 1.f);
 +			float end_weight = 1.f;
++			float projected = std::clamp(u, 0.f, 1.f);
 +			if (!P.road_distances.empty()) {
 +				const int k = ps.second;
 +				const float base = P.road_distances[k], length = P.road_distances[k + 1] - base;
-+				const float along = base + length * std::clamp(u, k == 0 ? std::min(u, 0.f) : 0.f,
-+						k + 2 == (int)P.s.size() ? std::max(u, 1.f) : 1.f);
-+				const float end_distance = std::min(P.clip_start ? along - P.road_clip_start : INFINITY,
-+						P.clip_end ? P.road_distances.back() - along - P.road_clip_end : INFINITY);
++				const bool first = k == 0, last = k + 2 == (int)P.s.size();
++				const float along = base + length * std::clamp(u, first ? std::min(u, 0.f) : 0.f, last ? std::max(u, 1.f) : 1.f);
++				const float tail = P.road_distances.back() - along;
++				float end_distance = std::min(P.clip_start ? along - P.road_clip_start : INFINITY,
++						P.clip_end ? tail - P.road_clip_end : INFINITY);
++				if (P.road_start_plane.active() && along <= P.road_plane_reach)
++					end_distance = std::min(end_distance, P.road_start_plane.distance(x, z));
++				if (P.road_end_plane.active() && tail <= P.road_plane_reach)
++					end_distance = std::min(end_distance, P.road_end_plane.distance(x, z));
 +				beyond_clip = end_distance < 0.f;
 +				if (P.road_end_fade > 0.f) end_weight = smoothstep(0.f, P.road_end_fade, end_distance);
++				if (length > 1e-5f && !beyond_clip) {
++					if (first && P.road_clip_start < 0.f && (P.clip_start || P.road_start_plane.active()))
++						projected = std::clamp(u, P.road_clip_start / length, 1.f);
++					if (last && P.road_clip_end < 0.f && (P.clip_end || P.road_end_plane.active()))
++						projected = std::clamp(u, first && P.road_clip_start < 0.f && (P.clip_start || P.road_start_plane.active()) ? P.road_clip_start / length : 0.f, 1.f - P.road_clip_end / length);
++				}
 +			}
-+			const float bridge_distance = std::min(P.road_start_plane.active() ? P.road_start_plane.distance(x, z) : INFINITY,
-+					P.road_end_plane.active() ? P.road_end_plane.distance(x, z) : INFINITY);
-+			beyond_clip = beyond_clip || bridge_distance < -0.001f;
-+			if (P.road_end_fade > 0.f) end_weight = std::min(end_weight, smoothstep(0.f, P.road_end_fade, bridge_distance));
  			u = std::min(1.f, std::max(0.f, u));
- 			const float px = a.x + vx * u, pz = a.z + vz * u;
+-			const float px = a.x + vx * u, pz = a.z + vz * u;
++			const float px = a.x + vx * projected, pz = a.z + vz * projected;
  			const float d = std::sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
-@@ -491,6 +521,7 @@
+ 			const float hw = a.hw + (b.hw - a.hw) * u, sh = a.sh + (b.sh - a.sh) * u;
+ 			if (d > hw + std::max(sh + std::max(P.clearance + P.edge_noise + P.extra_reach() + P.wall_reach, p_wet && P.wetness > 0.f ? P.wet_reach : 0.f), P.rules_reach())) continue;
+@@ -491,6 +535,7 @@
  			}
  			h->d = d;
  			h->beyond_clip = beyond_clip;
@@ -73,7 +99,7 @@
  			h->y = a.y + (b.y - a.y) * u;
  			h->ys = a.ys + (b.ys - a.ys) * u; // NaN when not stepped
  			h->hw = hw;
-@@ -562,10 +593,20 @@
+@@ -562,10 +607,20 @@
  			}
  			if (d >= e.hw + sh) return p_h;
  			const float w = 1.f - smoothstep(e.hw, e.hw + sh, d);
@@ -96,7 +122,7 @@
  		bool in_rivers = false;
  		float river_ground = p_base;
  		for (const PathHit &e : r_tmp) {
-@@ -584,7 +625,7 @@
+@@ -584,7 +639,7 @@
  				in_rivers = false;
  			}
  		}
@@ -105,7 +131,7 @@
  	}
  
  	// Paint at (x, z): texture id (-1 = none) and blend. Centre textures on the path, fading out over center_falloff
-@@ -612,8 +653,8 @@
+@@ -612,8 +667,8 @@
  				w = (1.f - smoothstep(e.hw - 0.5f * cf, e.hw + 0.5f * cf, d)) * std::min(1.f, std::max(0.f, P.paint_strength));
  				if (w > 0.f) tex = pick(P.center_tex, P.n_center);
  			}
@@ -116,7 +142,7 @@
  				if (tex < 0 || ws > w) {
  					tex = pick(P.shoulder_tex, P.n_shoulder);
  					w = ws;
-@@ -667,6 +708,8 @@
+@@ -667,6 +722,8 @@
  	void paint_pair(float x, float z, float p_slope_deg, float p_pixel, PairPaint &r, std::vector<PathHit> &r_tmp, float p_ground = NAN) const {
  		query(x, z, r_tmp);
  		r = PairPaint();
@@ -125,7 +151,7 @@
  		for (const PathHit &e : r_tmp) {
  			const PathDef &P = paths[e.path];
  			if (P.n_center == 0 && P.n_shoulder == 0 && P.n_side == 0) continue;
-@@ -703,8 +746,14 @@
+@@ -703,8 +760,14 @@
  				}
  			}
  			float c_sh = 0.f;
@@ -142,7 +168,7 @@
  			// the sides (the channel's steep walls) over the bed (its flat bottom), both over the shoulder
  			float w[3] = { c_sh * (1.f - c_side) * (1.f - c_bed), c_side, c_bed * (1.f - c_side) }; // shoulder, sides, bed
  			if (P.blend_noise > 0.f) { // the paint's strength varies, so the ground shows through in places
-@@ -713,7 +762,12 @@
+@@ -713,7 +776,12 @@
  			}
  			const float cover = w[0] + w[1] + w[2];
  			if (cover < 1.f / 255.f) continue;
@@ -252,7 +278,30 @@
  	smooth_button->set_text(has_point && outline->selected_is_smooth() ? scatter_tr("Make sharp") : scatter_tr("Make smooth"));
 --- a/src/terrain_path.cpp
 +++ b/src/terrain_path.cpp
-@@ -809,6 +809,20 @@
+@@ -149,7 +149,21 @@
+ 	}
+ 	float po = 0.f;
+ 	for (int i = 0; i < point_width_offsets.size(); i++) po = std::max(po, (float)point_width_offsets[i]);
+-	return 0.5f * (width * m + po) + curl_reach() + std::max(shoulder_width + clearance + edge_noise + 0.5f * center_falloff + get_slope_reach(), rules_reach()) + 1.f;
++	float margin = 0.5f * (width * m + po);
++	float cap = 0.f;
++	if (path_mode == 0) {
++		cap = std::max({ 0.f, clip_start ? -road_clip_start : 0.f, clip_end ? -road_clip_end : 0.f });
++		const Ref<Curve3D> curve = get_curve();
++		for (bool start : { true, false }) {
++			Vector3 left, right;
++			if (curve.is_null() || curve->get_point_count() < 2 || !get_road_bridge_edge(start, left, right)) continue;
++			const Vector3 point = to_global(curve->get_point_position(start ? 0 : curve->get_point_count() - 1));
++			for (const Vector3 &corner : { left, right })
++				margin = std::max(margin, (float)Vector2(corner.x - point.x, corner.z - point.z).length());
++			cap = std::max(cap, start ? -road_clip_start : -road_clip_end);
++		}
++	}
++	return margin + cap + curl_reach() + std::max(shoulder_width + clearance + edge_noise + 0.5f * center_falloff + get_slope_reach(), rules_reach()) + 1.f;
+ }
+ 
+ float TerraWeaverPath::get_slope_reach() const {
+@@ -809,6 +823,20 @@
  	return out;
  }
  
@@ -273,7 +322,7 @@
  PackedVector3Array TerraWeaverPath::get_centerline(float p_spacing) const {
  	PackedVector3Array out;
  	Ref<Curve3D> c = get_curve();
-@@ -821,6 +835,19 @@
+@@ -821,6 +849,19 @@
  	if (has_curl()) {
  		std::vector<float> w = base_widths_along(n);
  		apply_curl(out, w);
@@ -293,7 +342,52 @@
  	}
  	return out;
  }
-@@ -3839,6 +3866,7 @@
+@@ -868,6 +909,15 @@
+ 	const float fallback = is_inside_tree() ? get_global_position().y : get_position().y;
+ 	const std::vector<float> ws = widths_along((int)cl.size());
+ 	for (int i = 0; i < cl.size(); i++) {
++		Vector3 left, right;
++		if ((i == 0 || i + 1 == cl.size()) && get_road_bridge_edge(i == 0, left, right)) {
++			const Vector3 direction = i == 0 ? cl[1] - cl[0] : cl[i] - cl[i - 1];
++			const Vector3 edge = left - right;
++			if (-direction.z * edge.x + direction.x * edge.z < 0.f) std::swap(left, right);
++			r_left.push_back(left);
++			r_right.push_back(right);
++			continue;
++		}
+ 		const Vector3 a = cl[std::max(0, i - 1)], b = cl[std::min((int)cl.size() - 1, i + 1)];
+ 		Vector2 dir(b.x - a.x, b.z - a.z);
+ 		if (dir.length() < 1e-6f) continue;
+@@ -889,6 +939,28 @@
+ 		return;
+ 	}
+ 	if (p_what == NOTIFICATION_INTERNAL_PROCESS) {
++		if (path_mode == 0 && Engine::get_singleton()->is_editor_hint() &&
++				(!road_bridge_start.is_empty() || !road_bridge_end.is_empty() || !road_bridge_corners.is_empty())) {
++			road_bridge_refresh += get_process_delta_time();
++			if (road_bridge_refresh >= 0.15) {
++				road_bridge_refresh = 0.0;
++				PackedVector3Array corners;
++				for (bool start : { true, false }) {
++					Vector3 left, right;
++					if (get_road_bridge_edge(start, left, right)) {
++						corners.push_back(left);
++						corners.push_back(right);
++					}
++				}
++				bool changed = corners.size() != road_bridge_corners.size();
++				for (int i = 0; i < corners.size() && !changed; i++) changed = corners[i] != road_bridge_corners[i];
++				if (changed) {
++					road_bridge_corners = corners;
++					notify_changed();
++					update_gizmos();
++				}
++			}
++		}
+ 		river_live::tick(this, get_process_delta_time());
+ 		// sound: water meshes, in a running game (and in the editor when asked), while shown
+ 		const bool audible = mesh_type == 2 && get_enabled() && is_visible_in_tree() && (!Engine::get_singleton()->is_editor_hint() || sound_in_editor);
+@@ -3839,6 +3911,7 @@
  		if (height_mode != 0) p_property.usage = PROPERTY_USAGE_STORAGE;
  	}
  	if (n == StringName("surface_offset") && height_mode == 1) p_property.usage = PROPERTY_USAGE_STORAGE;
@@ -301,7 +395,7 @@
  	if ((n == StringName("keep_cliffs") || n == StringName("seat_low")) && (height_mode != 0 || path_mode != 1)) p_property.usage = PROPERTY_USAGE_STORAGE;
  	if (String(n).begins_with("step_") && !uses_bed_steps()) p_property.usage = PROPERTY_USAGE_STORAGE; // stepped bed: its settings when on
  	if (n == StringName("bed_steps") && path_mode != 1) p_property.usage = PROPERTY_USAGE_STORAGE;
-@@ -3905,6 +3933,11 @@
+@@ -3905,6 +3978,11 @@
  	SP_BIND(carve, Variant::BOOL)
  	SP_BIND(clip_start, Variant::BOOL)
  	SP_BIND(clip_end, Variant::BOOL)
@@ -315,7 +409,7 @@
  	ClassDB::bind_method(D_METHOD("get_height_mode"), &TerraWeaverPath::get_height_mode);
 --- a/src/terrain_path.h
 +++ b/src/terrain_path.h
-@@ -99,6 +99,11 @@
+@@ -99,6 +99,13 @@
  	bool carve = true;
  	bool clip_start = false;
  	bool clip_end = false;
@@ -323,11 +417,13 @@
 +	float road_clip_end = 0.f;
 +	NodePath road_bridge_start;
 +	NodePath road_bridge_end;
++	double road_bridge_refresh = 0.0;
++	PackedVector3Array road_bridge_corners;
 +	float road_end_fade = 0.f;
  	PackedInt32Array center_textures, shoulder_textures;
  	PackedInt32Array side_textures; // Phase 4: the sloped sides between the bed and the shoulder
  	float side_strength = 1.f;
-@@ -364,6 +369,12 @@
+@@ -364,6 +371,12 @@
  	SP_PROP(bool, carve)
  	SP_PROP(bool, clip_start)
  	SP_PROP(bool, clip_end)
@@ -467,12 +563,8 @@
  script="plugin.gd"
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
-@@ -1288,5 +1288,19 @@
-   "No meshes": "Žádné sítě",
-   "Meshes with wind materials: {ready}/{total}": "Sítě s větrnými materiály: {ready}/{total}",
-   "(the remaining meshes need a wind material to move)": "(ostatní sítě potřebují větrný materiál)",
--  "Wind materials": "Materiály větru"
-+  "Wind materials": "Materiály větru",
+@@ -1,4 +1,18 @@
+ {
 +  "Outlines: On": "Obrysy zapnuté",
 +  "Outlines: Off": "Obrysy vypnuté",
 +  "Point editing: On": "Úprava bodů zapnutá",
@@ -486,16 +578,14 @@
 +  "property_tip:TerraWeaverPath.road_clip_end": "Kladná hodnota posune aktivní ořez konce dovnitř cesty, záporná ven.",
 +  "property_tip:TerraWeaverPath.road_end_fade": "Délka přechodu krajnic a svahu u aktivního zakončení. U mostu určuje i délku nájezdu. Nula použije šestimetrový nájezd.",
 +  "property_tip:TerraWeaverPath.road_bridge_start": "Přiřaďte uzel na mostě se dvěma potomky Marker3D pojmenovanými Left a Right v rozích hrany mostovky.",
-+  "property_tip:TerraWeaverPath.road_bridge_end": "Přiřaďte uzel na mostě se dvěma potomky Marker3D pojmenovanými Left a Right v rozích hrany mostovky."
- }
++  "property_tip:TerraWeaverPath.road_bridge_end": "Přiřaďte uzel na mostě se dvěma potomky Marker3D pojmenovanými Left a Right v rozích hrany mostovky.",
+   "TerraWeaver: update not finished": "TerraWeaver: aktualizace nebyla dokončena",
+   "Scatter": "Rozmístění",
+   "Pause updates": "Pozastavit aktualizace",
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
-@@ -1288,5 +1288,19 @@
-   "No meshes": "No meshes",
-   "Meshes with wind materials: {ready}/{total}": "Meshes with wind materials: {ready}/{total}",
-   "(the remaining meshes need a wind material to move)": "(the remaining meshes need a wind material to move)",
--  "Wind materials": "Wind materials"
-+  "Wind materials": "Wind materials",
+@@ -1,4 +1,18 @@
+ {
 +  "Outlines: On": "Outlines: On",
 +  "Outlines: Off": "Outlines: Off",
 +  "Point editing: On": "Point editing: On",
@@ -509,6 +599,8 @@
 +  "property_tip:TerraWeaverPath.road_clip_end": "Moves the active end clip inward with a positive value and outward with a negative value.",
 +  "property_tip:TerraWeaverPath.road_end_fade": "Shoulder and slope transition near active road caps. For a bridge this also controls the approach length. Zero uses a 6 m bridge approach.",
 +  "property_tip:TerraWeaverPath.road_bridge_start": "Assign a node on the bridge containing two Marker3D children named Left and Right at the corners of the deck edge.",
-+  "property_tip:TerraWeaverPath.road_bridge_end": "Assign a node on the bridge containing two Marker3D children named Left and Right at the corners of the deck edge."
- }
++  "property_tip:TerraWeaverPath.road_bridge_end": "Assign a node on the bridge containing two Marker3D children named Left and Right at the corners of the deck edge.",
+   "TerraWeaver: update not finished": "TerraWeaver: update not finished",
+   "Scatter": "Scatter",
+   "Pause updates": "Pause updates",
 
