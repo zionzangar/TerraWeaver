@@ -203,7 +203,7 @@
 +				const int bz0 = (int)std::floor((std::min(a.z, b.z) - reach) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + reach) / bucket);
  				for (int bz = bz0; bz <= bz1; bz++)
  					for (int bx = bx0; bx <= bx1; bx++) grid[key(bx, bz)].push_back({ p, i });
-@@ -470,12 +502,38 @@
+@@ -470,12 +502,44 @@
  		for (const auto &ps : it->second) {
  			const PathDef &P = paths[ps.first];
 +			if (P.inside_road_span(x, z)) continue;
@@ -239,18 +239,24 @@
 +						projected = std::clamp(u, first && P.road_clip_start < 0.f && (P.clip_start || P.road_start_plane.active()) ? P.road_clip_start / length : 0.f, 1.f - P.road_clip_end / length);
 +				}
 +			}
++			if (P.road_span_width > 0.f && P.road_bank_fade > 0.f) {
++				const float d0 = P.road_span_start.distance(x, z);
++				const float d1 = P.road_span_end.distance(x, z);
++				if ((d0 < 0.f && d1 > 0.f) || (d1 < 0.f && d0 > 0.f))
++					end_weight = std::min(end_weight, smoothstep(0.f, P.road_bank_fade, std::max(-d0, -d1)));
++			}
  			u = std::min(1.f, std::max(0.f, u));
 -			const float px = a.x + vx * u, pz = a.z + vz * u;
 +			const float px = a.x + vx * projected, pz = a.z + vz * projected;
  			const float d = std::sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
  			const float hw = a.hw + (b.hw - a.hw) * u, sh = a.sh + (b.sh - a.sh) * u;
-@@ -492,4 +550,5 @@
+@@ -492,4 +556,5 @@
  			h->d = d;
  			h->beyond_clip = beyond_clip;
 +			h->end_weight = end_weight;
  			h->y = a.y + (b.y - a.y) * u;
  			h->ys = a.ys + (b.ys - a.ys) * u; // NaN when not stepped
-@@ -563,8 +622,24 @@
+@@ -563,8 +628,24 @@
  			if (d >= e.hw + sh) return p_h;
  			const float w = 1.f - smoothstep(e.hw, e.hw + sh, d);
 -			return p_h + (edge - p_h) * w;
@@ -277,13 +283,13 @@
 +		// instead of filling it in. At fords the road may lower the river bed.
  		bool in_rivers = false;
  		float river_ground = p_base;
-@@ -585,4 +660,5 @@
+@@ -585,4 +666,5 @@
  			}
  		}
 +		if (ford_weight > 0.f && h > ford_ceiling) h += (ford_ceiling - h) * ford_weight;
  		return h - p_base;
  	}
-@@ -613,6 +689,6 @@
+@@ -613,6 +695,6 @@
  				if (w > 0.f) tex = pick(P.center_tex, P.n_center);
  			}
 -			if (P.n_shoulder > 0 && d < e.hw + e.sh) {
@@ -292,7 +298,7 @@
 +				const float ws = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, e.hw + e.sh, d)) * std::clamp(P.shoulder_strength, 0.f, 1.f) * e.end_weight;
  				if (tex < 0 || ws > w) {
  					tex = pick(P.shoulder_tex, P.n_shoulder);
-@@ -645,12 +721,14 @@
+@@ -645,12 +727,14 @@
  		return false;
  	}
 -	// Only suppress edges where the joined roads form a driving surface. Keep their outer edges and
@@ -310,7 +316,7 @@
 +					(other.d <= other.hw || (p_hit.d <= p_hit.hw && other.d <= other.hw + other.sh))) return true;
  			const PathDef *branch = nullptr;
  			if (candidate.receiving_road == other.path) branch = &candidate;
-@@ -668,7 +746,43 @@
+@@ -668,7 +752,70 @@
  		query(x, z, r_tmp);
  		r = PairPaint();
 +		float road_coverage = 0.f;
@@ -347,6 +353,33 @@
 +			r = { river.center_tex[0], road.center_tex[0], blend, 1.f };
 +			return;
 +		}
++		if (priority && road_centers > 1) {
++			const PathHit *side = nullptr;
++			for (const PathHit &hit : r_tmp) {
++				const PathDef &road = paths[hit.path];
++				if (&hit == priority || road.river || road.n_center == 0 || hit.d > hit.hw ||
++						std::fabs(hit.y - priority->y) > 1.f) continue;
++				if (!side || hit.d / std::max(0.01f, hit.hw) < side->d / std::max(0.01f, side->hw)) side = &hit;
++			}
++			const float fade = std::min(priority->hw * 0.6f, std::max(0.25f, p_pixel * 1.5f));
++			const float edge_distance = priority->hw - priority->d;
++			if (side && fade > 0.f && edge_distance < fade) {
++				auto center_texture = [&](const PathHit &hit) {
++					const PathDef &road = paths[hit.path];
++					const float scale = std::max(0.1f, road.mix_scale);
++					const float noise = value_noise(road.seed ^ 0x9A7Cull, x / scale, z / scale);
++					const float phase = std::clamp((noise - 0.5f) * 1.8f + 0.5f, 0.f, 0.9999f);
++					return road.center_tex[(int)(phase * road.n_center)];
++				};
++				const int secondary = center_texture(*side), main = center_texture(*priority);
++				if (secondary != main) {
++					const float alpha = smoothstep(0.f, fade, edge_distance);
++					const float strength = paths[side->path].paint_strength * (1.f - alpha) + paths[priority->path].paint_strength * alpha;
++					r = { secondary, main, alpha, std::clamp(strength, 0.f, 1.f) };
++					return;
++				}
++			}
++		}
  		for (const PathHit &e : r_tmp) {
  			const PathDef &P = paths[e.path];
  			if (P.n_center == 0 && P.n_shoulder == 0 && P.n_side == 0) continue;
@@ -354,7 +387,7 @@
 +				continue;
  			const bool junction = road_junction_surface(x, z, e, r_tmp);
  			if (junction && e.d > e.hw) continue; // the other road owns this part of the junction
-@@ -704,6 +818,12 @@
+@@ -704,6 +851,12 @@
  			}
  			float c_sh = 0.f;
 -			if (!junction && P.n_shoulder > 0 && d < e.hw + e.sh + soft)
@@ -369,7 +402,7 @@
 +			c_side *= e.end_weight;
  			// the sides (the channel's steep walls) over the bed (its flat bottom), both over the shoulder
  			float w[3] = { c_sh * (1.f - c_side) * (1.f - c_bed), c_side, c_bed * (1.f - c_side) }; // shoulder, sides, bed
-@@ -714,5 +834,10 @@
+@@ -714,5 +867,10 @@
  			const float cover = w[0] + w[1] + w[2];
  			if (cover < 1.f / 255.f) continue;
 -			if (!(cover >= r.cover * 0.999f || cover > 0.5f)) continue; // later paths win where they paint with some strength
@@ -1369,7 +1402,7 @@
  	int64_t last_instance_count = 0;
 --- a/tests/core_test.cpp
 +++ b/tests/core_test.cpp
-@@ -59,4 +59,25 @@
+@@ -59,4 +59,28 @@
  	field.build();
  	CHECK(!field.has_road_junctions, "road junction: moving the endpoint out of the lane clears the junction");
 +	branch.receiving_road = -1;
@@ -1383,6 +1416,9 @@
 +	std::swap(field.paths[0], field.paths[1]);
 +	field.build();
 +	CHECK(paint(0.f, 0.f, 45.f).over == 3, "independent crossing: priority survives scene order changes");
++	const auto road_seam = paint(0.f, 1.4f, 0.f);
++	CHECK(road_seam.base == 7 && road_seam.over == 3 && road_seam.blend > 0.f && road_seam.blend < 1.f,
++			"independent crossing: both road textures blend at the main road edge");
 +	field.paths[1].river = true;
 +	field.paths[1].depth = 2.f;
 +	field.paths[1].n_side = 0;
@@ -1395,7 +1431,7 @@
 +			"ford elevation: road descends into the river margin");
  }
  
-@@ -86,4 +107,21 @@
+@@ -86,4 +110,21 @@
  	f.paths[0].clip_start = true;
  	CHECK(height(-1.f) == 0.f && texture(-1.f) < 0, "path cap: road drawn away from the bridge can clip at its start");
 +	f.paths[0].road_clip_end = 2.f;
@@ -1417,13 +1453,13 @@
 +			"bridge: a continuous road leaves the terrain and texture beneath the deck intact");
  }
  
-@@ -1234,4 +1272,5 @@
+@@ -1234,4 +1275,5 @@
  		PathField f;
  		PathDef river = line(0.f, 50.f, 200.f, 50.f, 2.f, 3.f, 2.f); // along X at z = 50, centre height 2 m
 +		river.river = true;
  		river.depth = 1.5f;
  		f.paths.push_back(river);
-@@ -1274,10 +1313,16 @@
+@@ -1274,10 +1316,16 @@
  					"step width 3 m: the channel and the bank beside it step, the shoulder beyond follows the unstepped slope");
  		}
 -		// a road crossing later wins (ford)
@@ -1443,7 +1479,7 @@
 +		f.build();
  		// paint: centre and shoulder textures
  		f.paths[0].n_center = 1; f.paths[0].center_tex[0] = 8; f.paths[0].n_shoulder = 1; f.paths[0].shoulder_tex[0] = 9;
-@@ -1428,9 +1473,9 @@
+@@ -1428,9 +1476,9 @@
  			const float at_junction = net.carve(100.f, 0.f, 0.f, t3), main_alone = 0.f - 2.f;
  			PathField ford = net;
 -			ford.paths[1].river = false; // a road crossing instead: it wins (the ford)
