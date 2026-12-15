@@ -5,8 +5,13 @@
 +0.1.0-alpha.8
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
-@@ -1,3 +1,74 @@
+@@ -1,3 +1,79 @@
  {
++  "(unnamed)": "(bez názvu)",
++  "Priority {priority} (set from the row order)": "Priorita {priority} podle pořadí vrstvy v seznamu",
++  "Layer {name}: {warning}": "Vrstva „{name}“: {warning}",
++  "Area {name}: {warning}": "Oblast „{name}“: {warning}",
++  "Apply scatter preset: {name}": "Použít předvolbu rozmístění: {name}",
 +  "Rename scatter layer": "Přejmenovat vrstvu rozmístění",
 +  "Reorder scatter layers": "Změnit pořadí vrstev rozmístění",
 +  "Duplicate scatter layer": "Duplikovat vrstvu rozmístění",
@@ -80,14 +85,14 @@
 +  "property_tip:TerraWeaverPath.road_main_crossings": "Body křížení, kde má tato cesta přednost. Bod můžete přidat nástrojem Napojení silnice ve 3D pohledu.",
    "TerraWeaver: update not finished": "TerraWeaver: aktualizace nebyla dokončena",
    "Scatter": "Rozmístění",
-@@ -419,5 +490,5 @@
+@@ -419,5 +495,5 @@
    "property:debug_log": "Ladicí protokol",
    "property:rebuild_now": "Přestavět nyní",
 -  "property:path_mode": "Režim cesty",
 +  "property:path_mode": "Režim sítě",
    "property:width": "Šířka",
    "property:shoulder_width": "Šířka krajnice",
-@@ -884,7 +955,7 @@
+@@ -884,7 +960,7 @@
    "property_tip:TerraWeaverCollider.debug_log": "Vypisuje průběh a varování do panelu Výstup.",
    "property_tip:TerraWeaverCollider.rebuild_now": "Okamžitě znovu sestaví kolizní tvary.",
 -  "property_tip:TerraWeaverPath.curl_1_amount": "Maximální boční vlnění cesty šumem první oktávy v metrech. 0 vypne. Ovlivní koryto, malbu, povrch, simulaci i odstupy; konce zůstávají na místě.",
@@ -97,14 +102,14 @@
 +  "property_tip:TerraWeaverPath.curl_2_amount": "Druhá vrstva zákrut přidává další vlnění pro malbu terénu i vytvořenou síť.",
    "property_tip:TerraWeaverPath.curl_2_tiling": "Velikost vlnění druhé oktávy v metrech.",
    "property_tip:TerraWeaverPath.point_steps": "Chování stupně v jednotlivých bodech: 0 automaticky, 1 vodopád zde, 2 bez vodopádu. Nastavujte v nástrojích cesty.",
-@@ -1070,5 +1141,5 @@
+@@ -1070,5 +1146,5 @@
    "group:Paint": "Malování",
    "group:Scatter": "Rozmístění",
 -  "group:Curling": "Zákruty",
 +  "group:Curling": "Zákruty a vedení trasy",
    "group:Mesh": "Síť",
    "group:Water": "Voda",
-@@ -1261,5 +1332,5 @@
+@@ -1261,5 +1337,5 @@
    "property_tip:TerraWeaverPath.clip_start": "Ukončí tvarování a malbu na příčném řezu v prvním bodu. Vhodné u nájezdu kresleného od mostu.",
    "property_tip:TerraWeaverPath.clip_end": "Ukončí tvarování a malbu na příčném řezu v posledním bodu. Vhodné u nájezdu kresleného k mostu.",
 -  "Bake terrain changes": "Zapsat změny do terénu",
@@ -113,8 +118,13 @@
    "Clear all": "Vyčistit vše",
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
-@@ -1,3 +1,74 @@
+@@ -1,3 +1,79 @@
  {
++  "(unnamed)": "(unnamed)",
++  "Priority {priority} (set from the row order)": "Priority {priority} (set from the row order)",
++  "Layer {name}: {warning}": "Layer {name}: {warning}",
++  "Area {name}: {warning}": "Area {name}: {warning}",
++  "Apply scatter preset: {name}": "Apply scatter preset: {name}",
 +  "Rename scatter layer": "Rename scatter layer",
 +  "Reorder scatter layers": "Reorder scatter layers",
 +  "Duplicate scatter layer": "Duplicate scatter layer",
@@ -188,14 +198,14 @@
 +  "property_tip:TerraWeaverPath.road_main_crossings": "Crossings where this road has priority. Add a crossing using Road connections in the 3D viewport.",
    "TerraWeaver: update not finished": "TerraWeaver: update not finished",
    "Scatter": "Scatter",
-@@ -419,5 +490,5 @@
+@@ -419,5 +495,5 @@
    "property:debug_log": "property:debug_log",
    "property:rebuild_now": "property:rebuild_now",
 -  "property:path_mode": "property:path_mode",
 +  "property:path_mode": "Network mode",
    "property:width": "property:width",
    "property:shoulder_width": "property:shoulder_width",
-@@ -884,7 +955,7 @@
+@@ -884,7 +960,7 @@
    "property_tip:TerraWeaverCollider.debug_log": "Print what the node does (shapes found, first load, warnings) to the Output panel.",
    "property_tip:TerraWeaverCollider.rebuild_now": "Press to run Rebuild.",
 -  "property_tip:TerraWeaverPath.curl_1_amount": "Curling: the largest distance in metres that the first octave of curl noise pushes the path's shape sideways. 0 = off. The noise lies in world space, and each bank moves with the flow where it lies. A path narrow compared with Curl 1 tiling meanders as a whole. A wide one also gets swirling banks, so its width changes along it. Applies to roads and rivers: the carve, paint, surface mesh, simulation and scatter clearance all follow it. Both ends stay where they were placed (it fades out towards them), so branches still join their river. At most a quarter of Curl 1 tiling is used, more would fold the banks back on themselves.",
@@ -255,7 +265,7 @@
 +	float end_weight = 1.f;
  	float d = 0.f; // lateral distance from the centre line (>= 0)
  	float y = 0.f, hw = 0.f, sh = 0.f; // interpolated at the nearest point
-@@ -422,19 +450,69 @@
+@@ -422,19 +450,73 @@
  	std::unordered_map<uint64_t, std::vector<std::pair<int, int>>> grid; // bucket -> (path, segment)
  
 +	std::unordered_map<uint64_t, std::vector<std::pair<int, int>>> landing_grid;
@@ -282,6 +292,10 @@
 +			const float along = std::fabs(-edge.tz * dx + edge.tx * dz);
 +			const float across = edge.tx * dx + edge.tz * dz;
 +			const float cell = road.deck_cell;
++			if (road.inside_road_span(x, z)) {
++				const float length = std::hypot(road.road_span_end.x - road.road_span_start.x, road.road_span_end.z - road.road_span_start.z);
++				if (along >= 0.4f * length) continue;
++			}
 +			const float outside = std::max(0.f, std::fabs(across) - edge.half_width);
 +			const float weight = (1.f - smoothstep(1.42f * cell, 2.f * cell, along)) *
 +					(1.f - smoothstep(0.75f * cell, 1.42f * cell, outside));
@@ -329,7 +343,7 @@
 +				const int bz0 = (int)std::floor((std::min(a.z, b.z) - reach) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + reach) / bucket);
  				for (int bz = bz0; bz <= bz1; bz++)
  					for (int bx = bx0; bx <= bx1; bx++) grid[key(bx, bz)].push_back({ p, i });
-@@ -470,12 +548,44 @@
+@@ -470,12 +552,44 @@
  		for (const auto &ps : it->second) {
  			const PathDef &P = paths[ps.first];
 +			if (P.inside_road_span(x, z)) continue;
@@ -376,13 +390,13 @@
 +			const float px = a.x + vx * projected, pz = a.z + vz * projected;
  			const float d = std::sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
  			const float hw = a.hw + (b.hw - a.hw) * u, sh = a.sh + (b.sh - a.sh) * u;
-@@ -492,4 +602,5 @@
+@@ -492,4 +606,5 @@
  			h->d = d;
  			h->beyond_clip = beyond_clip;
 +			h->end_weight = end_weight;
  			h->y = a.y + (b.y - a.y) * u;
  			h->ys = a.ys + (b.ys - a.ys) * u; // NaN when not stepped
-@@ -563,8 +674,24 @@
+@@ -563,8 +678,24 @@
  			if (d >= e.hw + sh) return p_h;
  			const float w = 1.f - smoothstep(e.hw, e.hw + sh, d);
 -			return p_h + (edge - p_h) * w;
@@ -409,7 +423,7 @@
 +		// instead of filling it in. At fords the road may lower the river bed.
  		bool in_rivers = false;
  		float river_ground = p_base;
-@@ -585,4 +712,7 @@
+@@ -585,4 +716,7 @@
  			}
  		}
 +		if (ford_weight > 0.f && h > ford_ceiling) h += (ford_ceiling - h) * ford_weight;
@@ -417,7 +431,7 @@
 +		if (landing.path >= 0) h += (landing.height - h) * landing.weight;
  		return h - p_base;
  	}
-@@ -613,6 +743,6 @@
+@@ -613,6 +747,6 @@
  				if (w > 0.f) tex = pick(P.center_tex, P.n_center);
  			}
 -			if (P.n_shoulder > 0 && d < e.hw + e.sh) {
@@ -426,7 +440,7 @@
 +				const float ws = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, e.hw + e.sh, d)) * std::clamp(P.shoulder_strength, 0.f, 1.f) * e.end_weight;
  				if (tex < 0 || ws > w) {
  					tex = pick(P.shoulder_tex, P.n_shoulder);
-@@ -645,12 +775,14 @@
+@@ -645,12 +779,14 @@
  		return false;
  	}
 -	// Only suppress edges where the joined roads form a driving surface. Keep their outer edges and
@@ -444,7 +458,7 @@
 +					(other.d <= other.hw || (p_hit.d <= p_hit.hw && other.d <= other.hw + other.sh))) return true;
  			const PathDef *branch = nullptr;
  			if (candidate.receiving_road == other.path) branch = &candidate;
-@@ -668,7 +800,81 @@
+@@ -668,7 +804,81 @@
  		query(x, z, r_tmp);
  		r = PairPaint();
 +		float road_coverage = 0.f;
@@ -476,9 +490,9 @@
 +			}
 +		}
 +		const LandingHit landing = bridge_landing(x, z, false);
-+		if (landing.path >= 0) {
++		if (landing.path >= 0 && landing.weight >= 0.999f) {
 +			const PathDef &road = paths[landing.path];
-+			const float paint = landing.weight * std::clamp(road.paint_strength, 0.f, 1.f);
++			const float paint = std::clamp(road.paint_strength, 0.f, 1.f);
 +			if (paint > 0.f) {
 +				r = { -1, road.center_tex[0], paint, paint };
 +				return;
@@ -526,7 +540,7 @@
 +				continue;
  			const bool junction = road_junction_surface(x, z, e, r_tmp);
  			if (junction && e.d > e.hw) continue; // the other road owns this part of the junction
-@@ -704,6 +910,12 @@
+@@ -704,6 +914,12 @@
  			}
  			float c_sh = 0.f;
 -			if (!junction && P.n_shoulder > 0 && d < e.hw + e.sh + soft)
@@ -541,7 +555,7 @@
 +			c_side *= e.end_weight;
  			// the sides (the channel's steep walls) over the bed (its flat bottom), both over the shoulder
  			float w[3] = { c_sh * (1.f - c_side) * (1.f - c_bed), c_side, c_bed * (1.f - c_side) }; // shoulder, sides, bed
-@@ -714,5 +926,10 @@
+@@ -714,5 +930,10 @@
  			const float cover = w[0] + w[1] + w[2];
  			if (cover < 1.f / 255.f) continue;
 -			if (!(cover >= r.cover * 0.999f || cover > 0.5f)) continue; // later paths win where they paint with some strength
@@ -553,6 +567,21 @@
 +			road_coverage = geometric_cover;
  			// the textures with their weights; a layer's textures cross-fade by a soft noise partition (mix_scale)
  			struct T {
+@@ -798,4 +1019,14 @@
+ 			r.cover = cover;
+ 		}
++		if (landing.path >= 0) {
++			const PathDef &road = paths[landing.path];
++			const float paint = landing.weight * std::clamp(road.paint_strength, 0.f, 1.f);
++			const int tex = road.center_tex[0];
++			if (paint > r.cover && r.over != tex) r = { r.over, tex, paint, paint };
++			else if (r.over == tex && r.blend < paint) {
++				r.blend = paint;
++				r.cover = std::max(r.cover, paint);
++			}
++		}
+ 	}
+ 
 --- a/src/core/scatter_core.h
 +++ b/src/core/scatter_core.h
 @@ -945,5 +945,6 @@
@@ -875,6 +904,20 @@
  	uint64_t route_world_id = 0;
 --- a/src/scatter_inspector.cpp
 +++ b/src/scatter_inspector.cpp
+@@ -955,5 +955,5 @@
+ 		const Ref<TerraWeaverLayer> &l = p_layers[i];
+ 		RowUi &r = rows[i];
+-		r.row->drag_label = l->get_layer_name().is_empty() ? String("(unnamed)") : l->get_layer_name();
++		r.row->drag_label = l->get_layer_name().is_empty() ? scatter_tr("(unnamed)") : l->get_layer_name();
+ 		r.enabled->set_pressed_no_signal(l->get_enabled());
+ 		r.isolate->set_pressed_no_signal(l->get_isolate());
+@@ -967,5 +967,5 @@
+ 		s += String("  ") + String::num(l->get_density(), 3) + "/m2";
+ 		const std::vector<ScatterWarning> w = scatter_layer_warnings(l.ptr(), assets);
+-		String tip = String("Priority ") + String::num_int64(l->get_priority()) + " (set from the row order)";
++		String tip = scatter_tr("Priority {priority} (set from the row order)").replace("{priority}", String::num_int64(l->get_priority()));
+ 		if (!w.empty()) {
+ 			s += String("  ") + String::num_int64((int64_t)w.size()) + (w.size() == 1 ? " warning" : " warnings");
 @@ -1084,5 +1084,5 @@
  
  void ScatterLayerList::on_isolate_toggled(bool p_on, int p_index) {
@@ -926,13 +969,20 @@
  	Ref<TerraWeaverLayer> l;
  	l.instantiate();
 -	l->set_layer_name(String(sc::unique_name("Layer", layer_names(layers)).c_str()));
-+	l->set_layer_name(String::utf8(sc::unique_name("Layer", layer_names(layers)).c_str()));
++	l->set_layer_name(String::utf8(sc::unique_name(std::string(scatter_tr("Layer").utf8().get_data()), layer_names(layers)).c_str()));
  	l->set_seed((int)layers.size() + 1);
  	layers.push_back(l);
 -	commit_rows("Add scatter layer", layers);
 +	commit_rows(scatter_tr("Add scatter layer"), layers);
  }
  
+@@ -1247,4 +1247,4 @@
+ 		if (l.is_valid()) layers.push_back(l);
+ 	}
+-	if (!layers.empty()) commit_rows(String("Apply scatter preset: ") + p_name, layers);
+-}
++	if (!layers.empty()) commit_rows(scatter_tr("Apply scatter preset: {name}").replace("{name}", p_name), layers);
++}
 --- a/src/scatter_outline_editor.cpp
 +++ b/src/scatter_outline_editor.cpp
 @@ -608,5 +608,5 @@
@@ -973,6 +1023,20 @@
 +#include <godot_cpp/classes/triangle_mesh.hpp>
  #include <godot_cpp/variant/callable_method_pointer.hpp>
  #include <godot_cpp/variant/utility_functions.hpp>
+@@ -49,5 +50,5 @@
+ 			for (const ScatterWarning &w : scatter_layer_warnings(l.ptr(), assets)) {
+ 				if (w.key.is_empty() && p_profile->has_isolated()) continue; // "hidden by Isolate": already said once by the node
+-				add(String("Layer '") + l->get_layer_name() + "': " + w.text);
++				add(scatter_tr("Layer {name}: {warning}").replace("{name}", l->get_layer_name()).replace("{warning}", w.text));
+ 			}
+ 		}
+@@ -59,5 +60,5 @@
+ 		if (!v) continue;
+ 		const PackedStringArray vw = v->_get_configuration_warnings();
+-		for (int k = 0; k < vw.size(); k++) add(String("Volume '") + String(v->get_name()) + "': " + vw[k]);
++		for (int k = 0; k < vw.size(); k++) add(scatter_tr("Area {name}: {warning}").replace("{name}", String(v->get_name())).replace("{warning}", vw[k]));
+ 		add_profile(v->get_profile());
+ 	}
 @@ -120,5 +121,6 @@
  	}
  	if (TerraWeaverArea *v = Object::cast_to<TerraWeaverArea>(p_gizmo->get_node_3d())) {
@@ -1423,6 +1487,26 @@
 +	SP_BIND(road_main_crossings, Variant::PACKED_VECTOR3_ARRAY)
  	ADD_GROUP("Height", "");
  	ClassDB::bind_method(D_METHOD("set_height_mode", "value"), &TerraWeaverPath::set_height_mode);
+@@ -3930,4 +4125,9 @@
+ 	SP_BIND_RANGE(step_pool_depth, Variant::FLOAT, "0,2,0.01,or_greater")
+ 	SP_BIND_RANGE(step_width, Variant::FLOAT, "-1,100,0.5,or_greater,suffix:m")
++	ADD_GROUP("Curling", "");
++	SP_BIND_RANGE(curl_1_amount, Variant::FLOAT, "0,30,0.1,or_greater,suffix:m")
++	SP_BIND_RANGE(curl_1_tiling, Variant::FLOAT, "1,500,0.5,or_greater,suffix:m")
++	SP_BIND_RANGE(curl_2_amount, Variant::FLOAT, "0,30,0.1,or_greater,suffix:m")
++	SP_BIND_RANGE(curl_2_tiling, Variant::FLOAT, "1,500,0.5,or_greater,suffix:m")
+ 	ADD_GROUP("Paint", "");
+ 	SP_BIND(center_textures, Variant::PACKED_INT32_ARRAY)
+@@ -3957,9 +4157,4 @@
+ 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "layer_rules", PROPERTY_HINT_TYPE_STRING, String::num_int64(Variant::OBJECT) + "/" + String::num_int64(PROPERTY_HINT_RESOURCE_TYPE) + ":TerraWeaverPathRule"), "set_layer_rules", "get_layer_rules");
+ 	ClassDB::bind_method(D_METHOD("get_path_layer_choices"), &TerraWeaverPath::get_path_layer_choices);
+-	ADD_GROUP("Curling", "");
+-	SP_BIND_RANGE(curl_1_amount, Variant::FLOAT, "0,30,0.1,or_greater,suffix:m")
+-	SP_BIND_RANGE(curl_1_tiling, Variant::FLOAT, "1,500,0.5,or_greater,suffix:m")
+-	SP_BIND_RANGE(curl_2_amount, Variant::FLOAT, "0,30,0.1,or_greater,suffix:m")
+-	SP_BIND_RANGE(curl_2_tiling, Variant::FLOAT, "1,500,0.5,or_greater,suffix:m")
+ 	ADD_GROUP("", "");
+ 	SP_BIND(point_width_offsets, Variant::PACKED_FLOAT32_ARRAY)
 --- a/src/terrain_path.h
 +++ b/src/terrain_path.h
 @@ -25,4 +25,5 @@
@@ -1830,4 +1914,14 @@
 +					"rivers merge: at a confluence and at a ford the deeper channel stays");
  		}
  		CHECK(s_plain > 2.f && s_cut <= tan40 * 1.05f && s_fill <= tan40 * 1.05f && flat_ok < 1e-4f,
+--- a/tests/locale_test.py
++++ b/tests/locale_test.py
+@@ -9,4 +9,7 @@
+ assert all(v.strip() and v!=k for k,v in en.items() if k.startswith('property_tip:'))
+ assert all(isinstance(v,str) and v.strip() for v in cs.values())
++assert all(not re.search(r'[ÂÃ�]', v) for v in cs.values()), "Corrupted UTF-8 in the Czech catalog"
++inspector=(root/"src/scatter_inspector.cpp").read_text(encoding="utf8")
++assert "String(sc::unique_name" not in inspector, "Decode unique names as UTF-8"
+ rx=re.compile(r'scatter_tr\(("(?:\\.|[^"\\])*")\)')
+ missing=set()
 
