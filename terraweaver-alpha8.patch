@@ -5,8 +5,9 @@
 +0.1.0-alpha.8
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
-@@ -1,3 +1,79 @@
+@@ -1,3 +1,80 @@
  {
++  "Commit terrain changes": "Zapsat změny do terénu",
 +  "(unnamed)": "(bez názvu)",
 +  "Priority {priority} (set from the row order)": "Priorita {priority} podle pořadí vrstvy v seznamu",
 +  "Layer {name}: {warning}": "Vrstva „{name}“: {warning}",
@@ -85,14 +86,14 @@
 +  "property_tip:TerraWeaverPath.road_main_crossings": "Body křížení, kde má tato cesta přednost. Bod můžete přidat nástrojem Napojení silnice ve 3D pohledu.",
    "TerraWeaver: update not finished": "TerraWeaver: aktualizace nebyla dokončena",
    "Scatter": "Rozmístění",
-@@ -419,5 +495,5 @@
+@@ -419,5 +496,5 @@
    "property:debug_log": "Ladicí protokol",
    "property:rebuild_now": "Přestavět nyní",
 -  "property:path_mode": "Režim cesty",
 +  "property:path_mode": "Režim sítě",
    "property:width": "Šířka",
    "property:shoulder_width": "Šířka krajnice",
-@@ -884,7 +960,7 @@
+@@ -884,7 +961,7 @@
    "property_tip:TerraWeaverCollider.debug_log": "Vypisuje průběh a varování do panelu Výstup.",
    "property_tip:TerraWeaverCollider.rebuild_now": "Okamžitě znovu sestaví kolizní tvary.",
 -  "property_tip:TerraWeaverPath.curl_1_amount": "Maximální boční vlnění cesty šumem první oktávy v metrech. 0 vypne. Ovlivní koryto, malbu, povrch, simulaci i odstupy; konce zůstávají na místě.",
@@ -102,7 +103,7 @@
 +  "property_tip:TerraWeaverPath.curl_2_amount": "Druhá vrstva zákrut přidává další vlnění pro malbu terénu i vytvořenou síť.",
    "property_tip:TerraWeaverPath.curl_2_tiling": "Velikost vlnění druhé oktávy v metrech.",
    "property_tip:TerraWeaverPath.point_steps": "Chování stupně v jednotlivých bodech: 0 automaticky, 1 vodopád zde, 2 bez vodopádu. Nastavujte v nástrojích cesty.",
-@@ -1070,5 +1146,5 @@
+@@ -1070,5 +1147,5 @@
    "group:Paint": "Malování",
    "group:Scatter": "Rozmístění",
 -  "group:Curling": "Zákruty",
@@ -111,8 +112,9 @@
    "group:Water": "Voda",
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
-@@ -1,3 +1,79 @@
+@@ -1,3 +1,80 @@
  {
++  "Commit terrain changes": "Commit terrain changes",
 +  "(unnamed)": "(unnamed)",
 +  "Priority {priority} (set from the row order)": "Priority {priority} (set from the row order)",
 +  "Layer {name}: {warning}": "Layer {name}: {warning}",
@@ -191,14 +193,14 @@
 +  "property_tip:TerraWeaverPath.road_main_crossings": "Crossings where this road has priority. Add a crossing using Road connections in the 3D viewport.",
    "TerraWeaver: update not finished": "TerraWeaver: update not finished",
    "Scatter": "Scatter",
-@@ -419,5 +495,5 @@
+@@ -419,5 +496,5 @@
    "property:debug_log": "property:debug_log",
    "property:rebuild_now": "property:rebuild_now",
 -  "property:path_mode": "property:path_mode",
 +  "property:path_mode": "Network mode",
    "property:width": "property:width",
    "property:shoulder_width": "property:shoulder_width",
-@@ -884,7 +960,7 @@
+@@ -884,7 +961,7 @@
    "property_tip:TerraWeaverCollider.debug_log": "Print what the node does (shapes found, first load, warnings) to the Output panel.",
    "property_tip:TerraWeaverCollider.rebuild_now": "Press to run Rebuild.",
 -  "property_tip:TerraWeaverPath.curl_1_amount": "Curling: the largest distance in metres that the first octave of curl noise pushes the path's shape sideways. 0 = off. The noise lies in world space, and each bank moves with the flow where it lies. A path narrow compared with Curl 1 tiling meanders as a whole. A wide one also gets swirling banks, so its width changes along it. Applies to roads and rivers: the carve, paint, surface mesh, simulation and scatter clearance all follow it. Both ends stay where they were placed (it fades out towards them), so branches still join their river. At most a quarter of Curl 1 tiling is used, more would fold the banks back on themselves.",
@@ -1789,7 +1791,7 @@
  	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
  	if (ur) {
 -		ur->create_action("Bake terrain changes", UndoRedo::MERGE_DISABLE, this);
-+		ur->create_action(scatter_tr("Bake terrain changes"), UndoRedo::MERGE_DISABLE, this);
++		ur->create_action(scatter_tr("Commit terrain changes"), UndoRedo::MERGE_DISABLE, this);
  		ur->add_do_method(this, "_set_delta_data", PackedByteArray());
  		ur->add_do_method(this, "_set_paint_data", PackedByteArray());
 --- a/src/terrain_scatter.h
