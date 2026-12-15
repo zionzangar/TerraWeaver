@@ -1,0 +1,1833 @@
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.5
++0.1.0-alpha.8
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1,3 +1,74 @@
+ {
++  "Rename scatter layer": "Přejmenovat vrstvu rozmístění",
++  "Reorder scatter layers": "Změnit pořadí vrstev rozmístění",
++  "Duplicate scatter layer": "Duplikovat vrstvu rozmístění",
++  "Remove scatter layer": "Odebrat vrstvu rozmístění",
++  "Add scatter layer": "Přidat vrstvu rozmístění",
++  "Isolate scatter layer": "Izolovat vrstvu rozmístění",
++  "Stop isolating scatter layer": "Ukončit izolaci vrstvy rozmístění",
++  "Add river sound marker": "Přidat bod zvuku řeky",
++  "Reverse path": "Obrátit směr cesty",
++  "New profile for the new area": "Vytvořit profil nové oblasti",
++  "Remove last stroke": "Odebrat poslední tah",
++  "Fit outline to strokes": "Přizpůsobit obrys tahům",
++  "Move scatter volume": "Přesunout oblast rozmístění",
++  "Lower river water level": "Snížit hladinu řeky",
++  "Reset scatter volume to circle": "Vrátit oblast rozmístění na kruh",
++  "Add river branch": "Přidat přítok",
++  "Add path branch": "Přidat odbočku",
++  "Pick the two corners of one deck edge. The road follows that edge automatically.": "Vyberte dva rohy jedné hrany mostovky. Cesta se k hraně připojí automaticky.",
++  "property:road_crossing_blend": "Šířka prolnutí v křížení",
++  "property_tip:TerraWeaverPath.road_crossing_blend": "Šířka prolnutí s vedlejší cestou dovnitř od okraje hlavní vozovky. Platí jen v označených kříženích této silnice. Nula zachová ostrý přechod.",
++  "property:road_bridge_span_start": "První hrana přemostěného úseku",
++  "property:road_bridge_span_end": "Druhá hrana přemostěného úseku",
++  "property_tip:TerraWeaverPath.road_bridge_span_start": "U průběžné cesty přes most přiřaďte obě hrany úseku. Cesta naváže na mostovku z obou stran a zachová terén pod mostem.",
++  "property_tip:TerraWeaverPath.road_bridge_span_end": "Přiřaďte protější hranu mostovky, také s potomky Marker3D pojmenovanými Left a Right.",
++  "Outlines: On": "Obrysy zapnuté",
++  "Outlines: Off": "Obrysy vypnuté",
++  "Point editing: On": "Úprava bodů zapnutá",
++  "Point editing: Off": "Úprava bodů vypnutá",
++  "property:road_clip_start": "Posun ořezu začátku",
++  "property:road_clip_end": "Posun ořezu konce",
++  "property:road_end_fade": "Délka přechodu u konce",
++  "property:road_bridge_start": "Hrana mostovky na začátku",
++  "property:road_bridge_end": "Hrana mostovky na konci",
++  "property_tip:TerraWeaverPath.road_clip_start": "Kladná hodnota posune aktivní ořez začátku dovnitř cesty, záporná ven.",
++  "property_tip:TerraWeaverPath.road_clip_end": "Kladná hodnota posune aktivní ořez konce dovnitř cesty, záporná ven.",
++  "property_tip:TerraWeaverPath.road_end_fade": "Délka přechodu u zakončení. U mostu určuje délku nájezdu, nula použije šest metrů. Krajnice u mostu mají vlastní nastavení.",
++  "property_tip:TerraWeaverPath.road_bridge_start": "Přiřaďte uzel na mostě se dvěma potomky Marker3D pojmenovanými Left a Right v rozích hrany mostovky.",
++  "property_tip:TerraWeaverPath.road_bridge_end": "Přiřaďte uzel na mostě se dvěma potomky Marker3D pojmenovanými Left a Right v rozích hrany mostovky.",
++  "simulating {progress}": "simulace {progress}",
++  "{count} rivers": "{count} vodních toků",
++  "Cancelling simulation of {target}": "Ruší se simulace ({target})",
++  "Refining around obstacles ({progress} %)": "Zpřesňování výpočtu u překážek ({progress} %)",
++  "Simulating {target} ({progress} %, {seconds} s simulated)": "Probíhá simulace ({target}, {progress} %, nasimulováno {seconds} s)",
++  "Simulation out of date": "Výsledek simulace je neaktuální",
++  "Simulation cancelled": "Simulace byla zrušena",
++  "Simulate rivers": "Simulovat vodní toky",
++  "Simulated {seconds} s on the GPU": "Na GPU bylo nasimulováno {seconds} s",
++  "Simulated {seconds} s on the CPU": "Na CPU bylo nasimulováno {seconds} s",
++  "Simulated {seconds} s with the simple solver": "Zjednodušenou metodou bylo nasimulováno {seconds} s",
++  "The flow is steady.": "Průtok se ustálil.",
++  "The flow has not stabilized yet. Increase Maximum simulation time.": "Průtok se ještě neustálil. Zvyšte maximální čas simulace.",
++  "One other river was included.": "Výpočet zahrnul jeden další tok.",
++  "Other rivers included: {count}.": "Počet dalších toků ve výpočtu je {count}.",
++  "{percent} % of the flow overflows.": "Přes břehy přetéká {percent} % průtoku.",
++  "{percent} % of the simulated flow spills over the banks. The red marks show where. Deepen or widen the channel, or lower Discharge.": "Přes břehy přetéká {percent} % simulovaného průtoku. Místa přetékání označují červené značky. Prohlubte nebo rozšiřte koryto, případně snižte průtok.",
++  "Simulating {target} ({cells} cells of {size} m, discharge {flow} m³/s).": "Probíhá simulace toků {target}. Síť má {cells} buněk o velikosti {size} m a průtok {flow} m³/s.",
++  "Simulation cancelled. The previous water surface is still in use.": "Simulace byla zrušena. Zobrazuje se předchozí hladina.",
++  "Road connections": "Napojení silnice",
++  "Bridge at road start": "Mostovka na začátku cesty",
++  "Bridge at road end": "Mostovka na konci cesty",
++  "First bridge span edge": "První hrana přemostěného úseku",
++  "Second bridge span edge": "Druhá hrana přemostěného úseku",
++  "Main road at crossing": "Hlavní cesta v křížení",
++  "Click the surface of the same bridge model.": "Klikněte na povrch stejného modelu mostu.",
++  "Attach road to bridge": "Připojit cestu k mostovce",
++  "Click the crossing. Enter confirms, Esc cancels.": "Klikněte do křížení. Enter potvrdí, Esc zruší.",
++  "Click both corners of the deck edge. Enter confirms, Backspace removes a point, Esc cancels.": "Klikněte na oba rohy hrany mostovky. Enter potvrdí, Backspace odebere bod, Esc zruší.",
++  "property:road_bank_fade": "Útlum krajnic u mostu",
++  "property:road_main_crossings": "Hlavní cesta v kříženích",
++  "property_tip:TerraWeaverPath.road_bank_fade": "Délka úseku před hranou mostovky, kde se postupně potlačí modelace a malba krajnic připojené cesty.",
++  "property_tip:TerraWeaverPath.road_main_crossings": "Body křížení, kde má tato cesta přednost. Bod můžete přidat nástrojem Napojení silnice ve 3D pohledu.",
+   "TerraWeaver: update not finished": "TerraWeaver: aktualizace nebyla dokončena",
+   "Scatter": "Rozmístění",
+@@ -419,5 +490,5 @@
+   "property:debug_log": "Ladicí protokol",
+   "property:rebuild_now": "Přestavět nyní",
+-  "property:path_mode": "Režim cesty",
++  "property:path_mode": "Režim sítě",
+   "property:width": "Šířka",
+   "property:shoulder_width": "Šířka krajnice",
+@@ -884,7 +955,7 @@
+   "property_tip:TerraWeaverCollider.debug_log": "Vypisuje průběh a varování do panelu Výstup.",
+   "property_tip:TerraWeaverCollider.rebuild_now": "Okamžitě znovu sestaví kolizní tvary.",
+-  "property_tip:TerraWeaverPath.curl_1_amount": "Maximální boční vlnění cesty šumem první oktávy v metrech. 0 vypne. Ovlivní koryto, malbu, povrch, simulaci i odstupy; konce zůstávají na místě.",
++  "property_tip:TerraWeaverPath.curl_1_amount": "První vrstva zákrut mění vedení trasy pro malbu terénu i vytvořenou síť.",
+   "property_tip:TerraWeaverPath.curl_1_tiling": "Velikost vlnění první oktávy v metrech; vysoká vytváří dlouhé meandry, nízká krátké nepravidelnosti.",
+-  "property_tip:TerraWeaverPath.curl_2_amount": "Dodatečné vlnění druhé oktávy v metrech, pro jemnější detaily navíc k první.",
++  "property_tip:TerraWeaverPath.curl_2_amount": "Druhá vrstva zákrut přidává další vlnění pro malbu terénu i vytvořenou síť.",
+   "property_tip:TerraWeaverPath.curl_2_tiling": "Velikost vlnění druhé oktávy v metrech.",
+   "property_tip:TerraWeaverPath.point_steps": "Chování stupně v jednotlivých bodech: 0 automaticky, 1 vodopád zde, 2 bez vodopádu. Nastavujte v nástrojích cesty.",
+@@ -1070,5 +1141,5 @@
+   "group:Paint": "Malování",
+   "group:Scatter": "Rozmístění",
+-  "group:Curling": "Zákruty",
++  "group:Curling": "Zákruty a vedení trasy",
+   "group:Mesh": "Síť",
+   "group:Water": "Voda",
+@@ -1261,5 +1332,5 @@
+   "property_tip:TerraWeaverPath.clip_start": "Ukončí tvarování a malbu na příčném řezu v prvním bodu. Vhodné u nájezdu kresleného od mostu.",
+   "property_tip:TerraWeaverPath.clip_end": "Ukončí tvarování a malbu na příčném řezu v posledním bodu. Vhodné u nájezdu kresleného k mostu.",
+-  "Bake terrain changes": "Zapsat změny do terénu",
++  "Bake terrain changes": "Zapéci změny terénu",
+   "Remove empty added regions": "Odebrat prázdné přidané regiony",
+   "Clear all": "Vyčistit vše",
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1,3 +1,74 @@
+ {
++  "Rename scatter layer": "Rename scatter layer",
++  "Reorder scatter layers": "Reorder scatter layers",
++  "Duplicate scatter layer": "Duplicate scatter layer",
++  "Remove scatter layer": "Remove scatter layer",
++  "Add scatter layer": "Add scatter layer",
++  "Isolate scatter layer": "Isolate scatter layer",
++  "Stop isolating scatter layer": "Stop isolating scatter layer",
++  "Add river sound marker": "Add river sound marker",
++  "Reverse path": "Reverse path",
++  "New profile for the new area": "New profile for the new area",
++  "Remove last stroke": "Remove last stroke",
++  "Fit outline to strokes": "Fit outline to strokes",
++  "Move scatter volume": "Move scatter volume",
++  "Lower river water level": "Lower river water level",
++  "Reset scatter volume to circle": "Reset scatter volume to circle",
++  "Add river branch": "Add river branch",
++  "Add path branch": "Add path branch",
++  "Pick the two corners of one deck edge. The road follows that edge automatically.": "Pick the two corners of one deck edge. The road follows that edge automatically.",
++  "property:road_crossing_blend": "Crossing blend width",
++  "property_tip:TerraWeaverPath.road_crossing_blend": "Fade the secondary road into the main road this far in from the edge. Applies only at crossings marked on this road. Zero makes a sharp edge.",
++  "property:road_bridge_span_start": "Bridge span first edge",
++  "property:road_bridge_span_end": "Bridge span second edge",
++  "property_tip:TerraWeaverPath.road_bridge_span_start": "For a single road across a bridge, assign both span edges. The road approaches the deck on both banks and leaves the terrain underneath alone.",
++  "property_tip:TerraWeaverPath.road_bridge_span_end": "Assign the other bridge edge, also with Marker3D children named Left and Right.",
++  "Outlines: On": "Outlines: On",
++  "Outlines: Off": "Outlines: Off",
++  "Point editing: On": "Point editing: On",
++  "Point editing: Off": "Point editing: Off",
++  "property:road_clip_start": "Start clip offset",
++  "property:road_clip_end": "End clip offset",
++  "property:road_end_fade": "End transition length",
++  "property:road_bridge_start": "Bridge edge at start",
++  "property:road_bridge_end": "Bridge edge at end",
++  "property_tip:TerraWeaverPath.road_clip_start": "Moves the active start clip inward with a positive value and outward with a negative value.",
++  "property_tip:TerraWeaverPath.road_clip_end": "Moves the active end clip inward with a positive value and outward with a negative value.",
++  "property_tip:TerraWeaverPath.road_end_fade": "Shoulder and slope transition near active road caps. For a bridge this also controls the approach length. Zero uses a 6 m bridge approach.",
++  "property_tip:TerraWeaverPath.road_bridge_start": "Assign a node on the bridge containing two Marker3D children named Left and Right at the corners of the deck edge.",
++  "property_tip:TerraWeaverPath.road_bridge_end": "Assign a node on the bridge containing two Marker3D children named Left and Right at the corners of the deck edge.",
++  "Simulating {target} ({cells} cells of {size} m, discharge {flow} m³/s).": "Simulating {target} ({cells} cells of {size} m, discharge {flow} m³/s).",
++  "Simulation cancelled. The previous water surface is still in use.": "Simulation cancelled. The previous water surface is still in use.",
++  "simulating {progress}": "simulating {progress}",
++  "{count} rivers": "{count} rivers",
++  "Cancelling simulation of {target}": "Cancelling simulation of {target}",
++  "Refining around obstacles ({progress} %)": "Refining around obstacles ({progress} %)",
++  "Simulating {target} ({progress} %, {seconds} s simulated)": "Simulating {target} ({progress} %, {seconds} s simulated)",
++  "Simulation out of date": "Simulation out of date",
++  "Simulation cancelled": "Simulation cancelled",
++  "Simulate rivers": "Simulate rivers",
++  "Simulated {seconds} s on the GPU": "Simulated {seconds} s on the GPU",
++  "Simulated {seconds} s on the CPU": "Simulated {seconds} s on the CPU",
++  "Simulated {seconds} s with the simple solver": "Simulated {seconds} s with the simple solver",
++  "The flow is steady.": "The flow is steady.",
++  "The flow has not stabilized yet. Increase Maximum simulation time.": "The flow has not stabilized yet. Increase Maximum simulation time.",
++  "One other river was included.": "One other river was included.",
++  "Other rivers included: {count}.": "Other rivers included: {count}.",
++  "{percent} % of the flow overflows.": "{percent} % of the flow overflows.",
++  "{percent} % of the simulated flow spills over the banks. The red marks show where. Deepen or widen the channel, or lower Discharge.": "{percent} % of the simulated flow spills over the banks. The red marks show where. Deepen or widen the channel, or lower Discharge.",
++  "Road connections": "Road connections",
++  "Bridge at road start": "Bridge at road start",
++  "Bridge at road end": "Bridge at road end",
++  "First bridge span edge": "First bridge span edge",
++  "Second bridge span edge": "Second bridge span edge",
++  "Main road at crossing": "Main road at crossing",
++  "Click the surface of the same bridge model.": "Click the surface of the same bridge model.",
++  "Attach road to bridge": "Attach road to bridge",
++  "Click the crossing. Enter confirms, Esc cancels.": "Click the crossing. Enter confirms, Esc cancels.",
++  "Click both corners of the deck edge. Enter confirms, Backspace removes a point, Esc cancels.": "Click both corners of the deck edge. Enter confirms, Backspace removes a point, Esc cancels.",
++  "property:road_bank_fade": "Bridge shoulder fade",
++  "property:road_main_crossings": "Main road crossings",
++  "property_tip:TerraWeaverPath.road_bank_fade": "Distance before the deck edge over which the road shoulder shaping and paint fade.",
++  "property_tip:TerraWeaverPath.road_main_crossings": "Crossings where this road has priority. Add a crossing using Road connections in the 3D viewport.",
+   "TerraWeaver: update not finished": "TerraWeaver: update not finished",
+   "Scatter": "Scatter",
+@@ -419,5 +490,5 @@
+   "property:debug_log": "property:debug_log",
+   "property:rebuild_now": "property:rebuild_now",
+-  "property:path_mode": "property:path_mode",
++  "property:path_mode": "Network mode",
+   "property:width": "property:width",
+   "property:shoulder_width": "property:shoulder_width",
+@@ -884,7 +955,7 @@
+   "property_tip:TerraWeaverCollider.debug_log": "Print what the node does (shapes found, first load, warnings) to the Output panel.",
+   "property_tip:TerraWeaverCollider.rebuild_now": "Press to run Rebuild.",
+-  "property_tip:TerraWeaverPath.curl_1_amount": "Curling: the largest distance in metres that the first octave of curl noise pushes the path's shape sideways. 0 = off. The noise lies in world space, and each bank moves with the flow where it lies. A path narrow compared with Curl 1 tiling meanders as a whole. A wide one also gets swirling banks, so its width changes along it. Applies to roads and rivers: the carve, paint, surface mesh, simulation and scatter clearance all follow it. Both ends stay where they were placed (it fades out towards them), so branches still join their river. At most a quarter of Curl 1 tiling is used, more would fold the banks back on themselves.",
++  "property_tip:TerraWeaverPath.curl_1_amount": "The first curl layer bends the route for both terrain paint and the generated mesh.",
+   "property_tip:TerraWeaverPath.curl_1_tiling": "Size of the first octave's swirls in metres: large = long, lazy bends; small = tight wiggles.",
+-  "property_tip:TerraWeaverPath.curl_2_amount": "Second octave of curling, in metres, added to the first. Use it for smaller detail on top of Curl 1 amount, with a smaller Curl 2 tiling.",
++  "property_tip:TerraWeaverPath.curl_2_amount": "The second curl layer adds bends to both terrain paint and the generated mesh.",
+   "property_tip:TerraWeaverPath.curl_2_tiling": "Size of the second octave's swirls in metres.",
+   "property_tip:TerraWeaverPath.point_steps": "Per curve point, what the stepped bed (Bed steps) does there: 0 Auto (falls where the drop needs them), 1 Fall here (a waterfall at this point of exactly its own height, Point fall heights, with its own plunge pool; only the stretch just below it changes), 2 No fall (no fall half way to the neighbours on either side; the bed follows the slope, a rapid). Set it with Step in the Path tools panel.",
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -3,4 +3,4 @@
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.5"
++version="0.1.0-alpha.8"
+ script="plugin.gd"
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -64,6 +64,33 @@
+ 	bool carve = true; // change the terrain height
+ 	bool clip_start = false, clip_end = false;
++	float road_clip_start = 0.f, road_clip_end = 0.f, road_end_fade = 0.f;
++	float road_bank_fade = 0.f;
++	float road_crossing_blend = 1.5f;
++	float deck_cell = 0.f;
++	struct BridgeLanding {
++		float x = 0.f, z = 0.f, y = 0.f;
++		float tx = 0.f, tz = 0.f, half_width = 0.f, cross_slope = 0.f;
++	};
++	std::vector<BridgeLanding> bridge_landings;
++	std::vector<float> road_distances; // computed from s when an end has an offset or fade
++	struct EndPlane {
++		float x = 0.f, z = 0.f, nx = 0.f, nz = 0.f, offset = 0.f;
++		bool active() const { return nx != 0.f || nz != 0.f; }
++		float distance(float px, float pz) const { return (px - x) * nx + (pz - z) * nz - offset; }
++	};
++	EndPlane road_start_plane, road_end_plane;
++	EndPlane road_span_start, road_span_end;
++	float road_span_width = 0.f;
++	bool inside_road_span(float x, float z) const {
++		if (road_span_width <= 0.f) return false;
++		const float dx = road_span_end.x - road_span_start.x, dz = road_span_end.z - road_span_start.z;
++		const float across = (x - road_span_start.x) * dz - (z - road_span_start.z) * dx;
++		return across * across <= road_span_width * road_span_width * (dx * dx + dz * dz) &&
++				road_span_start.distance(x, z) > 0.001f && road_span_end.distance(x, z) > 0.001f;
++	}
++	float road_plane_reach = 0.f;
+ 	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
+ 	int receiving_road = -1; // index of the road this branch ends on
++	std::vector<float> main_crossings; // world X/Z pairs of explicitly selected crossings
+ 	float junction_radius = 0.f; // rebuilt from the two road profiles
+ 	float depth = 0.f; // m below the centre height at the middle (rivers); 0 = flat (roads)
+@@ -406,4 +433,5 @@
+ 	int path = -1;
+ 	bool beyond_clip = false;
++	float end_weight = 1.f;
+ 	float d = 0.f; // lateral distance from the centre line (>= 0)
+ 	float y = 0.f, hw = 0.f, sh = 0.f; // interpolated at the nearest point
+@@ -422,19 +450,69 @@
+ 	std::unordered_map<uint64_t, std::vector<std::pair<int, int>>> grid; // bucket -> (path, segment)
+ 
++	std::unordered_map<uint64_t, std::vector<std::pair<int, int>>> landing_grid;
++
+ 	static uint64_t key(int bx, int bz) { return ((uint64_t)(uint32_t)bx << 32) | (uint32_t)bz; }
+ 	bool empty() const { return paths.empty(); }
+ 
++	struct LandingHit {
++		int path = -1;
++		float weight = 0.f, height = 0.f;
++	};
++
++	LandingHit bridge_landing(float x, float z, bool p_carve) const {
++		if (landing_grid.empty()) return {};
++		const auto at = landing_grid.find(key((int)std::floor(x / bucket), (int)std::floor(z / bucket)));
++		if (at == landing_grid.end()) return {};
++		LandingHit hit;
++		float nearest = INFINITY;
++		for (const auto &entry : at->second) {
++			const auto &road = paths[entry.first];
++			if (p_carve ? !road.carve : road.n_center == 0) continue;
++			const auto &edge = road.bridge_landings[entry.second];
++			const float dx = x - edge.x, dz = z - edge.z;
++			const float along = std::fabs(-edge.tz * dx + edge.tx * dz);
++			const float across = edge.tx * dx + edge.tz * dz;
++			const float cell = road.deck_cell;
++			const float outside = std::max(0.f, std::fabs(across) - edge.half_width);
++			const float weight = (1.f - smoothstep(1.42f * cell, 2.f * cell, along)) *
++					(1.f - smoothstep(0.75f * cell, 1.42f * cell, outside));
++			if (weight < hit.weight || weight <= 0.f || (weight == hit.weight && along >= nearest)) continue;
++			nearest = along;
++			hit = { entry.first, weight, edge.y + std::clamp(across, -edge.half_width, edge.half_width) * edge.cross_slope };
++		}
++		return hit;
++	}
++
+ 	void build() {
+ 		grid.clear();
++		landing_grid.clear();
+ 		for (int p = 0; p < (int)paths.size(); p++) {
+-			paths[p].update_wall();
+-			const PathDef &P = paths[p];
++			PathDef &P = paths[p];
++			P.update_wall();
++			for (int e = 0; P.deck_cell > 0.f && e < (int)P.bridge_landings.size(); ++e) {
++				const auto &edge = P.bridge_landings[e];
++				const float radius = edge.half_width + 3.f * P.deck_cell;
++				for (int bz = (int)std::floor((edge.z - radius) / bucket); bz <= (int)std::floor((edge.z + radius) / bucket); ++bz)
++					for (int bx = (int)std::floor((edge.x - radius) / bucket); bx <= (int)std::floor((edge.x + radius) / bucket); ++bx)
++						landing_grid[key(bx, bz)].push_back({ p, e });
++			}
++			P.road_distances.clear();
++			if (!P.river && (((P.clip_start || P.clip_end) && (P.road_clip_start != 0.f || P.road_clip_end != 0.f || P.road_end_fade > 0.f)) ||
++					P.road_start_plane.active() || P.road_end_plane.active())) {
++				P.road_distances.resize(P.s.size(), 0.f);
++				for (size_t i = 1; i < P.s.size(); i++)
++					P.road_distances[i] = P.road_distances[i - 1] + std::hypot(P.s[i].x - P.s[i - 1].x, P.s[i].z - P.s[i - 1].z);
++			}
+ 			float hw = 0.f;
+ 			for (const PathSample &q : P.s) hw = std::max(hw, q.hw);
+ 			const float r = std::max(P.reach(), hw + P.rules_reach()); // (the layer rules may reach further than the carve)
++			P.road_plane_reach = r + std::max({ P.road_end_fade, std::fabs(P.road_clip_start), std::fabs(P.road_clip_end) });
+ 			for (int i = 0; i + 1 < (int)P.s.size(); i++) {
+ 				const PathSample &a = P.s[i], &b = P.s[i + 1];
+-				const int bx0 = (int)std::floor((std::min(a.x, b.x) - r) / bucket), bx1 = (int)std::floor((std::max(a.x, b.x) + r) / bucket);
+-				const int bz0 = (int)std::floor((std::min(a.z, b.z) - r) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + r) / bucket);
++				const float cap_extra = std::max(i == 0 && (P.clip_start || P.road_start_plane.active()) ? -P.road_clip_start : 0.f,
++						i + 2 == (int)P.s.size() && (P.clip_end || P.road_end_plane.active()) ? -P.road_clip_end : 0.f);
++				const float reach = r + std::max(0.f, cap_extra);
++				const int bx0 = (int)std::floor((std::min(a.x, b.x) - reach) / bucket), bx1 = (int)std::floor((std::max(a.x, b.x) + reach) / bucket);
++				const int bz0 = (int)std::floor((std::min(a.z, b.z) - reach) / bucket), bz1 = (int)std::floor((std::max(a.z, b.z) + reach) / bucket);
+ 				for (int bz = bz0; bz <= bz1; bz++)
+ 					for (int bx = bx0; bx <= bx1; bx++) grid[key(bx, bz)].push_back({ p, i });
+@@ -470,12 +548,44 @@
+ 		for (const auto &ps : it->second) {
+ 			const PathDef &P = paths[ps.first];
++			if (P.inside_road_span(x, z)) continue;
+ 			const PathSample &a = P.s[ps.second], &b = P.s[ps.second + 1];
+ 			const float vx = b.x - a.x, vz = b.z - a.z;
+ 			const float len2 = vx * vx + vz * vz;
+ 			float u = len2 > 1e-12f ? ((x - a.x) * vx + (z - a.z) * vz) / len2 : 0.f;
+-			const bool beyond_clip = (P.clip_start && ps.second == 0 && u < 0.f) ||
++			bool beyond_clip = (P.clip_start && ps.second == 0 && u < 0.f) ||
+ 					(P.clip_end && ps.second + 2 == (int)P.s.size() && u > 1.f);
++			float end_weight = 1.f;
++			float projected = std::clamp(u, 0.f, 1.f);
++			if (!P.road_distances.empty()) {
++				const int k = ps.second;
++				const float base = P.road_distances[k], length = P.road_distances[k + 1] - base;
++				const bool first = k == 0, last = k + 2 == (int)P.s.size();
++				const float along = base + length * std::clamp(u, first ? std::min(u, 0.f) : 0.f, last ? std::max(u, 1.f) : 1.f);
++				const float tail = P.road_distances.back() - along;
++				float end_distance = std::min(P.clip_start ? along - P.road_clip_start : INFINITY,
++						P.clip_end ? tail - P.road_clip_end : INFINITY);
++				if (P.road_start_plane.active() && along <= P.road_plane_reach)
++					end_distance = std::min(end_distance, P.road_start_plane.distance(x, z));
++				if (P.road_end_plane.active() && tail <= P.road_plane_reach)
++					end_distance = std::min(end_distance, P.road_end_plane.distance(x, z));
++				beyond_clip = end_distance < 0.f;
++				const bool bridge = P.road_start_plane.active() || P.road_end_plane.active();
++				const float bank_fade = bridge ? P.road_bank_fade : P.road_end_fade;
++				if (bank_fade > 0.f) end_weight = smoothstep(0.f, bank_fade, end_distance);
++				if (length > 1e-5f && !beyond_clip) {
++					if (first && P.road_clip_start < 0.f && (P.clip_start || P.road_start_plane.active()))
++						projected = std::clamp(u, P.road_clip_start / length, 1.f);
++					if (last && P.road_clip_end < 0.f && (P.clip_end || P.road_end_plane.active()))
++						projected = std::clamp(u, first && P.road_clip_start < 0.f && (P.clip_start || P.road_start_plane.active()) ? P.road_clip_start / length : 0.f, 1.f - P.road_clip_end / length);
++				}
++			}
++			if (P.road_span_width > 0.f && P.road_bank_fade > 0.f) {
++				const float d0 = P.road_span_start.distance(x, z);
++				const float d1 = P.road_span_end.distance(x, z);
++				if ((d0 < 0.f && d1 > 0.f) || (d1 < 0.f && d0 > 0.f))
++					end_weight = std::min(end_weight, smoothstep(0.f, P.road_bank_fade, std::max(-d0, -d1)));
++			}
+ 			u = std::min(1.f, std::max(0.f, u));
+-			const float px = a.x + vx * u, pz = a.z + vz * u;
++			const float px = a.x + vx * projected, pz = a.z + vz * projected;
+ 			const float d = std::sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+ 			const float hw = a.hw + (b.hw - a.hw) * u, sh = a.sh + (b.sh - a.sh) * u;
+@@ -492,4 +602,5 @@
+ 			h->d = d;
+ 			h->beyond_clip = beyond_clip;
++			h->end_weight = end_weight;
+ 			h->y = a.y + (b.y - a.y) * u;
+ 			h->ys = a.ys + (b.ys - a.ys) * u; // NaN when not stepped
+@@ -563,8 +674,24 @@
+ 			if (d >= e.hw + sh) return p_h;
+ 			const float w = 1.f - smoothstep(e.hw, e.hw + sh, d);
+-			return p_h + (edge - p_h) * w;
++			return p_h + (edge - p_h) * w * e.end_weight;
+ 		};
++		// A road may cut a ford into the channel, but it cannot dam it. Use the river's
++		// profile as the ceiling independent of the order of road and river nodes.
++		float ford_ceiling = INFINITY;
++		float ford_weight = 0.f;
++		const bool has_road = std::any_of(r_tmp.begin(), r_tmp.end(), [&](const PathHit &e) { return !paths[e.path].river && paths[e.path].carve; });
++		if (has_road) {
++			for (const PathHit &e : r_tmp) {
++				const PathDef &P = paths[e.path];
++				if (!P.river || !P.carve) continue;
++				const float bank = e.hw + P.wall_ext(e.hw, P.wall_depth(e.dd, e.side, e.bend));
++				const float weight = 1.f - smoothstep(bank, bank + std::max(3.f, e.sh), e.d);
++				if (weight <= 0.f) continue;
++				ford_ceiling = std::min(ford_ceiling, one(e, P, p_base));
++				ford_weight = std::max(ford_weight, weight);
++			}
++		}
+ 		// rivers that meet merge: each cuts the same ground and the deepest cut wins, so a tributary joins the main channel
+-		// instead of filling it in; a road over a river (later in order) still wins: a ford
++		// instead of filling it in. At fords the road may lower the river bed.
+ 		bool in_rivers = false;
+ 		float river_ground = p_base;
+@@ -585,4 +712,7 @@
+ 			}
+ 		}
++		if (ford_weight > 0.f && h > ford_ceiling) h += (ford_ceiling - h) * ford_weight;
++		const LandingHit landing = bridge_landing(x, z, true);
++		if (landing.path >= 0) h += (landing.height - h) * landing.weight;
+ 		return h - p_base;
+ 	}
+@@ -613,6 +743,6 @@
+ 				if (w > 0.f) tex = pick(P.center_tex, P.n_center);
+ 			}
+-			if (P.n_shoulder > 0 && d < e.hw + e.sh) {
+-				const float ws = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, e.hw + e.sh, d)) * std::min(1.f, std::max(0.f, P.shoulder_strength));
++			if (P.n_shoulder > 0 && (P.river || (e.sh > 0.f && e.d < e.hw + e.sh)) && d < e.hw + e.sh) {
++				const float ws = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, e.hw + e.sh, d)) * std::clamp(P.shoulder_strength, 0.f, 1.f) * e.end_weight;
+ 				if (tex < 0 || ws > w) {
+ 					tex = pick(P.shoulder_tex, P.n_shoulder);
+@@ -645,12 +775,14 @@
+ 		return false;
+ 	}
+-	// Only suppress edges where the joined roads form a driving surface. Keep their outer edges and
+-	// leave incidental intersections elsewhere along the same curves alone.
++	// Suppress the internal edges of same-level crossings and explicitly joined road ends.
+ 	bool road_junction_surface(float x, float z, const PathHit &p_hit, const std::vector<PathHit> &p_hits) const {
+-		if (!has_road_junctions || paths[p_hit.path].river) return false;
++		if (paths[p_hit.path].river) return false;
+ 		for (const PathHit &other : p_hits) {
+ 			if (other.path == p_hit.path || (p_hit.d > p_hit.hw && other.d > other.hw)) continue;
+ 			const PathDef &candidate = paths[p_hit.path];
+ 			const PathDef &neighbour = paths[other.path];
++			if (neighbour.river) continue;
++			if (std::fabs(p_hit.y - other.y) <= 1.f &&
++					(other.d <= other.hw || (p_hit.d <= p_hit.hw && other.d <= other.hw + other.sh))) return true;
+ 			const PathDef *branch = nullptr;
+ 			if (candidate.receiving_road == other.path) branch = &candidate;
+@@ -668,7 +800,81 @@
+ 		query(x, z, r_tmp);
+ 		r = PairPaint();
++		float road_coverage = 0.f;
++		bool painted_road = false;
++		const PathHit *priority = nullptr;
++		const PathHit *channel = nullptr;
++		const PathHit *ford_road = nullptr;
++		float nearest_priority = INFINITY;
++		int road_centers = 0;
++		for (const PathHit &e : r_tmp) {
++			const PathDef &P = paths[e.path];
++			if (P.n_center == 0) continue;
++			if (P.river) {
++				const float reach = std::max(0.25f, e.sh);
++				if (e.d < e.hw + reach && (!channel || e.d / std::max(0.01f, e.hw) < channel->d / std::max(0.01f, channel->hw))) channel = &e;
++				continue;
++			}
++			if (e.d > e.hw) continue;
++			road_centers++;
++			if (!ford_road || e.d < ford_road->d) ford_road = &e;
++			for (size_t i = 0; i + 1 < P.main_crossings.size(); i += 2) {
++				const float dx = x - P.main_crossings[i], dz = z - P.main_crossings[i + 1];
++				const float distance = dx * dx + dz * dz;
++				const float radius = std::max(4.f, 2.f * e.hw);
++				if (distance <= radius * radius && distance < nearest_priority) {
++					priority = &e;
++					nearest_priority = distance;
++				}
++			}
++		}
++		const LandingHit landing = bridge_landing(x, z, false);
++		if (landing.path >= 0) {
++			const PathDef &road = paths[landing.path];
++			const float paint = landing.weight * std::clamp(road.paint_strength, 0.f, 1.f);
++			if (paint > 0.f) {
++				r = { -1, road.center_tex[0], paint, paint };
++				return;
++			}
++		}
++		if (channel && ford_road) {
++			const PathDef &river = paths[channel->path];
++			const PathDef &road = paths[ford_road->path];
++			const float bank = channel->hw;
++			const float blend = smoothstep(0.4f * bank, bank + std::max(0.25f, channel->sh), channel->d);
++			r = { river.center_tex[0], road.center_tex[0], blend, 1.f };
++			return;
++		}
++		if (priority && road_centers > 1) {
++			const PathHit *side = nullptr;
++			for (const PathHit &hit : r_tmp) {
++				const PathDef &road = paths[hit.path];
++				if (&hit == priority || road.river || road.n_center == 0 || hit.d > hit.hw ||
++						std::fabs(hit.y - priority->y) > 1.f) continue;
++				if (!side || hit.d / std::max(0.01f, hit.hw) < side->d / std::max(0.01f, side->hw)) side = &hit;
++			}
++			const float fade = std::min(priority->hw, paths[priority->path].road_crossing_blend);
++			const float edge_distance = priority->hw - priority->d;
++			if (side) {
++				auto center_texture = [&](const PathHit &hit) {
++					const PathDef &road = paths[hit.path];
++					const float scale = std::max(0.1f, road.mix_scale);
++					const float noise = value_noise(road.seed ^ 0x9A7Cull, x / scale, z / scale);
++					const float phase = std::clamp((noise - 0.5f) * 1.8f + 0.5f, 0.f, 0.9999f);
++					return road.center_tex[(int)(phase * road.n_center)];
++				};
++				const int secondary = center_texture(*side), main = center_texture(*priority);
++				if (secondary != main) {
++					const float alpha = fade > 0.f ? smoothstep(0.f, fade, edge_distance) : 1.f;
++					const float strength = paths[side->path].paint_strength * (1.f - alpha) + paths[priority->path].paint_strength * alpha;
++					r = { secondary, main, alpha, std::clamp(strength, 0.f, 1.f) };
++					return;
++				}
++			}
++		}
+ 		for (const PathHit &e : r_tmp) {
+ 			const PathDef &P = paths[e.path];
+ 			if (P.n_center == 0 && P.n_shoulder == 0 && P.n_side == 0) continue;
++			if (!P.river && road_centers > 1 && priority && std::fabs(e.y - priority->y) <= 1.f && &e != priority)
++				continue;
+ 			const bool junction = road_junction_surface(x, z, e, r_tmp);
+ 			if (junction && e.d > e.hw) continue; // the other road owns this part of the junction
+@@ -704,6 +910,12 @@
+ 			}
+ 			float c_sh = 0.f;
+-			if (!junction && P.n_shoulder > 0 && d < e.hw + e.sh + soft)
+-				c_sh = (d < e.hw ? 1.f : 1.f - smoothstep(e.hw, std::max(e.hw + soft, e.hw + e.sh), d)) * std::min(1.f, std::max(0.f, P.shoulder_strength));
++			float shoulder_mask = 0.f;
++			if (!junction && P.n_shoulder > 0 && (P.river || e.sh > 0.f)) {
++				const float outer = e.hw + (P.river ? std::max(soft, e.sh) : e.sh);
++				const float distance = P.river ? d : std::max(d, e.d);
++				shoulder_mask = (1.f - smoothstep(e.hw, outer, distance)) * e.end_weight;
++				c_sh = shoulder_mask * std::clamp(P.shoulder_strength, 0.f, 1.f);
++			}
++			c_side *= e.end_weight;
+ 			// the sides (the channel's steep walls) over the bed (its flat bottom), both over the shoulder
+ 			float w[3] = { c_sh * (1.f - c_side) * (1.f - c_bed), c_side, c_bed * (1.f - c_side) }; // shoulder, sides, bed
+@@ -714,5 +926,10 @@
+ 			const float cover = w[0] + w[1] + w[2];
+ 			if (cover < 1.f / 255.f) continue;
+-			if (!(cover >= r.cover * 0.999f || cover > 0.5f)) continue; // later paths win where they paint with some strength
++			const float geometric_cover = cover + (shoulder_mask - c_sh) * (1.f - c_side) * (1.f - c_bed);
++			if (!P.river && painted_road) {
++				if (!(geometric_cover >= road_coverage * 0.999f || geometric_cover > 0.5f)) continue;
++			} else if (!(cover >= r.cover * 0.999f || cover > 0.5f)) continue;
++			painted_road = !P.river;
++			road_coverage = geometric_cover;
+ 			// the textures with their weights; a layer's textures cross-fade by a soft noise partition (mix_scale)
+ 			struct T {
+--- a/src/core/scatter_core.h
++++ b/src/core/scatter_core.h
+@@ -945,5 +945,6 @@
+ 		size_t operator()(const Key &k) const { return (size_t)hash_i(k.chain, k.cx, k.cz); }
+ 	};
+-	size_t max_instances = 3000000; // about 230 MB; over it, results of settings no longer in use go, then all
++	size_t max_instances = 1500000;
++	static constexpr size_t MAX_ENTRIES = 32768; // empty and sparse cell results also consume memory
+ 
+ 	Ptr get(uint64_t p_chain, int cx, int cz) {
+@@ -957,7 +958,8 @@
+ 		std::lock_guard<std::mutex> l(mutex);
+ 		misses++;
+-		if (instances + p_value->size() > max_instances) {
++		if (p_value->size() > max_instances) return;
++		if (instances + p_value->size() > max_instances || map.size() >= MAX_ENTRIES) {
+ 			trim_locked();
+-			if (instances + p_value->size() > max_instances) {
++			if (instances + p_value->size() > max_instances || map.size() >= MAX_ENTRIES) {
+ 				map.clear();
+ 				instances = 0;
+@@ -1067,4 +1069,28 @@
+ 		r.i(d.carve);
+ 		r.i(d.river);
++		if (!d.main_crossings.empty()) {
++			r.vec(d.main_crossings);
++			r.f(d.road_crossing_blend);
++		}
++		if (!d.bridge_landings.empty()) {
++			r.vec(d.bridge_landings);
++			r.f(d.deck_cell);
++		}
++		if (!d.river && (d.clip_start || d.clip_end || d.road_start_plane.active() || d.road_end_plane.active() || d.road_span_width > 0.f)) {
++			r.i(d.clip_start);
++			r.i(d.clip_end);
++			r.f(d.road_clip_start);
++			r.f(d.road_clip_end);
++			r.f(d.road_end_fade);
++			r.f(d.road_bank_fade);
++			r.f(d.road_span_width);
++			for (const PathDef::EndPlane &plane : { d.road_start_plane, d.road_end_plane, d.road_span_start, d.road_span_end }) {
++				r.f(plane.x);
++				r.f(plane.z);
++				r.f(plane.nx);
++				r.f(plane.nz);
++				r.f(plane.offset);
++			}
++		}
+ 		r.f(d.depth);
+ 		r.vec(d.bank);
+--- a/src/path_route_editor.cpp
++++ b/src/path_route_editor.cpp
+@@ -7,4 +7,7 @@
+ 
+ #include <godot_cpp/classes/curve3d.hpp>
++#include <godot_cpp/classes/geometry3d.hpp>
++#include <godot_cpp/classes/marker3d.hpp>
++#include <godot_cpp/classes/mesh_instance3d.hpp>
+ #include <godot_cpp/classes/editor_interface.hpp>
+ #include <godot_cpp/classes/editor_selection.hpp>
+@@ -17,4 +20,38 @@
+ 
+ namespace {
++
++bool deck_hit(Node *p_root, Camera3D *p_camera, const Vector2 &p_mouse, Node3D *&r_model, Vector3 &r_hit) {
++	const Vector3 origin = p_camera->project_ray_origin(p_mouse);
++	const Vector3 end = origin + p_camera->project_ray_normal(p_mouse) * std::min((float)p_camera->get_far(), 5000.f);
++	float best = INFINITY;
++	TypedArray<Node> meshes = p_root->find_children("*", "MeshInstance3D", true, false);
++	if (Object::cast_to<MeshInstance3D>(p_root)) meshes.push_back(p_root);
++	for (int i = 0; i < meshes.size(); i++) {
++		Object *object = meshes[i];
++		MeshInstance3D *mi = Object::cast_to<MeshInstance3D>(object);
++		if (!mi || !mi->is_visible_in_tree() || mi->get_mesh().is_null()) continue;
++		const Transform3D global = mi->get_global_transform();
++		const Transform3D inv = global.affine_inverse();
++		const Vector3 a = inv.xform(origin), b = inv.xform(end);
++		if (!mi->get_aabb().intersects_segment(a, b)) continue;
++		const PackedVector3Array faces = mi->get_mesh()->get_faces();
++		for (int k = 0; k + 2 < faces.size(); k += 3) {
++			const Variant hit = Geometry3D::get_singleton()->segment_intersects_triangle(a, b, faces[k], faces[k + 1], faces[k + 2]);
++			if (hit.get_type() != Variant::VECTOR3) continue;
++			const Vector3 point = global.xform((Vector3)hit);
++			const float distance = origin.distance_squared_to(point);
++			if (distance >= best) continue;
++			best = distance;
++			r_hit = point;
++			r_model = mi;
++			for (Node *ancestor = mi; ancestor && ancestor != p_root; ancestor = ancestor->get_parent())
++				if (Node3D *model = Object::cast_to<Node3D>(ancestor))
++					if (!model->get_scene_file_path().is_empty()) r_model = model;
++		}
++	}
++	if (std::isfinite(best) && Object::cast_to<Node3D>(p_root) && !p_root->get_scene_file_path().is_empty())
++		r_model = Object::cast_to<Node3D>(p_root);
++	return std::isfinite(best);
++}
+ 
+ bool terrain_hit(TerraWeaverWorld *p_world, Camera3D *p_camera, const Vector2 &p_mouse, Vector3 &r_hit) {
+@@ -156,4 +193,15 @@
+ 	route_finish->hide();
+ 	toolbar->add_child(route_finish);
++
++	road_pick_tool = memnew(OptionButton);
++	road_pick_tool->set_tooltip_text(scatter_tr("Pick the two corners of one deck edge. The road follows that edge automatically."));
++	road_pick_tool->add_item(scatter_tr("Road connections"));
++	road_pick_tool->add_item(scatter_tr("Bridge at road start"));
++	road_pick_tool->add_item(scatter_tr("Bridge at road end"));
++	road_pick_tool->add_item(scatter_tr("First bridge span edge"));
++	road_pick_tool->add_item(scatter_tr("Second bridge span edge"));
++	road_pick_tool->add_item(scatter_tr("Main road at crossing"));
++	road_pick_tool->connect("item_selected", callable_mp(this, &TerraWeaverEditorPlugin::begin_road_pick));
++	toolbar->add_child(road_pick_tool);
+ }
+ 
+@@ -163,4 +211,7 @@
+ 	Object *edited = edited_volume_id ? UtilityFunctions::instance_from_id((int64_t)edited_volume_id) : nullptr;
+ 	const TerraWeaverPath *selected = Object::cast_to<TerraWeaverPath>(edited);
++	road_pick_tool->set_visible(selected && selected->get_path_mode() == 0);
++	road_pick_tool->set_disabled(route_mode != 0);
++	if (road_pick_path && (!selected || (uint64_t)selected->get_instance_id() != road_pick_path)) begin_road_pick(0);
+ 	route_join->set_visible(selected != nullptr);
+ 	route_join->set_disabled(route_mode != 0);
+@@ -171,4 +222,5 @@
+ 
+ void TerraWeaverEditorPlugin::begin_route(int p_mode) {
++	begin_road_pick(0);
+ 	TerraWeaverWorld *world = get_target();
+ 	Object *edited = edited_volume_id ? UtilityFunctions::instance_from_id((int64_t)edited_volume_id) : nullptr;
+@@ -186,4 +238,134 @@
+ 	refresh_route_controls();
+ 	update_overlays();
++}
++
++void TerraWeaverEditorPlugin::begin_road_pick(int p_mode) {
++	Object *object = edited_volume_id ? UtilityFunctions::instance_from_id((int64_t)edited_volume_id) : nullptr;
++	TerraWeaverPath *path = Object::cast_to<TerraWeaverPath>(object);
++	road_pick_mode = path && path->get_path_mode() == 0 ? p_mode : 0;
++	road_pick_path = road_pick_mode ? (uint64_t)path->get_instance_id() : 0;
++	road_pick_model = 0;
++	road_pick_points.clear();
++	road_pick_status = String();
++	if (road_pick_tool) road_pick_tool->select(road_pick_mode);
++	update_overlays();
++}
++
++int32_t TerraWeaverEditorPlugin::road_pick_input(Camera3D *p_camera, const Ref<InputEvent> &p_event) {
++	const Ref<InputEventKey> key = p_event;
++	if (key.is_valid() && key->is_pressed() && !key->is_echo()) {
++		if (key->get_keycode() == KEY_ESCAPE) { begin_road_pick(0); return AFTER_GUI_INPUT_STOP; }
++		if (key->get_keycode() == KEY_ENTER || key->get_keycode() == KEY_KP_ENTER) { finish_road_pick(); return AFTER_GUI_INPUT_STOP; }
++		if (key->get_keycode() == KEY_BACKSPACE && !road_pick_points.is_empty()) {
++			road_pick_points.remove_at(road_pick_points.size() - 1);
++			if (road_pick_points.is_empty()) road_pick_model = 0;
++			update_overlays();
++			return AFTER_GUI_INPUT_STOP;
++		}
++	}
++	const Ref<InputEventMouseButton> button = p_event;
++	if (!p_camera || button.is_null() || button->get_button_index() != MOUSE_BUTTON_LEFT || button->is_alt_pressed())
++		return AFTER_GUI_INPUT_PASS;
++	if (!button->is_pressed() || road_pick_points.size() >= (road_pick_mode == 5 ? 1 : 2)) return AFTER_GUI_INPUT_STOP;
++	Vector3 point;
++	if (road_pick_mode == 5) {
++		if (!terrain_hit(get_target(), p_camera, button->get_position(), point)) return AFTER_GUI_INPUT_STOP;
++	} else {
++		Node *root = road_pick_model ? Object::cast_to<Node>(UtilityFunctions::instance_from_id((int64_t)road_pick_model)) :
++				EditorInterface::get_singleton()->get_edited_scene_root();
++		Node3D *model = nullptr;
++		if (!root || !deck_hit(root, p_camera, button->get_position(), model, point)) {
++			road_pick_status = scatter_tr("Click the surface of the same bridge model.");
++			update_overlays();
++			return AFTER_GUI_INPUT_STOP;
++		}
++		if (!road_pick_model) road_pick_model = model->get_instance_id();
++		if (!road_pick_points.is_empty() && Vector2(point.x, point.z).distance_to(Vector2(road_pick_points[0].x, road_pick_points[0].z)) <= 0.05f)
++			return AFTER_GUI_INPUT_STOP;
++	}
++	road_pick_points.push_back(point);
++	road_pick_status = String();
++	update_overlays();
++	return AFTER_GUI_INPUT_STOP;
++}
++
++void TerraWeaverEditorPlugin::finish_road_pick() {
++	if (road_pick_points.size() != (road_pick_mode == 5 ? 1 : 2)) return;
++	auto *path = Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)road_pick_path));
++	EditorUndoRedoManager *undo = get_undo_redo();
++	Node *scene = EditorInterface::get_singleton()->get_edited_scene_root();
++	if (!path || !undo || !scene) { begin_road_pick(0); return; }
++	if (road_pick_mode == 5) {
++		const Vector3 crossing = road_pick_points[0];
++		undo->create_action(scatter_tr("Main road at crossing"), UndoRedo::MERGE_DISABLE, path);
++		const TypedArray<Node> roads = scene->find_children("*", "TerraWeaverPath", true, false);
++		for (int i = 0; i < roads.size(); i++) {
++			Object *object = roads[i];
++			auto *road = Object::cast_to<TerraWeaverPath>(object);
++			if (!road || road->get_path_mode() != 0 || road->get_scatter() != path->get_scatter()) continue;
++			const PackedVector3Array previous = road->get_road_main_crossings();
++			PackedVector3Array points;
++			for (int j = 0; j < previous.size(); j++) {
++				const Vector3 delta = road->to_global(previous[j]) - crossing;
++				if (Vector2(delta.x, delta.z).length_squared() > 2.25f || std::abs(delta.y) > 1.f)
++					points.push_back(previous[j]);
++			}
++			if (road == path) points.push_back(path->to_local(crossing));
++			else if (points.size() == previous.size()) continue;
++			undo->add_do_property(road, "road_main_crossings", points);
++			undo->add_undo_property(road, "road_main_crossings", previous);
++		}
++	} else {
++		auto *model = Object::cast_to<Node3D>(UtilityFunctions::instance_from_id((int64_t)road_pick_model));
++		if (!model) { begin_road_pick(0); return; }
++		const char *properties[] = { "road_bridge_start", "road_bridge_end", "road_bridge_span_start", "road_bridge_span_end" };
++		const StringName property(properties[road_pick_mode - 1]);
++		Node3D *edge = memnew(Node3D);
++		String name = "BridgeEdge";
++		for (int i = 2; model->has_node(NodePath(name)); i++) name = "BridgeEdge" + String::num_int64(i);
++		edge->set_name(name);
++		Marker3D *left = memnew(Marker3D);
++		Marker3D *right = memnew(Marker3D);
++		left->set_name("Left");
++		right->set_name("Right");
++		left->set_position(model->to_local(road_pick_points[0]));
++		right->set_position(model->to_local(road_pick_points[1]));
++		edge->add_child(left);
++		edge->add_child(right);
++		const NodePath relative(String(path->get_path_to(model)) + "/" + name);
++		undo->create_action(scatter_tr("Attach road to bridge"), UndoRedo::MERGE_DISABLE, path);
++		undo->add_do_method(model, "add_child", edge, true);
++		undo->add_do_method(edge, "set_owner", scene);
++		undo->add_do_method(left, "set_owner", scene);
++		undo->add_do_method(right, "set_owner", scene);
++		undo->add_do_property(path, property, relative);
++		undo->add_undo_property(path, property, path->get(property));
++		undo->add_undo_method(model, "remove_child", edge);
++		undo->add_do_reference(edge);
++	}
++	undo->commit_action();
++	begin_road_pick(0);
++}
++
++void TerraWeaverEditorPlugin::draw_road_pick(Control *p_overlay, Camera3D *p_camera) const {
++	if (!p_overlay || !p_camera) return;
++	const Color color(1.f, 0.72f, 0.22f);
++	for (int i = 0; i < road_pick_points.size(); i++) {
++		const Vector3 point = road_pick_points[i];
++		if (p_camera->is_position_behind(point)) continue;
++		const Vector2 screen = p_camera->unproject_position(point);
++		p_overlay->draw_circle(screen, 5.f, color);
++		if (i && !p_camera->is_position_behind(road_pick_points[i - 1]))
++			p_overlay->draw_line(p_camera->unproject_position(road_pick_points[i - 1]), screen, color, 3.f, true);
++	}
++	const String message = !road_pick_status.is_empty() ? road_pick_status :
++			road_pick_mode == 5 ? scatter_tr("Click the crossing. Enter confirms, Esc cancels.") :
++			scatter_tr("Click both corners of the deck edge. Enter confirms, Backspace removes a point, Esc cancels.");
++	const Ref<Font> font = p_overlay->get_theme_default_font();
++	const int size = p_overlay->get_theme_default_font_size();
++	if (font.is_valid()) {
++		p_overlay->draw_rect(Rect2(10.f, 13.f, p_overlay->get_size().x - 20.f, size + 12.f), Color(0.f, 0.f, 0.f, 0.75f));
++		p_overlay->draw_string(font, Vector2(17.f, size + 17.f), message, HORIZONTAL_ALIGNMENT_LEFT, p_overlay->get_size().x - 35.f, size, Color(1.f, 1.f, 1.f));
++	}
+ }
+ 
+--- a/src/scatter_editor_plugin.cpp
++++ b/src/scatter_editor_plugin.cpp
+@@ -57,4 +57,5 @@
+ void TerraWeaverEditorPlugin::on_outlines_toggled(bool p_on) {
+ 	ScatterGizmoPlugin::show_all_outlines = p_on;
++	if (outlines_button) outlines_button->set_text(scatter_tr(p_on ? "Outlines: On" : "Outlines: Off"));
+ 	if (EditorInterface *ei = EditorInterface::get_singleton()) {
+ 		Ref<EditorSettings> es = ei->get_editor_settings();
+@@ -239,4 +240,5 @@
+ 	}
+ 	outlines_button->set_pressed_no_signal(ScatterGizmoPlugin::show_all_outlines);
++	outlines_button->set_text(scatter_tr(ScatterGizmoPlugin::show_all_outlines ? "Outlines: On" : "Outlines: Off"));
+ 	outlines_button->connect("toggled", callable_mp(this, &TerraWeaverEditorPlugin::on_outlines_toggled));
+ 	add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, outlines_button);
+@@ -291,4 +293,5 @@
+ 		route_join = nullptr;
+ 		route_finish = nullptr;
++		road_pick_tool = nullptr;
+ 	}
+ 	// the outline tools belong to the inspector, which frees them
+@@ -585,4 +588,5 @@
+ 
+ int32_t TerraWeaverEditorPlugin::_forward_3d_gui_input(Camera3D *p_viewport_camera, const Ref<InputEvent> &p_event) {
++	if (road_pick_mode != 0) return road_pick_input(p_viewport_camera, p_event);
+ 	if (route_mode != 0) {
+ 		const int32_t handled = route_input(p_viewport_camera, p_event);
+@@ -716,4 +720,5 @@
+ 	if (outline && edited_volume_id != 0) outline->draw(p_viewport_control, cam, !painting && route_mode == 0);
+ 	if (route_mode != 0) draw_route(p_viewport_control, cam);
++	if (road_pick_mode != 0) draw_road_pick(p_viewport_control, cam);
+ 	if (painting) sculpt->draw(p_viewport_control, cam);
+ 	draw_progress_overlay(p_viewport_control, cam);
+@@ -958,4 +963,6 @@
+ 			String("drag a point, the centre, the radius knob or a handle. Shift+click: add a point. Delete / Backspace: delete the selected point. Double-click: smooth/sharp. Ctrl+wheel: resize.")));
+ 	const bool on = outline->is_enabled();
++	outline_toggle->set_pressed_no_signal(on);
++	if (outline->is_path()) outline_toggle->set_text(scatter_tr(on ? "Point editing: On" : "Point editing: Off"));
+ 	const bool has_point = on && outline->get_selected_point() >= 0;
+ 	smooth_button->set_disabled(!has_point);
+--- a/src/scatter_editor_plugin.h
++++ b/src/scatter_editor_plugin.h
+@@ -60,4 +60,14 @@
+ 	Button *route_join = nullptr;
+ 	Button *route_finish = nullptr;
++	OptionButton *road_pick_tool = nullptr;
++	int road_pick_mode = 0;
++	uint64_t road_pick_path = 0;
++	uint64_t road_pick_model = 0;
++	PackedVector3Array road_pick_points;
++	String road_pick_status;
++	void begin_road_pick(int p_mode);
++	void finish_road_pick();
++	int32_t road_pick_input(Camera3D *p_camera, const Ref<InputEvent> &p_event);
++	void draw_road_pick(Control *p_overlay, Camera3D *p_camera) const;
+ 	int route_mode = 0;
+ 	uint64_t route_world_id = 0;
+--- a/src/scatter_inspector.cpp
++++ b/src/scatter_inspector.cpp
+@@ -1084,5 +1084,5 @@
+ 
+ void ScatterLayerList::on_isolate_toggled(bool p_on, int p_index) {
+-	set_layer_property(p_index, "isolate", p_on, p_on ? "Isolate scatter layer" : "Stop isolating scatter layer");
++	set_layer_property(p_index, "isolate", p_on, p_on ? scatter_tr("Isolate scatter layer") : scatter_tr("Stop isolating scatter layer"));
+ }
+ 
+@@ -1101,5 +1101,5 @@
+ 		if (o != l) taken.insert(std::string(o->get_layer_name().utf8().get_data()));
+ 	}
+-	name = String(sc::unique_name(std::string(name.utf8().get_data()), taken).c_str());
++	name = String::utf8(sc::unique_name(std::string(name.utf8().get_data()), taken).c_str());
+ 	TerraWeaverEditorPlugin *pl = TerraWeaverEditorPlugin::get_singleton();
+ 	EditorUndoRedoManager *ur = pl ? pl->get_undo_redo_manager() : nullptr;
+@@ -1109,5 +1109,5 @@
+ 		return;
+ 	}
+-	ur->create_action("Rename scatter layer", UndoRedo::MERGE_DISABLE, l.ptr());
++	ur->create_action(scatter_tr("Rename scatter layer"), UndoRedo::MERGE_DISABLE, l.ptr());
+ 	ur->add_do_method(l.ptr(), "set_layer_name", name);
+ 	ur->add_undo_method(l.ptr(), "set_layer_name", old_name);
+@@ -1140,5 +1140,5 @@
+ 	for (size_t i = 0; i < layers.size(); i++) same = same && layers[i] == before[i];
+ 	if (same) return;
+-	commit_rows("Reorder scatter layers", layers);
++	commit_rows(scatter_tr("Reorder scatter layers"), layers);
+ }
+ 
+@@ -1184,9 +1184,9 @@
+ 	Ref<TerraWeaverLayer> copy = layers[p_index]->duplicate_deep(); // also copies the avoid rules and the collision shape
+ 	if (copy.is_null()) return;
+-	copy->set_layer_name(String(sc::unique_name(std::string(layers[p_index]->get_layer_name().utf8().get_data()), layer_names(layers)).c_str()));
++	copy->set_layer_name(String::utf8(sc::unique_name(std::string(layers[p_index]->get_layer_name().utf8().get_data()), layer_names(layers)).c_str()));
+ 	copy->set_mesh_ids(PackedInt32Array()); // one mesh is owned by one layer
+ 	copy->set_isolate(false);
+ 	layers.insert(layers.begin() + p_index + 1, copy);
+-	commit_rows("Duplicate scatter layer", layers);
++	commit_rows(scatter_tr("Duplicate scatter layer"), layers);
+ }
+ 
+@@ -1195,5 +1195,5 @@
+ 	if (p_index < 0 || p_index >= (int)layers.size()) return;
+ 	layers.erase(layers.begin() + p_index);
+-	commit_rows("Remove scatter layer", layers);
++	commit_rows(scatter_tr("Remove scatter layer"), layers);
+ }
+ 
+@@ -1202,8 +1202,8 @@
+ 	Ref<TerraWeaverLayer> l;
+ 	l.instantiate();
+-	l->set_layer_name(String(sc::unique_name("Layer", layer_names(layers)).c_str()));
++	l->set_layer_name(String::utf8(sc::unique_name("Layer", layer_names(layers)).c_str()));
+ 	l->set_seed((int)layers.size() + 1);
+ 	layers.push_back(l);
+-	commit_rows("Add scatter layer", layers);
++	commit_rows(scatter_tr("Add scatter layer"), layers);
+ }
+ 
+--- a/src/scatter_outline_editor.cpp
++++ b/src/scatter_outline_editor.cpp
+@@ -608,5 +608,5 @@
+ 		const Array after = v->get_curve_data();
+ 		if (ur && (after_xform != drag_before_xform || after != drag_before)) {
+-			ur->create_action("Move scatter volume", UndoRedo::MERGE_DISABLE, v);
++			ur->create_action(scatter_tr("Move scatter volume"), UndoRedo::MERGE_DISABLE, v);
+ 			ur->add_do_method(v, "set_transform", after_xform);
+ 			ur->add_do_method(v, "set_curve_data", after);
+@@ -898,5 +898,5 @@
+ 	if (!std::isfinite(lv) || lv >= p->get_water_level() - 0.005f) return p->is_branch() ? scatter_tr("The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.") : scatter_tr("Nothing spills.");
+ 	if (ur) {
+-		ur->create_action("Lower river water level", UndoRedo::MERGE_DISABLE, p);
++		ur->create_action(scatter_tr("Lower river water level"), UndoRedo::MERGE_DISABLE, p);
+ 		ur->add_do_property(p, "water_level", lv);
+ 		ur->add_undo_property(p, "water_level", p->get_water_level());
+@@ -1244,5 +1244,5 @@
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (ur) {
+-		ur->create_action("Reset scatter volume to circle", UndoRedo::MERGE_DISABLE, v);
++		ur->create_action(scatter_tr("Reset scatter volume to circle"), UndoRedo::MERGE_DISABLE, v);
+ 		ur->add_do_method(v, "set_shape_radius", v->get_shape_radius());
+ 		ur->add_do_method(v, "set_curve_data", after);
+--- a/src/scatter_presets.cpp
++++ b/src/scatter_presets.cpp
+@@ -164,5 +164,5 @@
+ 			Ref<TerraWeaverAvoidRule> r;
+ 			r.instantiate();
+-			r->set_layer_name(String(t.c_str()));
++			r->set_layer_name(String::utf8(t.c_str()));
+ 			r->set_distance(0.2f);
+ 			avoid.push_back(r);
+--- a/src/scatter_status.cpp
++++ b/src/scatter_status.cpp
+@@ -15,4 +15,5 @@
+ #include <godot_cpp/classes/texture2d.hpp>
+ #include <godot_cpp/classes/theme.hpp>
++#include <godot_cpp/classes/triangle_mesh.hpp>
+ #include <godot_cpp/variant/callable_method_pointer.hpp>
+ #include <godot_cpp/variant/utility_functions.hpp>
+@@ -120,5 +121,6 @@
+ 	}
+ 	if (TerraWeaverArea *v = Object::cast_to<TerraWeaverArea>(p_gizmo->get_node_3d())) {
+-		if (!outline_visible(v)) return; // Phase 4 A2
++		const bool show_outline = outline_visible(v);
++		if (!show_outline && !v->is_path()) return;
+ 		if (!volume_materials_ready) {
+ 			create_material("volume_scatter", Color(0.35f, 0.88f, 0.45f));
+@@ -141,7 +143,20 @@
+ 				}
+ 			};
++			PackedVector3Array l, r;
++			const Ref<Curve3D> curve = pth->get_curve();
++			if (curve.is_valid()) pth->get_draped_edges(std::max(2.f, (float)curve->get_baked_length() / 750.f), l, r);
++			PackedVector3Array faces;
++			for (int i = 0; i + 1 < l.size() && i + 1 < r.size(); i++) {
++				const Vector3 a = inv.xform(l[i]), b = inv.xform(r[i]);
++				const Vector3 c = inv.xform(l[i + 1]), d = inv.xform(r[i + 1]);
++				for (const Vector3 &point : { a, b, c, b, d, c }) faces.push_back(point);
++			}
++			if (!faces.is_empty() && v->is_visible_in_tree() && v->get_enabled()) {
++				Ref<TriangleMesh> selection;
++				selection.instantiate();
++				if (selection->create_from_faces(faces)) p_gizmo->add_collision_triangles(selection);
++			}
++			if (!show_outline) return;
+ 			add_open(v->get_draped_outline(1.f, 1500));
+-			PackedVector3Array l, r;
+-			pth->get_draped_edges(2.f, l, r);
+ 			add_open(l);
+ 			add_open(r);
+--- a/src/sculpt_editor.cpp
++++ b/src/sculpt_editor.cpp
+@@ -559,5 +559,5 @@
+ 	while (last >= 0 && !a->is_stroke_layer_kept(parsed[(size_t)last]->layer)) last--;
+ 	if (last < 0) return;
+-	ur->create_action("Remove last stroke", UndoRedo::MERGE_DISABLE, a);
++	ur->create_action(scatter_tr("Remove last stroke"), UndoRedo::MERGE_DISABLE, a);
+ 	if (last == s.size() - 1) {
+ 		ur->add_do_method(a, "pop_stroke");
+@@ -577,5 +577,5 @@
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (!a || !ur || a->get_stroke_count() == 0) return;
+-	ur->create_action("Clear strokes", UndoRedo::MERGE_DISABLE, a);
++	ur->create_action(scatter_tr("Clear strokes"), UndoRedo::MERGE_DISABLE, a);
+ 	ur->add_do_method(a, "set_strokes", Array());
+ 	ur->add_undo_method(a, "set_strokes", a->get_strokes().duplicate());
+@@ -622,5 +622,5 @@
+ 		if (!sc::sculpt_is_height(parsed[i]->tool) || !applied) next.push_back(old[i]);
+ 	}
+-	ur->create_action("Collapse strokes", UndoRedo::MERGE_DISABLE, a);
++	ur->create_action(scatter_tr("Collapse strokes"), UndoRedo::MERGE_DISABLE, a);
+ 	if (!next_layers.is_empty()) {
+ 		ur->add_do_method(a, "set_paint_layers", next_layers);
+@@ -648,5 +648,5 @@
+ 		return;
+ 	}
+-	ur->create_action("Fit outline to strokes", UndoRedo::MERGE_DISABLE, a);
++	ur->create_action(scatter_tr("Fit outline to strokes"), UndoRedo::MERGE_DISABLE, a);
+ 	ur->add_do_method(a, "set_curve_data", data);
+ 	ur->add_undo_method(a, "set_curve_data", a->get_curve_data());
+--- a/src/terrain_area.cpp
++++ b/src/terrain_area.cpp
+@@ -89,5 +89,5 @@
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (ur) {
+-		ur->create_action("New profile for the new area", UndoRedo::MERGE_DISABLE, this);
++		ur->create_action(scatter_tr("New profile for the new area"), UndoRedo::MERGE_DISABLE, this);
+ 		ur->add_do_property(this, "profile", sp);
+ 		ur->add_undo_property(this, "profile", Ref<TerraWeaverProfile>());
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -150,5 +150,19 @@
+ 	float po = 0.f;
+ 	for (int i = 0; i < point_width_offsets.size(); i++) po = std::max(po, (float)point_width_offsets[i]);
+-	return 0.5f * (width * m + po) + curl_reach() + std::max(shoulder_width + clearance + edge_noise + 0.5f * center_falloff + get_slope_reach(), rules_reach()) + 1.f;
++	float margin = 0.5f * (width * m + po);
++	float cap = 0.f;
++	if (path_mode == 0) {
++		cap = std::max({ 0.f, clip_start ? -road_clip_start : 0.f, clip_end ? -road_clip_end : 0.f });
++		const Ref<Curve3D> curve = get_curve();
++		for (bool start : { true, false }) {
++			Vector3 left, right;
++			if (curve.is_null() || curve->get_point_count() < 2 || !get_road_bridge_edge(start, left, right)) continue;
++			const Vector3 point = to_global(curve->get_point_position(start ? 0 : curve->get_point_count() - 1));
++			for (const Vector3 &corner : { left, right })
++				margin = std::max(margin, (float)Vector2(corner.x - point.x, corner.z - point.z).length());
++			cap = std::max(cap, start ? -road_clip_start : -road_clip_end);
++		}
++	}
++	return margin + cap + curl_reach() + std::max(shoulder_width + clearance + edge_noise + 0.5f * center_falloff + get_slope_reach(), rules_reach()) + 1.f;
+ }
+ 
+@@ -810,4 +824,35 @@
+ }
+ 
++bool TerraWeaverPath::get_road_bridge_edge(bool p_start, Vector3 &r_left, Vector3 &r_right, bool p_span) const {
++	if (path_mode != 0 || !is_inside_tree()) return false;
++	const NodePath &path = p_span ? (p_start ? road_bridge_span_start : road_bridge_span_end) : (p_start ? road_bridge_start : road_bridge_end);
++	if (path.is_empty()) return false;
++	Node *edge = get_node_or_null(path);
++	if (!edge) return false;
++	const Node3D *left = Object::cast_to<Node3D>(edge->get_node_or_null(NodePath("Left")));
++	const Node3D *right = Object::cast_to<Node3D>(edge->get_node_or_null(NodePath("Right")));
++	if (!left || !right) return false;
++	r_left = left->get_global_position();
++	r_right = right->get_global_position();
++	return Vector2(r_right.x - r_left.x, r_right.z - r_left.z).length() > 0.05f;
++}
++
++void TerraWeaverPath::set_road_bridge_span(sc::PathDef &r_path) const {
++	Vector3 left[2], right[2];
++	if (!get_road_bridge_edge(true, left[0], right[0], true) || !get_road_bridge_edge(false, left[1], right[1], true)) return;
++	const Vector3 centers[2] = { (left[0] + right[0]) * 0.5f, (left[1] + right[1]) * 0.5f };
++	const Vector2 axis(centers[1].x - centers[0].x, centers[1].z - centers[0].z);
++	if (axis.length_squared() < 0.01f) return;
++	for (int i = 0; i < 2; i++) {
++		const Vector2 edge(right[i].x - left[i].x, right[i].z - left[i].z);
++		Vector2 normal = Vector2(-edge.y, edge.x).normalized();
++		if (normal.dot(i == 0 ? axis : -axis) < 0.f) normal = -normal;
++		auto &plane = i == 0 ? r_path.road_span_start : r_path.road_span_end;
++		plane = { (float)centers[i].x, (float)centers[i].z, (float)normal.x, (float)normal.y, 0.f };
++		r_path.road_span_width = std::max(r_path.road_span_width, (float)edge.length() * 0.5f);
++	}
++	r_path.road_span_width += get_bounds_margin();
++}
++
+ PackedVector3Array TerraWeaverPath::get_centerline(float p_spacing) const {
+ 	PackedVector3Array out;
+@@ -822,4 +867,55 @@
+ 		std::vector<float> w = base_widths_along(n);
+ 		apply_curl(out, w);
++	}
++	const PackedVector3Array drawn = out;
++	auto fit_approach = [&](int edge, int toward_land, const Vector3 &left, const Vector3 &right) {
++		const Vector3 center = (left + right) * 0.5f;
++		const Vector3 offset = center - drawn[edge];
++		const float spacing = len / (float)(n - 1);
++		const float blend = std::max(road_end_fade > 0.f ? road_end_fade : 6.f, 1.5f * Vector2(offset.x, offset.z).length());
++		const int steps = std::min(std::max(1, (int)std::ceil(blend / spacing)),
++				toward_land > 0 ? n - 1 - edge : edge);
++		if (steps <= 0) return;
++		const int land = edge + steps * toward_land;
++		const Vector3 ground = drawn[land];
++		const Vector3 transverse = right - left;
++		Vector3 deck_direction = Vector3(-transverse.z, 0.f, transverse.x).normalized();
++		if (deck_direction.dot(ground - center) < 0.f) deck_direction = -deck_direction;
++		const Vector3 ground_direction = (drawn[land] - drawn[land - toward_land]).normalized();
++		const float tangent_length = std::min((float)(ground - center).length(), steps * spacing);
++		for (int j = 0; j < steps; j++) {
++			const float t = (float)j / (float)steps, t2 = t * t, t3 = t2 * t;
++			out.set(edge + j * toward_land, (2.f * t3 - 3.f * t2 + 1.f) * center +
++					(t3 - 2.f * t2 + t) * tangent_length * deck_direction +
++					(-2.f * t3 + 3.f * t2) * ground + (t3 - t2) * tangent_length * ground_direction);
++		}
++	};
++	Vector3 left_start, right_start, left_end, right_end;
++	if (get_road_bridge_edge(true, left_start, right_start, true) && get_road_bridge_edge(false, left_end, right_end, true)) {
++		const Vector3 centers[2] = { (left_start + right_start) * 0.5f, (left_end + right_end) * 0.5f };
++		int indices[2] = { 0, 0 };
++		for (int edge = 0; edge < 2; edge++) {
++			float closest = INFINITY;
++			for (int i = 0; i < n; i++) {
++				const Vector3 delta = out[i] - centers[edge];
++				const float distance = Vector2(delta.x, delta.z).length_squared();
++				if (distance < closest) {
++					closest = distance;
++					indices[edge] = i;
++				}
++			}
++		}
++		if (indices[0] != indices[1]) {
++			for (int i = std::min(indices[0], indices[1]); i <= std::max(indices[0], indices[1]); i++)
++				out.set(i, centers[0].lerp(centers[1], (float)(i - indices[0]) / (float)(indices[1] - indices[0])));
++			const int travel = indices[1] > indices[0] ? 1 : -1;
++			fit_approach(indices[0], -travel, left_start, right_start);
++			fit_approach(indices[1], travel, left_end, right_end);
++		}
++	}
++	for (bool start : { true, false }) {
++		Vector3 left, right;
++		if (!get_road_bridge_edge(start, left, right)) continue;
++		fit_approach(start ? 0 : n - 1, start ? 1 : -1, left, right);
+ 	}
+ 	return out;
+@@ -869,4 +965,13 @@
+ 	const std::vector<float> ws = widths_along((int)cl.size());
+ 	for (int i = 0; i < cl.size(); i++) {
++		Vector3 left, right;
++		if ((i == 0 || i + 1 == cl.size()) && get_road_bridge_edge(i == 0, left, right)) {
++			const Vector3 direction = i == 0 ? cl[1] - cl[0] : cl[i] - cl[i - 1];
++			const Vector3 edge = left - right;
++			if (-direction.z * edge.x + direction.x * edge.z < 0.f) std::swap(left, right);
++			r_left.push_back(left);
++			r_right.push_back(right);
++			continue;
++		}
+ 		const Vector3 a = cl[std::max(0, i - 1)], b = cl[std::min((int)cl.size() - 1, i + 1)];
+ 		Vector2 dir(b.x - a.x, b.z - a.z);
+@@ -890,4 +995,29 @@
+ 	}
+ 	if (p_what == NOTIFICATION_INTERNAL_PROCESS) {
++		if (path_mode == 0 && Engine::get_singleton()->is_editor_hint() &&
++				(!road_bridge_start.is_empty() || !road_bridge_end.is_empty() || !road_bridge_span_start.is_empty() ||
++						!road_bridge_span_end.is_empty() || !road_bridge_corners.is_empty())) {
++			road_bridge_refresh += get_process_delta_time();
++			if (road_bridge_refresh >= 0.15) {
++				road_bridge_refresh = 0.0;
++				PackedVector3Array corners;
++				for (bool span : { false, true })
++					for (bool start : { true, false }) {
++						Vector3 left, right;
++						corners.push_back(get_road_bridge_edge(start, left, right, span) ? Vector3(1.f, 0.f, 0.f) : Vector3());
++						corners.push_back(left);
++						corners.push_back(right);
++					}
++				if (road_bridge_start.is_empty() && road_bridge_end.is_empty() && road_bridge_span_start.is_empty() && road_bridge_span_end.is_empty())
++					corners.clear();
++				bool changed = corners.size() != road_bridge_corners.size();
++				for (int i = 0; i < corners.size() && !changed; i++) changed = corners[i] != road_bridge_corners[i];
++				if (changed) {
++					road_bridge_corners = corners;
++					notify_changed();
++					update_gizmos();
++				}
++			}
++		}
+ 		river_live::tick(this, get_process_delta_time());
+ 		// sound: water meshes, in a running game (and in the editor when asked), while shown
+@@ -1191,5 +1321,5 @@
+ 		return m;
+ 	}
+-	ur->create_action("Add river sound marker", UndoRedo::MERGE_DISABLE, this);
++	ur->create_action(scatter_tr("Add river sound marker"), UndoRedo::MERGE_DISABLE, this);
+ 	ur->add_do_method(this, "add_child", m, true);
+ 	ur->add_do_method(m, "set_owner", owner);
+@@ -1280,7 +1410,5 @@
+ 	TerraWeaverWorld *ts = is_inside_tree() ? get_scatter() : nullptr;
+ 	if (!ts || ts->is_read_only() || ts->get_data_dir().is_empty()) return;
+-	const String own = get_mesh_file_path(); // (with this id; a copy's id was cleared: check_uid_clash)
+-	if (surface_mesh.is_null()) { // no mesh any more: its file goes too
+-		if (!own.is_empty() && FileAccess::file_exists(own)) DirAccess::remove_absolute(own);
++	if (surface_mesh.is_null()) { // the saved scene may still refer to the previous mesh during editor pre-save
+ 		mesh_written.unref();
+ 		return;
+@@ -1784,4 +1912,38 @@
+ 		}
+ 	}
++	struct DeckRow {
++		int index = -1;
++		Vector3 left, right;
++	};
++	DeckRow deck_rows[4];
++	int span_begin = -1, span_end = -1;
++	if (!water) {
++		for (int edge = 0; edge < 4; edge++) {
++			auto &deck = deck_rows[edge];
++			if (!get_road_bridge_edge(edge % 2 == 0, deck.left, deck.right, edge >= 2)) continue;
++			if (edge < 2) {
++				deck.index = edge == 0 ? 0 : n - 1;
++			} else {
++				const Vector3 center = (deck.left + deck.right) * 0.5f;
++				float closest = INFINITY;
++				for (int i = 0; i < n; i++) {
++					const Vector3 diff = cl[i] - center;
++					const float distance = Vector2(diff.x, diff.z).length_squared();
++					if (distance < closest) {
++						closest = distance;
++						deck.index = i;
++					}
++				}
++			}
++			const Vector3 width_vector = deck.left - deck.right;
++			if (Vector2(width_vector.x, width_vector.z).dot(nrm[deck.index]) < 0.f) std::swap(deck.left, deck.right);
++		}
++		if (deck_rows[2].index >= 0 && deck_rows[3].index >= 0 && deck_rows[2].index != deck_rows[3].index) {
++			span_begin = std::min(deck_rows[2].index, deck_rows[3].index);
++			span_end = std::max(deck_rows[2].index, deck_rows[3].index);
++		} else {
++			deck_rows[2].index = deck_rows[3].index = -1;
++		}
++	}
+ 	for (int i = 0; i < n; i++) {
+ 		for (int j = 0; j <= segs; j++) {
+@@ -1797,9 +1959,18 @@
+ 				st->set_custom(1, Color(white[i], 0.f, 0.f, 0.f));
+ 			}
+-			st->add_vertex(Vector3(x, y, z));
++			Vector3 vertex(x, y, z);
++			for (const DeckRow &deck : deck_rows) {
++				if (deck.index != i) continue;
++				vertex = deck.left.lerp(deck.right, q);
++				break;
++			}
++			st->add_vertex(vertex);
+ 		}
+ 	}
+ 	const int row = segs + 1;
++	bool has_faces = false;
+ 	for (int i = 0; i + 1 < n; i++) {
++		if (i >= span_begin && i < span_end) continue;
++		has_faces = true;
+ 		for (int j = 0; j < segs; j++) {
+ 			const int a = i * row + j, b = (i + 1) * row + j, c = i * row + j + 1, d = (i + 1) * row + j + 1;
+@@ -1811,4 +1982,10 @@
+ 			st->add_index(b);
+ 		}
++	}
++	if (!has_faces) {
++		if (preview_build) drag_preview_mesh.unref();
++		else surface_mesh.unref();
++		show_mesh();
++		return;
+ 	}
+ 	st->generate_normals();
+@@ -2111,5 +2288,5 @@
+ 		return;
+ 	}
+-	ur->create_action(path_mode == 1 ? "Add river branch" : "Add path branch", UndoRedo::MERGE_DISABLE, this);
++	ur->create_action(path_mode == 1 ? scatter_tr("Add river branch") : scatter_tr("Add path branch"), UndoRedo::MERGE_DISABLE, this);
+ 	ur->add_do_method(this, "add_child", p_branch, true);
+ 	ur->add_do_method(p_branch, "set_owner", owner);
+@@ -2596,6 +2773,8 @@
+ 	String names;
+ 	for (Member &m : mem) names += (names.is_empty() ? String() : String(", ")) + String(m.p->get_name());
+-	UtilityFunctions::print("TerraWeaverPath '", get_name(), "': simulating ", mem.size() > 1 ? String("rivers ") + names + String(" together") : String("the river"), " (",
+-			(int64_t)job->cells, " cells of ", String::num(cell, 2), " m, ", String::num(S.total_inflow(), 2), " m3/s)...");
++	const String start_message = scatter_tr("Simulating {target} ({cells} cells of {size} m, discharge {flow} m³/s).")
++			.replace("{cells}", String::num_int64((int64_t)job->cells)).replace("{size}", String::num(cell, 2))
++			.replace("{flow}", String::num(S.total_inflow(), 2)).replace("{target}", names);
++	UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", start_message);
+ 	return true;
+ }
+@@ -2756,5 +2935,5 @@
+ 	if (sim_job) {
+ 		const String pct = String::num_int64((int64_t)std::lround(100.f * sim_job->progress.load())) + " %";
+-		return String("simulating ") + pct;
++		return scatter_tr("simulating {progress}").replace("{progress}", pct);
+ 	}
+ 	return String();
+@@ -2769,17 +2948,16 @@
+ 	if (!sim_job) return String();
+ 	const int n = (int)sim_job->members.size();
+-	const String what = n > 1 ? String::num_int64(n) + " rivers" : String("'") + String(get_name()) + "'";
+-	if (sim_job->cancel.load()) return String("Cancelling simulation of ") + what;
+-	if (sim_job->refining.load()) return String("Refining around obstacles  ") + String::num_int64((int64_t)std::lround(100.f * sim_job->progress.load())) + " %";
+-	return String("Simulating ") + what + "  " + String::num_int64((int64_t)std::lround(100.f * sim_job->progress.load())) + " %  (" +
+-			String::num_int64((int64_t)std::lround(sim_job->time.load())) + " s simulated)";
++	const String what = n > 1 ? scatter_tr("{count} rivers").replace("{count}", String::num_int64(n)) : String(get_name());
++	const String progress = String::num_int64((int64_t)std::lround(100.f * sim_job->progress.load()));
++	if (sim_job->cancel.load()) return scatter_tr("Cancelling simulation of {target}").replace("{target}", what);
++	if (sim_job->refining.load()) return scatter_tr("Refining around obstacles ({progress} %)").replace("{progress}", progress);
++	return scatter_tr("Simulating {target} ({progress} %, {seconds} s simulated)")
++			.replace("{target}", what).replace("{progress}", progress)
++			.replace("{seconds}", String::num_int64((int64_t)std::lround(sim_job->time.load())));
+ }
+ 
+ String TerraWeaverPath::get_sim_status() const {
+-	if (sim_job) {
+-		return String("Simulating river ") + String::num_int64((int64_t)std::lround(100.f * sim_job->progress.load())) + " %  (" +
+-				String::num_int64((int64_t)std::lround(sim_job->time.load())) + " s simulated)";
+-	}
+-	if (sim_active && sim_stale) return "Simulation out of date";
++	if (sim_job) return get_sim_progress_text();
++	if (sim_active && sim_stale) return scatter_tr("Simulation out of date");
+ 	return sim_message;
+ }
+@@ -2803,7 +2981,7 @@
+ 	if (job->cancel.load()) {
+ 		for (TerraWeaverPath *p : members) {
+-			if (p) p->sim_message = "Simulation cancelled";
+-		}
+-		UtilityFunctions::print("TerraWeaverPath '", get_name(), "': simulation cancelled; the water is unchanged.");
++			if (p) p->sim_message = scatter_tr("Simulation cancelled");
++		}
++		UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", scatter_tr("Simulation cancelled. The previous water surface is still in use."));
+ 		return;
+ 	}
+@@ -2815,5 +2993,5 @@
+ 		if (members[k] && members[k]->is_inside_tree()) {
+ 			members[k]->apply_sim_result(*job, (int)k);
+-			members[k]->last_job = job->sim.nx * job->sim.nz <= 1000000 ? job : nullptr; // to rebuild the mesh without simulating
++			members[k]->last_job = job->sim.nx * job->sim.nz <= 500000 ? job : nullptr; // keep small grids for preview rebuilds
+ 			members[k]->last_index = (int)k;
+ 		}
+@@ -2821,5 +2999,5 @@
+ 	EditorUndoRedoManager *ur = pl ? pl->get_undo_redo_manager() : nullptr;
+ 	if (ur) {
+-		ur->create_action(members.size() > 1 ? "Simulate rivers" : "Simulate river", UndoRedo::MERGE_DISABLE, this);
++		ur->create_action(members.size() > 1 ? scatter_tr("Simulate rivers") : scatter_tr("Simulate river"), UndoRedo::MERGE_DISABLE, this);
+ 		for (size_t k = 0; k < members.size(); k++) {
+ 			TerraWeaverPath *p = members[k];
+@@ -2890,9 +3068,15 @@
+ 	sim_stale = compute_sim_signature() != sim_signature; // the path may have been edited while it ran
+ 	const int others = (int)p_job.members.size() - 1;
+-	static const char *SOLVERS[] = { " on the GPU", " on the CPU", " (simple)" };
+-	sim_message = String("Simulated ") + String::num_int64((int64_t)std::lround(S.time)) + " s" + SOLVERS[p_job.solver] + (S.steady() ? ", steady" : ", not yet steady (raise sim_max_time)") +
+-			(others > 0 ? String(", with ") + String::num_int64(others) + (others == 1 ? " other river" : " other rivers") : String()) +
+-			(sim_spill > 0.02f ? String(", ") + String::num_int64((int64_t)std::lround(100.f * sim_spill)) + " % overflows" : String());
+-	UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", sim_message, ".");
++	const String seconds = String::num_int64((int64_t)std::lround(S.time));
++	if (p_job.solver == 0) sim_message = scatter_tr("Simulated {seconds} s on the GPU").replace("{seconds}", seconds);
++	else if (p_job.solver == 1) sim_message = scatter_tr("Simulated {seconds} s on the CPU").replace("{seconds}", seconds);
++	else sim_message = scatter_tr("Simulated {seconds} s with the simple solver").replace("{seconds}", seconds);
++	sim_message += String(". ") + (S.steady() ? scatter_tr("The flow is steady.") :
++			scatter_tr("The flow has not stabilized yet. Increase Maximum simulation time."));
++	if (others == 1) sim_message += String(" ") + scatter_tr("One other river was included.");
++	if (others > 1) sim_message += String(" ") + scatter_tr("Other rivers included: {count}.").replace("{count}", String::num_int64(others));
++	if (sim_spill > 0.02f) sim_message += String(" ") + scatter_tr("{percent} % of the flow overflows.")
++			.replace("{percent}", String::num_int64((int64_t)std::lround(100.f * sim_spill)));
++	UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", sim_message);
+ 	if (p_index == 0 && !p_job.note.is_empty()) UtilityFunctions::push_warning("TerraWeaverPath '", get_name(), "': simulated on the CPU instead of the GPU: ", p_job.note, ".");
+ 	compute_bank_report();
+@@ -2938,5 +3122,5 @@
+ 	EditorUndoRedoManager *ur = pl ? pl->get_undo_redo_manager() : nullptr;
+ 	if (ur) {
+-		ur->create_action("Reverse path", UndoRedo::MERGE_DISABLE, this);
++		ur->create_action(scatter_tr("Reverse path"), UndoRedo::MERGE_DISABLE, this);
+ 		ur->add_do_method(this, "set_curve_data", get_curve_data());
+ 		ur->add_undo_method(this, "set_curve_data", before);
+@@ -3817,6 +4001,6 @@
+ 	}
+ 	if (sim_active && sim_spill > 0.02f) {
+-		w.push_back(String(scatter_tr("The simulated river overflows its channel: ")) + String::num_int64((int64_t)std::lround(100.f * sim_spill)) +
+-				" % of the water spills out (red marks in the viewport). Deepen or widen the river, or lower sim_discharge.");
++		w.push_back(scatter_tr("{percent} % of the simulated flow spills over the banks. The red marks show where. Deepen or widen the channel, or lower Discharge.")
++				.replace("{percent}", String::num_int64((int64_t)std::lround(100.f * sim_spill))));
+ 	}
+ 	return w;
+@@ -3840,4 +4024,5 @@
+ 	}
+ 	if (n == StringName("surface_offset") && height_mode == 1) p_property.usage = PROPERTY_USAGE_STORAGE;
++	if (path_mode != 0 && String(n).begins_with("road_")) p_property.usage = PROPERTY_USAGE_STORAGE;
+ 	if ((n == StringName("keep_cliffs") || n == StringName("seat_low")) && (height_mode != 0 || path_mode != 1)) p_property.usage = PROPERTY_USAGE_STORAGE;
+ 	if (String(n).begins_with("step_") && !uses_bed_steps()) p_property.usage = PROPERTY_USAGE_STORAGE; // stepped bed: its settings when on
+@@ -3906,4 +4091,14 @@
+ 	SP_BIND(clip_start, Variant::BOOL)
+ 	SP_BIND(clip_end, Variant::BOOL)
++	SP_BIND_RANGE(road_clip_start, Variant::FLOAT, "-20,20,0.1,suffix:m")
++	SP_BIND_RANGE(road_clip_end, Variant::FLOAT, "-20,20,0.1,suffix:m")
++	SP_BIND(road_bridge_start, Variant::NODE_PATH)
++	SP_BIND(road_bridge_end, Variant::NODE_PATH)
++	SP_BIND(road_bridge_span_start, Variant::NODE_PATH)
++	SP_BIND(road_bridge_span_end, Variant::NODE_PATH)
++	SP_BIND_RANGE(road_end_fade, Variant::FLOAT, "0,50,0.1,suffix:m")
++	SP_BIND_RANGE(road_bank_fade, Variant::FLOAT, "0,50,0.1,suffix:m")
++	SP_BIND_RANGE(road_crossing_blend, Variant::FLOAT, "0,10,0.1,suffix:m")
++	SP_BIND(road_main_crossings, Variant::PACKED_VECTOR3_ARRAY)
+ 	ADD_GROUP("Height", "");
+ 	ClassDB::bind_method(D_METHOD("set_height_mode", "value"), &TerraWeaverPath::set_height_mode);
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -25,4 +25,5 @@
+ 
+ namespace sc {
++struct PathDef;
+ struct RiverSim;
+ struct StepMark;
+@@ -100,4 +101,16 @@
+ 	bool clip_start = false;
+ 	bool clip_end = false;
++	float road_clip_start = 0.f;
++	float road_clip_end = 0.f;
++	float road_bank_fade = 0.f;
++	float road_crossing_blend = 1.5f;
++	PackedVector3Array road_main_crossings;
++	NodePath road_bridge_start;
++	NodePath road_bridge_end;
++	NodePath road_bridge_span_start;
++	NodePath road_bridge_span_end;
++	double road_bridge_refresh = 0.0;
++	PackedVector3Array road_bridge_corners;
++	float road_end_fade = 0.f;
+ 	PackedInt32Array center_textures, shoulder_textures;
+ 	PackedInt32Array side_textures; // Phase 4: the sloped sides between the bed and the shoulder
+@@ -365,4 +378,16 @@
+ 	SP_PROP(bool, clip_start)
+ 	SP_PROP(bool, clip_end)
++	SP_PROP(float, road_clip_start)
++	SP_PROP(float, road_clip_end)
++	SP_PROP(float, road_bank_fade)
++	SP_PROP(float, road_crossing_blend)
++	SP_PROP(PackedVector3Array, road_main_crossings)
++	SP_PROP(NodePath, road_bridge_start)
++	SP_PROP(NodePath, road_bridge_end)
++	SP_PROP(NodePath, road_bridge_span_start)
++	SP_PROP(NodePath, road_bridge_span_end)
++	bool get_road_bridge_edge(bool p_start, Vector3 &r_left, Vector3 &r_right, bool p_span = false) const;
++	void set_road_bridge_span(sc::PathDef &r_path) const;
++	SP_PROP(float, road_end_fade)
+ 	SP_PROP(PackedInt32Array, center_textures)
+ 	SP_PROP(PackedInt32Array, shoulder_textures)
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -1852,5 +1852,62 @@
+ 		}
+ 	}
+-	const std::vector<float> widths = p_path->widths_along(n); // width curve, per-point offsets and random variation
++	std::vector<float> widths = p_path->widths_along(n); // width curve, per-point offsets and random variation
++	p_path->set_road_bridge_span(r_def);
++	for (bool start : { true, false }) {
++		Vector3 left, right;
++		if (!p_path->get_road_bridge_edge(start, left, right)) continue;
++		const int end = start ? 0 : n - 1, step = start ? 1 : -1;
++		const Vector3 center = (left + right) * 0.5f;
++		const Vector2 edge(right.x - left.x, right.z - left.z);
++		const Vector3 toward_road = cl[end + step] - center;
++		Vector2 normal(-edge.y, edge.x);
++		normal = normal.normalized();
++		if (normal.dot(Vector2(toward_road.x, toward_road.z)) < 0.f) normal = -normal;
++		sc::PathDef::EndPlane &plane = start ? r_def.road_start_plane : r_def.road_end_plane;
++		plane = { (float)center.x, (float)center.z, (float)normal.x, (float)normal.y,
++			start ? p_path->get_road_clip_start() : p_path->get_road_clip_end() };
++		const float blend = p_path->get_road_end_fade() > 0.f ? p_path->get_road_end_fade() : 6.f;
++		const float height_delta = center.y + p_path->get_depth() - ys[end];
++		const float width_delta = edge.length() - widths[end];
++		float distance = 0.f;
++		for (int i = end; i >= 0 && i < n; i += step) {
++			if (i != end) distance += Vector2(cl[i].x - cl[i - step].x, cl[i].z - cl[i - step].z).length();
++			if (distance >= blend) break;
++			const float weight = 1.f - sc::smoothstep(0.f, blend, distance);
++			ys[i] += height_delta * weight;
++			widths[i] = std::max(0.1f, widths[i] + width_delta * weight);
++		}
++	}
++	if (r_def.road_span_width > 0.f) {
++		int indices[2] = { 0, 0 };
++		Vector3 centers[2], left[2], right[2];
++		for (int edge = 0; edge < 2; edge++) {
++			p_path->get_road_bridge_edge(edge == 0, left[edge], right[edge], true);
++			centers[edge] = (left[edge] + right[edge]) * 0.5f;
++			float closest = INFINITY;
++			for (int i = 0; i < n; i++) {
++				const float d = Vector2(cl[i].x - centers[edge].x, cl[i].z - centers[edge].z).length_squared();
++				if (d < closest) {
++					closest = d;
++					indices[edge] = i;
++				}
++			}
++		}
++		if (indices[0] == indices[1]) r_def.road_span_width = 0.f;
++		else for (int edge = 0; edge < 2; edge++) {
++			const int from = indices[edge], step = from < indices[1 - edge] ? -1 : 1;
++			const float blend = p_path->get_road_end_fade() > 0.f ? p_path->get_road_end_fade() : 6.f;
++			const float height_delta = centers[edge].y + p_path->get_depth() - ys[from];
++			const float width_delta = Vector2(right[edge].x - left[edge].x, right[edge].z - left[edge].z).length() - widths[from];
++			float distance = 0.f;
++			for (int i = from; i >= 0 && i < n; i += step) {
++				if (i != from) distance += Vector2(cl[i].x - cl[i - step].x, cl[i].z - cl[i - step].z).length();
++				if (distance >= blend) break;
++				const float weight = 1.f - sc::smoothstep(0.f, blend, distance);
++				ys[i] += height_delta * weight;
++				widths[i] = std::max(0.1f, widths[i] + width_delta * weight);
++			}
++		}
++	}
+ 	std::vector<float> deeper = p_path->depth_offsets_along(n); // P8: pools and riffles
+ 	std::vector<float> unstepped; // stepped bed: the profile before stepping (the shoulder beyond step_width follows it)
+@@ -1897,7 +1954,33 @@
+ 	}
+ 	r_def.carve = p_path->get_carve();
+-	r_def.clip_start = p_path->get_clip_start();
+-	r_def.clip_end = p_path->get_clip_end();
++	r_def.clip_start = p_path->get_clip_start() && !r_def.road_start_plane.active();
++	r_def.clip_end = p_path->get_clip_end() && !r_def.road_end_plane.active();
++	r_def.road_clip_start = p_path->get_road_clip_start();
++	r_def.road_clip_end = p_path->get_road_clip_end();
++	r_def.road_end_fade = p_path->get_road_end_fade();
++	r_def.road_bank_fade = p_path->get_road_bank_fade();
++	r_def.road_crossing_blend = p_path->get_road_crossing_blend();
++	r_def.deck_cell = p_terrain ? p_terrain->vertex_spacing : 1.f;
++	for (bool span : { false, true }) {
++		if (span && r_def.road_span_width <= 0.f) continue;
++		for (bool start : { true, false }) {
++			Vector3 left, right;
++			if (!p_path->get_road_bridge_edge(start, left, right, span)) continue;
++			const Vector3 center = (left + right) * 0.5f;
++			const Vector3 edge = right - left;
++			const float width = Vector2(edge.x, edge.z).length();
++			r_def.bridge_landings.push_back({ (float)center.x, (float)center.z, (float)center.y,
++					(float)edge.x / width, (float)edge.z / width, width * 0.5f, (float)edge.y / width });
++		}
++	}
+ 	r_def.river = p_path->get_path_mode() == 1; // rivers that meet merge their channels
++	if (!r_def.river && p_path->is_inside_tree()) {
++		const PackedVector3Array points = p_path->get_road_main_crossings();
++		for (int i = 0; i < points.size(); i++) {
++			const Vector3 point = p_path->to_global(points[i]);
++			r_def.main_crossings.push_back(point.x);
++			r_def.main_crossings.push_back(point.z);
++		}
++	}
+ 	r_def.depth = p_path->get_depth();
+ 	r_def.step_reach = unstepped.empty() ? -1.f : p_path->get_step_width();
+@@ -2931,39 +3014,60 @@
+ 
+ void TerraWeaverWorld::on_maps_edited(const AABB &p_area) {
+-	// D1: sculpting under a volume moves its ground: put its points back on the surface (no re-scatter, X/Z unchanged)
+-	if (Engine::get_singleton()->is_editor_hint()) {
+-		for (TerraWeaverArea *v : find_shapes()) {
+-			const AABB b = v->get_bounds().grow(2.f);
+-			if (b.size == Vector3()) continue;
+-			const bool x = b.position.x <= p_area.position.x + p_area.size.x && p_area.position.x <= b.position.x + b.size.x;
+-			const bool z = b.position.z <= p_area.position.z + p_area.size.z && p_area.position.z <= b.position.z + b.size.z;
+-			if (x && z) v->drape_on_terrain();
+-		}
+-	}
+-	if (!auto_update) return;
+-	// D3: a path's heights come from the terrain along it (smoothed, downhill): sculpting near a path redoes all of it
+-	for (TerraWeaverPath *pth : find_paths()) {
+-		const AABB b = pth->get_bounds();
+-		if (b.size == Vector3()) continue;
+-		const bool x = b.position.x <= p_area.position.x + p_area.size.x && p_area.position.x <= b.position.x + b.size.x;
+-		const bool z = b.position.z <= p_area.position.z + p_area.size.z && p_area.position.z <= b.position.z + b.size.z;
+-		if (x && z && pth->get_height_mode() == 0) mark_cells_dirty(cells_of(b), "terrain sculpted under a path");
+-	}
+-	for (TerraWeaverArea *v : find_sculpts()) { // E1: Height, Smooth and Slope strokes are worked out again on the new ground
+-		const AABB b = v->get_bounds();
+-		const bool x = b.position.x <= p_area.position.x + p_area.size.x && p_area.position.x <= b.position.x + b.size.x;
+-		const bool z = b.position.z <= p_area.position.z + p_area.size.z && p_area.position.z <= b.position.z + b.size.z;
+-		if (b.size != Vector3() && x && z) mark_cells_dirty(cells_of(b), "terrain sculpted under a sculpt area");
+-	}
+-	mark_dependents(p_area);
+-	std::shared_ptr<Snapshot> s = build_snapshot(false);
+-	if (!s || s->volumes.empty()) return;
+-	float cs = T3D_CELL * s->vertex_spacing;
+-	float m = s->dirty_margin;
+-	int x0 = (int)Math::floor((p_area.position.x - m) / cs), x1 = (int)Math::floor((p_area.position.x + p_area.size.x + m) / cs);
+-	int z0 = (int)Math::floor((p_area.position.z - m) / cs), z1 = (int)Math::floor((p_area.position.z + p_area.size.z + m) / cs);
+-	for (int cz = z0; cz <= z1; cz++)
+-		for (int cx = x0; cx <= x1; cx++) dirty.insert({ cx, cz });
+-	dirty_timer = debounce_seconds;
++	const bool editor = Engine::get_singleton()->is_editor_hint();
++	const Vector3 edited_end = p_area.position + p_area.size;
++	auto overlaps_edit = [&](const AABB &bounds, float margin) {
++		const Vector3 end = bounds.position + bounds.size;
++		return bounds.position.x - margin <= edited_end.x && p_area.position.x <= end.x + margin &&
++				bounds.position.z - margin <= edited_end.z && p_area.position.z <= end.z + margin;
++	};
++	std::vector<AABB> scatter_bounds;
++	std::set<std::pair<int, int>> path_cells;
++	bool changed_ground = false;
++	for (TerraWeaverArea *area : find_shapes()) {
++		const AABB bounds = area->get_bounds();
++		if (!area->get_enabled() || bounds.size == Vector3()) continue;
++		if (editor && overlaps_edit(bounds, 2.f)) area->drape_on_terrain();
++		if (!auto_update) continue;
++
++		if (TerraWeaverPath *path = Object::cast_to<TerraWeaverPath>(area)) {
++			if (!overlaps_edit(bounds, 0.f)) continue;
++			changed_ground = true;
++			if (path->get_height_mode() == 0) mark_cells_dirty(cells_of(bounds), "terrain edited under a path");
++			else {
++				const AABB edited_xz(Vector3(p_area.position.x, 0.f, p_area.position.z), Vector3(p_area.size.x, 1.f, p_area.size.z));
++				const AABB edited_path = bounds.grow(1.f).intersection(edited_xz.grow(0.5f));
++				const std::set<std::pair<int, int>> cells = cells_of(edited_path);
++				path_cells.insert(cells.begin(), cells.end());
++			}
++		} else if (area->is_sculpt()) {
++			if (!overlaps_edit(bounds, 0.f)) continue;
++			changed_ground = true;
++			mark_cells_dirty(cells_of(bounds), "terrain edited under a sculpt area");
++		} else if ((area->is_scatter() || area->is_patch()) && area->get_profile().is_valid()) {
++			scatter_bounds.push_back(bounds);
++		}
++	}
++	if (changed_ground) mark_dependents(p_area);
++	mark_cells_dirty(path_cells, "terrain edited under a fixed-height path");
++	if (scatter_bounds.empty()) return;
++
++	// Compute layer reach without copying the terrain. An unrelated edit must never queue a full terrain snapshot.
++	const std::shared_ptr<Snapshot> snapshot = build_snapshot(false);
++	if (!snapshot || snapshot->volumes.empty()) return;
++	const float margin = snapshot->dirty_margin;
++	const float cell_size = T3D_CELL * snapshot->vertex_spacing;
++	bool queued = false;
++	for (const AABB &bounds : scatter_bounds) {
++		if (!overlaps_edit(bounds, margin)) continue;
++		const Vector3 end = bounds.position + bounds.size;
++		const int x0 = (int)Math::floor(std::max(p_area.position.x - margin, bounds.position.x - margin) / cell_size);
++		const int x1 = (int)Math::floor(std::min(edited_end.x + margin, end.x + margin) / cell_size);
++		const int z0 = (int)Math::floor(std::max(p_area.position.z - margin, bounds.position.z - margin) / cell_size);
++		const int z1 = (int)Math::floor(std::min(edited_end.z + margin, end.z + margin) / cell_size);
++		for (int cz = z0; cz <= z1; cz++)
++			for (int cx = x0; cx <= x1; cx++) dirty.insert({ cx, cz });
++		queued = true;
++	}
++	if (queued) dirty_timer = debounce_seconds;
+ }
+ 
+@@ -3138,4 +3242,7 @@
+ 	if (region.is_null()) return;
+ 
++	const float cell_metres = T3D_CELL * p_snap.vertex_spacing;
++	const AABB updated_cell(Vector3(p_res.cx * cell_metres, 0.f, p_res.cz * cell_metres), Vector3(cell_metres, 1.f, cell_metres));
++	road_mesh_updates = road_mesh_updates.has_volume() ? road_mesh_updates.merge(updated_cell) : updated_cell;
+ 	const size_t nm = p_snap.mesh_ids.size();
+ 	const bool editor = Engine::get_singleton()->is_editor_hint();
+@@ -3287,6 +3394,28 @@
+ 
+ void TerraWeaverWorld::finish_run() {
+-	for (TerraWeaverPath *p : find_paths()) // E1: road / water meshes follow the terrain that was just written
+-		if (p->get_mesh_type() != 0 || p->get_surface_mesh().is_valid()) p->rebuild_surface_mesh();
++	const std::vector<TerraWeaverPath *> paths = find_paths();
++	const AABB updated_bounds = road_mesh_updates.grow(1.f);
++	std::set<TerraWeaverPath *> changed_rivers;
++	if (road_mesh_updates.has_volume()) {
++		for (TerraWeaverPath *path : paths) {
++			if (path->get_path_mode() != 1 || !path->get_bounds().intersects(updated_bounds)) continue;
++			for (TerraWeaverPath *river = path; river && river->get_path_mode() == 1;
++					river = Object::cast_to<TerraWeaverPath>(river->get_parent())) changed_rivers.insert(river);
++		}
++	}
++	for (TerraWeaverPath *p : paths) {
++		if (p->get_mesh_type() == 0 && p->get_surface_mesh().is_null()) continue;
++		if (road_mesh_updates.has_volume()) {
++			if (p->get_path_mode() == 0 && !p->get_bounds().intersects(updated_bounds)) continue;
++			if (p->get_path_mode() == 1) {
++				bool network_changed = false;
++				for (TerraWeaverPath *river = p; river && river->get_path_mode() == 1;
++						river = Object::cast_to<TerraWeaverPath>(river->get_parent()))
++					network_changed = network_changed || changed_rivers.count(river) != 0;
++				if (!network_changed) continue;
++			}
++		}
++		p->rebuild_surface_mesh();
++	}
+ 	last_duration_ms = (Time::get_singleton()->get_ticks_usec() - run_start_usec) / 1000.0;
+ 	last_instance_count = run_instances;
+@@ -3748,4 +3877,5 @@
+ 
+ void TerraWeaverWorld::end_run_cleanup(const String &p_suffix) {
++	road_mesh_updates = AABB();
+ 	end_recording(p_suffix);
+ 	allow_overwrite = false;
+@@ -4542,5 +4672,5 @@
+ 	EditorUndoRedoManager *ur = plugin ? plugin->get_undo_redo_manager() : nullptr;
+ 	if (ur) {
+-		ur->create_action("Bake terrain changes", UndoRedo::MERGE_DISABLE, this);
++		ur->create_action(scatter_tr("Bake terrain changes"), UndoRedo::MERGE_DISABLE, this);
+ 		ur->add_do_method(this, "_set_delta_data", PackedByteArray());
+ 		ur->add_do_method(this, "_set_paint_data", PackedByteArray());
+--- a/src/terrain_scatter.h
++++ b/src/terrain_scatter.h
+@@ -380,4 +380,5 @@
+ 	uint64_t run_start_usec = 0;
+ 	int64_t run_instances = 0;
++	AABB road_mesh_updates;
+ 	double last_duration_ms = 0.0;
+ 	int64_t last_instance_count = 0;
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -59,4 +59,32 @@
+ 	field.build();
+ 	CHECK(!field.has_road_junctions, "road junction: moving the endpoint out of the lane clears the junction");
++	branch.receiving_road = -1;
++	branch.s.back().z = -15.f;
++	branch.center_tex[0] = 7;
++	road.main_crossings = { 0.f, 0.f };
++	field.paths = { road, branch };
++	field.build();
++	CHECK(paint(0.f, 0.f, 45.f).over == 3 && paint(3.f, 0.f, 45.f).over == 3,
++			"independent crossing: main road and no internal shoulder");
++	std::swap(field.paths[0], field.paths[1]);
++	field.build();
++	CHECK(paint(0.f, 0.f, 45.f).over == 3, "independent crossing: priority survives scene order changes");
++	const auto road_seam = paint(0.f, 1.4f, 0.f);
++	CHECK(road_seam.base == 7 && road_seam.over == 3 && road_seam.blend > 0.f && road_seam.blend < 1.f,
++			"independent crossing: both road textures blend at the main road edge");
++	field.paths[1].road_crossing_blend = 0.f;
++	CHECK(paint(0.f, 1.4f, 0.f).blend == 1.f, "independent crossing: a zero blend keeps the main surface to the edge");
++	field.paths[1].river = true;
++	field.paths[1].depth = 2.f;
++	field.paths[1].n_side = 0;
++	field.paths[0].s.front().y = field.paths[0].s.back().y = 5.f;
++	field.build();
++	const auto ford_center = paint(0.f, 0.f, 0.f);
++	CHECK(ford_center.base == 3 && ford_center.blend == 0.f && paint(0.f, 1.8f, 0.f).blend > 0.f,
++			"ford paint: bed texture at the centre, mixed surface at the bank");
++	CHECK(paint(0.f, 2.2f, 0.f).blend > paint(0.f, 1.8f, 0.f).blend &&
++			paint(0.f, 4.5f, 0.f).blend > 0.9f, "ford paint: gradual transition continues up the river bank");
++	CHECK(field.carve(0.f, 2.5f, 0.f, hits) < field.carve(0.f, 5.f, 0.f, hits),
++			"ford elevation: road descends into the river margin");
+ }
+ 
+@@ -86,4 +114,32 @@
+ 	f.paths[0].clip_start = true;
+ 	CHECK(height(-1.f) == 0.f && texture(-1.f) < 0, "path cap: road drawn away from the bridge can clip at its start");
++	f.paths[0].road_clip_end = 2.f;
++	f.build();
++	CHECK(height(8.5f) == 0.f && texture(7.5f) == 3, "path cap: inward offset moves shaping and paint together");
++	f.paths[0].road_clip_end = -5.f;
++	f.build();
++	CHECK(height(14.5f) > 1.f && texture(14.5f) == 3 && height(15.5f) == 0.f, "path cap: outward offset extends full road width");
++	f.paths[0].clip_end = false;
++	f.paths[0].road_clip_end = 0.f;
++	f.paths[0].road_end_plane = { 10.f, 0.f, -0.8f, 0.6f, 0.f };
++	f.build();
++	CHECK(height(10.5f) == 0.f && height(9.5f) > 1.f, "bridge: the deck edge masks the approach");
++	f.paths[0].road_span_start = { 3.f, 0.f, 1.f, 0.f, 0.f };
++	f.paths[0].road_span_end = { 7.f, 0.f, -1.f, 0.f, 0.f };
++	f.paths[0].road_span_width = 5.f;
++	f.build();
++	CHECK(height(2.f) > 1.f && height(5.f) == 0.f && texture(5.f) == -1 && height(8.f) > 1.f,
++			"bridge: a continuous road leaves the terrain and texture beneath the deck intact");
++	f.paths[0].s.front().y = f.paths[0].s.back().y = 0.f;
++	f.paths[0].road_end_plane = {};
++	f.paths[0].road_span_end = { 12.f, 0.f, -1.f, 0.f, 0.f };
++	f.paths[0].deck_cell = 1.f;
++	f.paths[0].bridge_landings = { { 3.f, 0.f, 4.f, 0.6f, 0.8f, 2.f, 0.1f } };
++	f.build();
++	CHECK(height(3.f) == 4.f && height(3.8f) > 3.8f && texture(3.8f) == 3,
++			"bridge: terrain and paint support vertices just inside an oblique deck edge");
++	CHECK(height(7.f) == 0.f && texture(7.f) == -1, "bridge: the landing does not fill the span");
++	f.paths[0].carve = false;
++	CHECK(height(3.f) == 0.f && texture(3.f) == 3, "bridge: paint-only roads do not change terrain elevation");
+ }
+ 
+@@ -1234,4 +1290,5 @@
+ 		PathField f;
+ 		PathDef river = line(0.f, 50.f, 200.f, 50.f, 2.f, 3.f, 2.f); // along X at z = 50, centre height 2 m
++		river.river = true;
+ 		river.depth = 1.5f;
+ 		f.paths.push_back(river);
+@@ -1274,10 +1331,16 @@
+ 					"step width 3 m: the channel and the bank beside it step, the shoulder beyond follows the unstepped slope");
+ 		}
+-		// a road crossing later wins (ford)
++		// The order of roads and rivers cannot cause a raised ford.
+ 		PathDef road = line(100.f, 0.f, 100.f, 200.f, 4.f, 2.f, 1.f);
+ 		f.paths.push_back(road);
+ 		f.build();
+-		CHECK(std::fabs(f.carve(100.f, 50.f, 5.f, tmp) - (4.f - 5.f)) < 1e-4f && std::fabs(f.carve(60.f, 50.f, 5.f, tmp) - mid) < 1e-4f,
+-				"D3 junction: the later path wins where they overlap, the river is untouched elsewhere");
++		CHECK(std::fabs(f.carve(100.f, 50.f, 5.f, tmp) - mid) < 1e-4f && std::fabs(f.carve(60.f, 50.f, 5.f, tmp) - mid) < 1e-4f,
++				"D3 ford: a later elevated road cannot fill the channel");
++		std::swap(f.paths[0], f.paths[1]);
++		f.build();
++		CHECK(std::fabs(f.carve(100.f, 50.f, 5.f, tmp) - mid) < 1e-4f,
++				"D3 ford: reversing the node order preserves the channel");
++		std::swap(f.paths[0], f.paths[1]);
++		f.build();
+ 		// paint: centre and shoulder textures
+ 		f.paths[0].n_center = 1; f.paths[0].center_tex[0] = 8; f.paths[0].n_shoulder = 1; f.paths[0].shoulder_tex[0] = 9;
+@@ -1428,9 +1491,9 @@
+ 			const float at_junction = net.carve(100.f, 0.f, 0.f, t3), main_alone = 0.f - 2.f;
+ 			PathField ford = net;
+-			ford.paths[1].river = false; // a road crossing instead: it wins (the ford)
++			ford.paths[1].river = false; // a road crossing must keep the deeper channel
+ 			ford.build();
+ 			const float ford_h = ford.carve(100.f, 0.f, 0.f, t3);
+-			CHECK(std::fabs(at_junction - main_alone) < 1e-4f && std::fabs(ford_h - (0.5f - 1.f)) < 1e-4f,
+-					"rivers merge: at a confluence the deeper channel stays; a road over a river still wins (ford)");
++			CHECK(std::fabs(at_junction - main_alone) < 1e-4f && std::fabs(ford_h - main_alone) < 1e-4f,
++					"rivers merge: at a confluence and at a ford the deeper channel stays");
+ 		}
+ 		CHECK(s_plain > 2.f && s_cut <= tan40 * 1.05f && s_fill <= tan40 * 1.05f && flat_ok < 1e-4f,
+
