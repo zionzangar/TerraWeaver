@@ -6,15 +6,11 @@ index 246e2fa..9fac308 100644
 -0.1.0-alpha.10
 +0.1.0-alpha.11
 diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
-index 8a88554..018cec3 100644
+index 8a88554..981796f 100644
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
-@@ -1416,5 +1416,34 @@
-   "No meshes": "Žádné sítě",
-   "Meshes with wind materials: {ready}/{total}": "Sítě s větrnými materiály: {ready}/{total}",
-   "(the remaining meshes need a wind material to move)": "(ostatní sítě potřebují větrný materiál)",
--  "Wind materials": "Materiály větru"
-+  "Wind materials": "Materiály větru",
+@@ -1,4 +1,33 @@
+ {
 +  "property:river_roots": "Řeky a přítoky",
 +  "property:scattering_color": "Barva podvodního zákalu",
 +  "property:turbidity": "Zákal vody",
@@ -43,18 +39,16 @@ index 8a88554..018cec3 100644
 +  "Points to widen on the selected river. The operation has one undo step.": "Body připravené k rozšíření na vybrané řece. Změnu lze vrátit jedním krokem.",
 +  "Apply widening": "Použít rozšíření",
 +  "Point widened by {width} m. Simulate again to see the new water.": "Bod rozšířen o {width} m. Novou hladinu zobrazí další simulace.",
-+  "Widened points: {count}. Simulate again to check.": "Počet rozšířených bodů: {count}. Výsledek můžete zkontrolovat další simulací."
- }
++  "Widened points: {count}. Simulate again to check.": "Počet rozšířených bodů: {count}. Výsledek můžete zkontrolovat další simulací.",
+   "property:river_allow_widening": "Povolit rozšíření výkopu",
+   "property_tip:TerraWeaverPath.river_allow_widening": "Dovolí, aby nastavený úhel břehu rozšířil výkop mimo zadané koryto a krajnice.",
+   "property:river_target_fill": "Cílové naplnění koryta",
 diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
-index 98bdd21..b043e33 100644
+index 98bdd21..d57f90e 100644
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
-@@ -1416,5 +1416,34 @@
-   "No meshes": "No meshes",
-   "Meshes with wind materials: {ready}/{total}": "Meshes with wind materials: {ready}/{total}",
-   "(the remaining meshes need a wind material to move)": "(the remaining meshes need a wind material to move)",
--  "Wind materials": "Wind materials"
-+  "Wind materials": "Wind materials",
+@@ -1,4 +1,33 @@
+ {
 +  "property:river_roots": "Rivers and Tributaries",
 +  "property:scattering_color": "Water Fog Color",
 +  "property:turbidity": "Turbidity",
@@ -83,8 +77,10 @@ index 98bdd21..b043e33 100644
 +  "Points to widen on the selected river. The operation has one undo step.": "Points to widen on the selected river. The operation has one undo step.",
 +  "Apply widening": "Apply widening",
 +  "Point widened by {width} m. Simulate again to see the new water.": "Point widened by {width} m. Simulate again to see the new water.",
-+  "Widened points: {count}. Simulate again to check.": "Widened points: {count}. Simulate again to check."
- }
++  "Widened points: {count}. Simulate again to check.": "Widened points: {count}. Simulate again to check.",
+   "property:river_allow_widening": "Allow excavation beyond the shoulders",
+   "property_tip:TerraWeaverPath.river_allow_widening": "Let the bank-angle setting widen the excavation beyond the authored channel and shoulders.",
+   "property:river_target_fill": "Target channel fill",
 diff --git a/project/addons/terraweaver/materials/river_water.gdshader b/project/addons/terraweaver/materials/river_water.gdshader
 index 5e84470..81aa297 100644
 --- a/project/addons/terraweaver/materials/river_water.gdshader
