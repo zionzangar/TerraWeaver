@@ -1,0 +1,32 @@
+name: Transfer alpha 11 build
+on:
+  push:
+    branches: [build/alpha.11]
+    paths: ['.github/workflows/transfer-alpha11.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: TerraWeaver-0.1.0-alpha.11-Windows
+          run-id: 51160807307
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/alpha11
+      - name: Save verified archive in transfer branch
+        env:
+          ARCHIVE: ${{ runner.temp }}/alpha11/TerraWeaver_0.1.0-alpha.11_Windows.zip
+        run: |
+          unzip -tq "$ARCHIVE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan transfer/alpha.11
+          sha256sum "$ARCHIVE" | awk '{print $1}' > SHA256.txt
+          split -d -a 2 -b 120000 "$ARCHIVE" part-
+          git add SHA256.txt part-*
+          git commit -m "Transfer exact alpha.11 Windows build"
+          git push origin HEAD:refs/heads/transfer/alpha.11
