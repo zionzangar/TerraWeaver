@@ -1,0 +1,850 @@
+diff --git a/project/addons/terraweaver/VERSION b/project/addons/terraweaver/VERSION
+index aa6de5d..246e2fa 100644
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.9
++0.1.0-alpha.10
+diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
+index 10932ac..593eee8 100644
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1,4 +1,29 @@
+ {
++  "property:exclusion_group": "Skupina překážek",
++  "property_tip:TerraWeaverArea.exclusion_group": "Zadejte skupinu Godotu s modely nebo kolizními tvary, které má oblast vynechat. Prázdný název vynechávání vypne.",
++  "property:exclusion_margin": "Odstup od překážek",
++  "property_tip:TerraWeaverArea.exclusion_margin": "Odstup od půdorysu překážky v metrech.",
++  "property:exclusion_layers": "Vynechané vrstvy",
++  "property_tip:TerraWeaverArea.exclusion_layers": "Přesné názvy vrstev, které mají vynechat překážky. Prázdný seznam platí pro všechny vrstvy.",
++  "property:river_allow_fill": "Povolit navršení břehů",
++  "property_tip:TerraWeaverPath.river_allow_fill": "Umožní řece záměrně navršit původní terén.",
++  "property:river_auto_grade": "Automatický spád řeky",
++  "property_tip:TerraWeaverPath.river_auto_grade": "Přizpůsobí profil dna maximálnímu zářezu. Při sledování křivky ukotví první a poslední výšku. Konec přítoku se řídí hlavním tokem.",
++  "property:river_min_grade": "Minimální spád řeky",
++  "property_tip:TerraWeaverPath.river_min_grade": "Minimální spád v procentech při zapnutém automatickém výpočtu.",
++  "property:river_rapid_mouth": "Bystřinové ústí",
++  "property_tip:TerraWeaverPath.river_rapid_mouth": "Povolí krátký strmý přechod v ústí přítoku.",
++  "property:river_mouth_reach": "Maximální délka přechodu soutoku",
++  "property_tip:TerraWeaverPath.river_mouth_reach": "Nejdelší úsek proti proudu, ve kterém se smí upravit dno před soutokem.",
++  "property:river_outlet_depth": "Hloubka vody na odtoku",
++  "property_tip:TerraWeaverPath.river_outlet_depth": "Hloubka vody ve volném ústí. Hodnota -1 převezme nastavení Hladina vody. Přítoky se řídí hlavní řekou.",
++  "property:sim_show_group_now": "Zobrazit skupinu simulace",
++  "property_tip:TerraWeaverPath.sim_show_group_now": "V panelu Výstup vypíše toky zahrnuté do příští simulace.",
++  "The requested river grade does not fit the cut limit or fixed endpoints.": "Požadovaný spád řeky se nevejde do povoleného zářezu nebo mezi pevné koncové body.",
++  "A smooth confluence does not fit. Extend the transition or adjust the tributary profile.": "Plynulý soutok se do úseku nevejde. Prodlužte přechod nebo upravte profil přítoku.",
++  "Rivers in the next simulation: {rivers}": "Toky v příští simulaci: {rivers}",
++  "Water beyond the channel outline: approximately {area} m².": "Voda mimo obrys koryta: přibližně {area} m².",
++  "Show simulation group": "Zobrazit skupinu simulace",
+   "Center transform gizmo": "Přesunout střed ovládání",
+   "Put the transform gizmo at the first route point or put TerraWeaverWorld at map origin. Keeps the terrain objects in place.": "Přesune ovládací růžici na první bod trasy nebo TerraWeaverWorld do počátku mapy. Objekty v terénu zachovají polohu.",
+   "enum:Inherit terrain": "Převzít z terénu",
+diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
+index e9ee458..e6352ef 100644
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1,4 +1,29 @@
+ {
++  "property:exclusion_group": "Exclusion group",
++  "property_tip:TerraWeaverArea.exclusion_group": "Enter the Godot group of models or collision shapes to exclude from this area. An empty name disables exclusions.",
++  "property:exclusion_margin": "Exclusion margin",
++  "property_tip:TerraWeaverArea.exclusion_margin": "Extra ground clearance outside the obstacle footprint in metres.",
++  "property:exclusion_layers": "Excluded layers",
++  "property_tip:TerraWeaverArea.exclusion_layers": "Exact layer names affected by object exclusions. Leave empty for all layers.",
++  "property:river_allow_fill": "Allow raised river banks",
++  "property_tip:TerraWeaverPath.river_allow_fill": "Allow the river to raise the underlying terrain deliberately.",
++  "property:river_auto_grade": "Automatic river grade",
++  "property_tip:TerraWeaverPath.river_auto_grade": "Fit the bed profile within the cut limit. Follow curve uses its first and last heights as anchors, except where a tributary meets its receiving river.",
++  "property:river_min_grade": "Minimum river grade",
++  "property_tip:TerraWeaverPath.river_min_grade": "Minimum downhill grade as a percentage when automatic grading is enabled.",
++  "property:river_rapid_mouth": "Rapid tributary mouth",
++  "property_tip:TerraWeaverPath.river_rapid_mouth": "Allow a short steep transition at the mouth instead of seeking a smooth confluence.",
++  "property:river_mouth_reach": "Maximum confluence transition",
++  "property_tip:TerraWeaverPath.river_mouth_reach": "Maximum upstream distance for the smooth transition to the receiving bed.",
++  "property:river_outlet_depth": "Outlet water depth",
++  "property_tip:TerraWeaverPath.river_outlet_depth": "Water depth at a free outlet. Use -1 to inherit the water level setting. Tributaries use the receiving river.",
++  "property:sim_show_group_now": "Show simulation group",
++  "property_tip:TerraWeaverPath.sim_show_group_now": "List the rivers that the next simulation will include in the Output panel.",
++  "The requested river grade does not fit the cut limit or fixed endpoints.": "The requested river grade does not fit the cut limit or fixed endpoints.",
++  "A smooth confluence does not fit. Extend the transition or adjust the tributary profile.": "A smooth confluence does not fit. Extend the transition or adjust the tributary profile.",
++  "Rivers in the next simulation: {rivers}": "Rivers in the next simulation: {rivers}",
++  "Water beyond the channel outline: approximately {area} m².": "Water beyond the channel outline: approximately {area} m².",
++  "Show simulation group": "Show simulation group",
+   "Center transform gizmo": "Center transform gizmo",
+   "Put the transform gizmo at the first route point or put TerraWeaverWorld at map origin. Keeps the terrain objects in place.": "Put the transform gizmo at the first route point or put TerraWeaverWorld at map origin. Keeps the terrain objects in place.",
+   "enum:Inherit terrain": "enum:Inherit terrain",
+diff --git a/project/addons/terraweaver/materials/underwater_view.gdshader b/project/addons/terraweaver/materials/underwater_view.gdshader
+new file mode 100644
+index 0000000..fb664fc
+--- /dev/null
++++ b/project/addons/terraweaver/materials/underwater_view.gdshader
+@@ -0,0 +1,40 @@
++shader_type spatial;
++render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled;
++
++uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
++uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
++uniform vec4 scattering_color : source_color = vec4(0.06, 0.26, 0.29, 1.0);
++uniform float surface_height = 0.0;
++uniform float effect_strength = 0.0;
++uniform float turbidity = 0.10;
++uniform float light_attenuation = 0.07;
++
++void vertex() {
++	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
++}
++
++void fragment() {
++	float depth = texture(scene_depth, SCREEN_UV).r;
++#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
++	vec3 ndc = vec3(SCREEN_UV, depth) * 2.0 - 1.0;
++#else
++	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, depth);
++#endif
++	vec4 view = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
++	vec3 ray = (INV_VIEW_MATRIX * vec4(view.xyz / max(abs(view.w), 0.00001), 0.0)).xyz;
++	float distance_to_scene = min(length(ray), 300.0);
++	vec3 direction = ray / max(length(ray), 0.00001);
++	float eye_height = INV_VIEW_MATRIX[3].y;
++	float camera_depth = surface_height - eye_height;
++	float distance_in_water = distance_to_scene;
++	if (direction.y > 0.0001) {
++		distance_in_water = min(distance_to_scene, max(0.0, camera_depth / direction.y));
++	} else if (camera_depth < 0.0) {
++		distance_in_water = max(0.0, distance_to_scene - camera_depth / min(direction.y, -0.0001));
++	}
++	vec3 transmittance = exp(-turbidity * distance_in_water * vec3(1.7, 0.8, 0.5));
++	float daylight = exp(-max(camera_depth, 0.0) * light_attenuation);
++	vec3 scene = texture(scene_color, SCREEN_UV).rgb;
++	ALBEDO = scene * transmittance * daylight + scattering_color.rgb * (1.0 - transmittance) * daylight;
++	ALPHA = effect_strength;
++}
+diff --git a/project/addons/terraweaver/plugin.cfg b/project/addons/terraweaver/plugin.cfg
+index 26548be..670efd4 100644
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -2,5 +2,5 @@
+ name="TerraWeaver"
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.9"
++version="0.1.0-alpha.10"
+ script="plugin.gd"
+diff --git a/project/addons/terraweaver/terraweaver/underwater_view.gd b/project/addons/terraweaver/terraweaver/underwater_view.gd
+new file mode 100644
+index 0000000..371c650
+--- /dev/null
++++ b/project/addons/terraweaver/terraweaver/underwater_view.gd
+@@ -0,0 +1,63 @@
++class_name TerraWeaverUnderwaterView
++extends Node
++## Optional runtime camera effect. Assign the river roots present in this scene.
++
++@export var river_roots: Array[Node3D] = []
++@export var scattering_color := Color(0.06, 0.26, 0.29)
++@export_range(0.005, 1.0, 0.005) var turbidity := 0.10
++@export_range(0.0, 1.0, 0.01) var light_attenuation := 0.07
++@export_range(0.01, 0.5, 0.01, "suffix:m") var transition_width := 0.12
++
++var _overlay: MeshInstance3D
++var _material: ShaderMaterial
++var _camera: Camera3D
++var _blend := 0.0
++
++func _ready() -> void:
++	_material = ShaderMaterial.new()
++	_material.shader = preload("../materials/underwater_view.gdshader")
++	_material.render_priority = -127
++	var quad := QuadMesh.new()
++	quad.size = Vector2(2.0, 2.0)
++	_overlay = MeshInstance3D.new()
++	_overlay.mesh = quad
++	_overlay.material_override = _material
++	_overlay.custom_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4))
++	_overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	_overlay.hide()
++	add_child(_overlay)
++
++func _process(delta: float) -> void:
++	var camera := get_viewport().get_camera_3d()
++	if camera != _camera:
++		_camera = camera
++		_blend = 0.0
++	if camera == null:
++		_overlay.hide()
++		return
++	_overlay.global_transform = camera.global_transform
++	var point := camera.global_position
++	var level := -INF
++	for river in river_roots:
++		if not is_instance_valid(river) or not river.is_inside_tree() or not river.has_method("get_water_at"):
++			continue
++		if not river.is_visible_in_tree() or not bool(river.get("enabled")):
++			continue
++		var sample: Dictionary = river.call("get_water_at", point)
++		if not sample.get("in_water", false):
++			continue
++		var top: float = sample["level"]
++		var depth: float = sample["depth"]
++		if point.y >= top - depth - 0.03:
++			level = maxf(level, top)
++	var target := smoothstep(-transition_width, transition_width, level - point.y) if is_finite(level) else 0.0
++	_blend = lerpf(_blend, target, 1.0 - exp(-18.0 * delta))
++	_overlay.visible = _blend > 0.002
++	if not _overlay.visible:
++		return
++	if is_finite(level):
++		_material.set_shader_parameter("surface_height", level)
++	_material.set_shader_parameter("effect_strength", _blend)
++	_material.set_shader_parameter("scattering_color", scattering_color)
++	_material.set_shader_parameter("turbidity", turbidity)
++	_material.set_shader_parameter("light_attenuation", light_attenuation)
+diff --git a/src/core/path_field.h b/src/core/path_field.h
+index fe09a6a..84990a1 100644
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -93,6 +93,7 @@ struct PathDef {
+ 	}
+ 	float road_plane_reach = 0.f;
+ 	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
++	bool river_cut_only = false;
+ 	int receiving_road = -1; // index of the road this branch ends on
+ 	std::vector<float> main_crossings; // world X/Z pairs of explicitly selected crossings
+ 	float junction_radius = 0.f; // rebuilt from the two road profiles
+@@ -273,6 +274,45 @@ inline void make_downhill(std::vector<float> &r_y) {
+ 	for (size_t i = 1; i < r_y.size(); i++) r_y[i] = std::min(r_y[i], r_y[i - 1]);
+ }
+ 
++// Select the highest downhill profile within the sampled ground and cut limits.
++// A rejected fit leaves the original profile intact so callers can report it.
++inline bool fit_river_grade(std::vector<float> &r_y, const std::vector<float> &p_ground,
++		const std::vector<float> &p_distance, float p_grade, float p_max_cut,
++		float p_spring = NAN, float p_mouth = NAN) {
++	const size_t n = r_y.size();
++	if (n < 2 || p_ground.size() != n || p_distance.size() != n) return false;
++	std::vector<float> result(n);
++	for (size_t i = 0; i < n; i++) {
++		const float anchor = i == 0 ? p_spring : (i + 1 == n ? p_mouth : NAN);
++		const float ceiling = i == 0 ? p_ground[i] : std::min(p_ground[i], result[i - 1] - p_grade * (p_distance[i] - p_distance[i - 1]));
++		result[i] = std::isfinite(anchor) ? anchor : ceiling;
++		if (!std::isfinite(result[i]) || result[i] > ceiling + 1e-4f || result[i] < p_ground[i] - p_max_cut - 1e-4f) return false;
++	}
++	r_y.swap(result);
++	return true;
++}
++
++// Try a low-gradient final reach ending at the receiving bed. The reach may
++// grow upstream, while the rest of the profile is kept intact.
++inline bool fit_river_mouth(std::vector<float> &r_bed, const std::vector<float> &p_distance,
++		float p_mouth, float p_min_length, float p_max_length, float p_max_grade) {
++	if (r_bed.size() < 2 || r_bed.size() != p_distance.size()) return false;
++	for (size_t i = r_bed.size() - 1; i-- > 0;) {
++		const float length = p_distance.back() - p_distance[i];
++		if (length > p_max_length) break;
++		const float drop = r_bed[i] - p_mouth;
++		if (length < p_min_length || drop < 0.f || drop > p_max_grade * length) continue;
++		const bool feasible = std::all_of(r_bed.begin() + i + 1, r_bed.end(), [&](float bed) { return bed >= p_mouth - 1e-4f; });
++		if (!feasible) continue;
++		for (size_t j = i + 1; j < r_bed.size(); j++) {
++			const float t = (p_distance[j] - p_distance[i]) / length;
++			r_bed[j] = r_bed[i] - drop * t;
++		}
++		return true;
++	}
++	return false;
++}
++
+ // P5: the smoothed centre never goes more than p_max_cut below the ground it was taken from, so on steep ground the
+ // path follows the slope (rapids) instead of cutting a trench into it. p_ground: the unsmoothed ground per sample (NaN =
+ // unknown, left alone). The clamp is eased in over a few samples so it leaves no kink.
+@@ -666,7 +706,8 @@ struct PathField {
+ 			if (e.d <= e.hw + ext) {
+ 				float t = e.hw > 1e-6f ? e.d / e.hw : 0.f;
+ 				if (ext > 0.f && t > P.wall_t0) t = P.wall_t0 + (e.d - P.wall_t0 * e.hw) / (e.hw + ext / (1.f - P.wall_t0)); // the wall, stretched
+-				return e.y - (P.depth + e.dd) * P.section_at(e.side * t, e.bend); // P8: + this point's depth
++			const float target = e.y - (P.depth + e.dd) * P.section_at(e.side * t, e.bend); // P8: + this point's depth
++			return P.river_cut_only ? std::min(p_h, target) : target;
+ 			}
+ 			const float d = e.d - ext; // the shoulder starts at the (moved) edge
+ 			float edge = e.y - (P.depth + e.dd) * P.section_at(e.side, e.bend); // height at the path's edge
+@@ -675,6 +716,7 @@ struct PathField {
+ 				const float t = smoothstep(e.hw, e.hw + std::max(0.5f, P.step_reach), d);
+ 				edge += (e.ys - e.y) * t;
+ 			}
++			if (P.river_cut_only) edge = std::min(edge, p_h);
+ 			float sh = e.sh;
+ 			if (P.bank_slope > 0.f) {
+ 				// P5: the shoulder's steepest point (a smoothstep: 1.5 x height / width) no steeper than the bank angle, so
+diff --git a/src/core/scatter_core.h b/src/core/scatter_core.h
+index 4d2e5fe..384bce1 100644
+--- a/src/core/scatter_core.h
++++ b/src/core/scatter_core.h
+@@ -175,10 +175,14 @@ struct Mask {
+ 	// P1 (holes only): at a texel of value s, scatter keeps 1 - cut * s of its density and is scaled by 1 + (scale_in - 1) * s
+ 	float cut = 1.f;
+ 	float scale_in = 1.f;
++	float rect_width = 0.f, rect_height = 0.f; // analytic rectangle for an object exclusion
+ 	bool intersects(float ax0, float az0, float ax1, float az1) const {
+-		return !(ax1 <= x0 || ax0 >= x0 + w * res || az1 <= z0 || az0 >= z0 + h * res);
++		const float width = rect_width > 0.f ? rect_width : w * res;
++		const float height = rect_height > 0.f ? rect_height : h * res;
++		return !(ax1 <= x0 || ax0 >= x0 + width || az1 <= z0 || az0 >= z0 + height);
+ 	}
+ 	float sample(float x, float z) const {
++		if (rect_width > 0.f) return x >= x0 && x < x0 + rect_width && z >= z0 && z < z0 + rect_height ? 1.f : 0.f;
+ 		int i = (int)std::floor((x - x0) / res), j = (int)std::floor((z - z0) / res);
+ 		if (i < 0 || j < 0 || i >= w || j >= h) return 0.f;
+ 		return v[(size_t)j * w + i] * (1.f / 255.f);
+@@ -1049,6 +1053,10 @@ inline void hash_mask(Hasher &r, const Mask *m) {
+ 		c.i(m->h);
+ 		c.vec(m->v);
+ 		c.vec(m->dist);
++		if (m->rect_width > 0.f) {
++			c.f(m->rect_width);
++			c.f(m->rect_height);
++		}
+ 		if (m->cut != 1.f || m->scale_in != 1.f) { // P1 (only when set, so the keys of older masks stay)
+ 			c.f(m->cut);
+ 			c.f(m->scale_in);
+@@ -1067,6 +1075,7 @@ inline void hash_paths(Hasher &r, const PathField *p_paths) {
+ 	for (const PathDef &d : p_paths->paths) {
+ 		r.vec(d.s); // PathSample is plain floats
+ 		r.i(d.carve);
++		if (d.river_cut_only) r.word(0x6375746f6e6c79ull);
+ 		r.i(d.river);
+ 		if (!d.river) {
+ 			r.i(d.road_texture_direction);
+diff --git a/src/scatter_outline_editor.cpp b/src/scatter_outline_editor.cpp
+index a38258e..e167526 100644
+--- a/src/scatter_outline_editor.cpp
++++ b/src/scatter_outline_editor.cpp
+@@ -1667,6 +1667,12 @@ void ScatterOutlineEditor::draw(Control *p_overlay, Camera3D *p_camera, bool p_h
+ 	const Transform3D xf = v->get_global_transform();
+ 	const float fallback_y = xf.origin.y;
+ 	const Pen pen{ p_overlay, p_camera };
++	for (const AABB &box : v->exclusion_bounds()) {
++		const Vector3 a = box.position;
++		const Vector3 b = box.get_end();
++		const std::vector<Vector3> corners = { a, Vector3(b.x, a.y, a.z), Vector3(b.x, a.y, b.z), Vector3(a.x, a.y, b.z), a };
++		pen.open_line(corners, Color(1.f, 0.37f, 0.20f, 0.85f), 1.5f, false);
++	}
+ 
+ 	const Color base = !v->get_enabled() ? Color(0.62f, 0.62f, 0.62f) : (v->is_sculpt() ? Color(1.f, 0.6f, 0.2f) : v->is_patch() ? Color(0.78f, 0.45f, 1.f) : v->is_protect() ? Color(0.35f, 0.6f, 1.f) : (v->is_hole() ? Color(0.95f, 0.33f, 0.28f) : Color(0.35f, 0.88f, 0.45f)));
+ 
+diff --git a/src/terrain_area.cpp b/src/terrain_area.cpp
+index a265991..d173e77 100644
+--- a/src/terrain_area.cpp
++++ b/src/terrain_area.cpp
+@@ -5,6 +5,10 @@
+ #include <cmath>
+ 
+ #include <godot_cpp/classes/dir_access.hpp>
++#include <godot_cpp/classes/array_mesh.hpp>
++#include <godot_cpp/classes/collision_shape3d.hpp>
++#include <godot_cpp/classes/mesh_instance3d.hpp>
++#include <godot_cpp/classes/shape3d.hpp>
+ #include <godot_cpp/classes/engine.hpp>
+ #include <godot_cpp/classes/file_access.hpp>
+ #include <godot_cpp/classes/os.hpp>
+@@ -559,6 +563,44 @@ PackedStringArray TerraWeaverArea::get_layer_choices() const {
+ }
+ 
+ // D5: only the settings of the chosen mode are shown (hidden ones stay saved).
++std::vector<AABB> TerraWeaverArea::exclusion_bounds() const {
++	std::vector<AABB> bounds;
++	if (exclusion_group.is_empty() || !get_enabled() || (!is_scatter() && !is_patch()) || !is_inside_tree()) return bounds;
++	const AABB area = get_bounds();
++	auto append = [&](const AABB &p_box) {
++		const Vector3 end = p_box.get_end();
++		const Vector3 lo(std::max(area.position.x, p_box.position.x - exclusion_margin), p_box.position.y,
++				std::max(area.position.z, p_box.position.z - exclusion_margin));
++		const Vector3 hi(std::min(area.get_end().x, end.x + exclusion_margin), p_box.position.y + 1.f,
++				std::min(area.get_end().z, end.z + exclusion_margin));
++		if (hi.x > lo.x && hi.z > lo.z) bounds.emplace_back(lo, hi - lo);
++	};
++	const TypedArray<Node> members = get_tree()->get_nodes_in_group(exclusion_group);
++	for (int i = 0; i < members.size(); i++) {
++		Object *object = members[i];
++		Node3D *root = Object::cast_to<Node3D>(object);
++		if (!root || !root->is_inside_tree()) continue;
++		if (auto *shape = Object::cast_to<CollisionShape3D>(root)) {
++			const Ref<Shape3D> resource = shape->get_shape();
++			if (resource.is_valid() && !shape->is_disabled()) {
++				const Ref<ArrayMesh> mesh = resource->get_debug_mesh();
++				if (mesh.is_valid()) append(shape->get_global_transform().xform(mesh->get_aabb()));
++			}
++			continue;
++		}
++		if (auto *mesh = Object::cast_to<MeshInstance3D>(root)) {
++			if (mesh->get_mesh().is_valid()) append(mesh->get_global_transform().xform(mesh->get_aabb()));
++		}
++		const TypedArray<Node> meshes = root->find_children("*", "MeshInstance3D", true, false);
++		for (int j = 0; j < meshes.size(); j++) {
++			Object *child = meshes[j];
++			auto *mesh = Object::cast_to<MeshInstance3D>(child);
++			if (mesh && mesh->get_mesh().is_valid()) append(mesh->get_global_transform().xform(mesh->get_aabb()));
++		}
++	}
++	return bounds;
++}
++
+ void TerraWeaverArea::_validate_property(PropertyInfo &p_property) const {
+ 	const StringName n = p_property.name;
+ 	if (n == StringName("strokes")) { // P2: in their file while the scene is being saved
+@@ -566,7 +608,8 @@ void TerraWeaverArea::_validate_property(PropertyInfo &p_property) const {
+ 		return;
+ 	}
+ 	bool hide = false;
+-	if (n == StringName("edge_falloff")) hide = mode != 0 && mode != 4;
++	if (String(n).begins_with("exclusion_")) hide = !is_scatter() && !is_patch();
++	else if (n == StringName("edge_falloff")) hide = mode != 0 && mode != 4;
+ 	else if (n == StringName("profile")) hide = mode != 0 && mode != 4;
+ 	else if (n == StringName("feather")) hide = mode != 2 && mode != 3;
+ 	else if (n == StringName("also_block_scatter")) hide = mode != 2;
+@@ -1154,6 +1197,15 @@ void TerraWeaverArea::_bind_methods() {
+ 	ClassDB::bind_method(D_METHOD("get_layer_choices"), &TerraWeaverArea::get_layer_choices);
+ 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "affect_all_layers"), "set_affect_all_layers", "get_affect_all_layers");
+ 	ADD_PROPERTY(PropertyInfo(Variant::PACKED_STRING_ARRAY, "affected_layers"), "set_affected_layers", "get_affected_layers");
++	ClassDB::bind_method(D_METHOD("set_exclusion_group", "group"), &TerraWeaverArea::set_exclusion_group);
++	ClassDB::bind_method(D_METHOD("get_exclusion_group"), &TerraWeaverArea::get_exclusion_group);
++	ClassDB::bind_method(D_METHOD("set_exclusion_margin", "margin"), &TerraWeaverArea::set_exclusion_margin);
++	ClassDB::bind_method(D_METHOD("get_exclusion_margin"), &TerraWeaverArea::get_exclusion_margin);
++	ClassDB::bind_method(D_METHOD("set_exclusion_layers", "names"), &TerraWeaverArea::set_exclusion_layers);
++	ClassDB::bind_method(D_METHOD("get_exclusion_layers"), &TerraWeaverArea::get_exclusion_layers);
++	ADD_PROPERTY(PropertyInfo(Variant::STRING_NAME, "exclusion_group"), "set_exclusion_group", "get_exclusion_group");
++	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "exclusion_margin", PROPERTY_HINT_RANGE, "0,50,0.1,or_greater,suffix:m"), "set_exclusion_margin", "get_exclusion_margin");
++	ADD_PROPERTY(PropertyInfo(Variant::PACKED_STRING_ARRAY, "exclusion_layers"), "set_exclusion_layers", "get_exclusion_layers");
+ 	ClassDB::bind_method(D_METHOD("set_amount", "value"), &TerraWeaverArea::set_amount);
+ 	ClassDB::bind_method(D_METHOD("get_amount"), &TerraWeaverArea::get_amount);
+ 	ClassDB::bind_method(D_METHOD("set_apply_order", "value"), &TerraWeaverArea::set_apply_order);
+diff --git a/src/terrain_area.h b/src/terrain_area.h
+index d091fec..6eaca08 100644
+--- a/src/terrain_area.h
++++ b/src/terrain_area.h
+@@ -97,6 +97,9 @@ private:
+ 	// hole and protect: for every layer, or only for the ones in affected_layers (names, "<node>/<layer>" for other nodes)
+ 	bool affect_all_layers = true;
+ 	PackedStringArray affected_layers;
++	StringName exclusion_group;
++	float exclusion_margin = 0.f;
++	PackedStringArray exclusion_layers;
+ 	float edge_falloff = 3.f;
+ 	Ref<TerraWeaverProfile> profile; // Scatter: what it scatters (Phase 4 A1: null = nothing). Patch: what replaces (null = nothing)
+ 	NodePath scatter_node; // D7: the TerraWeaverWorld this volume belongs to (empty = nearest TerraWeaverWorld ancestor)
+@@ -225,6 +228,13 @@ public:
+ 	bool get_affect_all_layers() const { return affect_all_layers; }
+ 	void set_affected_layers(const PackedStringArray &v) { affected_layers = v; notify_changed(); refresh_warnings(); }
+ 	PackedStringArray get_affected_layers() const { return affected_layers; }
++	void set_exclusion_group(const StringName &p_group) { exclusion_group = p_group; notify_changed(); update_gizmos(); }
++	StringName get_exclusion_group() const { return exclusion_group; }
++	void set_exclusion_margin(float p_margin) { exclusion_margin = std::max(0.f, p_margin); notify_changed(); update_gizmos(); }
++	float get_exclusion_margin() const { return exclusion_margin; }
++	void set_exclusion_layers(const PackedStringArray &p_layers) { exclusion_layers = p_layers; notify_changed(); }
++	PackedStringArray get_exclusion_layers() const { return exclusion_layers; }
++	std::vector<AABB> exclusion_bounds() const;
+ 	bool picks_layers() const { return (mode == 1 || mode == 2 || mode == 4) && !path_node && !affect_all_layers; }
+ 	PackedStringArray get_layer_choices() const; // what affected_layers can hold
+ 	// E1
+diff --git a/src/terrain_path.cpp b/src/terrain_path.cpp
+index 9a49710..6054a92 100644
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -2144,6 +2144,11 @@ String TerraWeaverPath::compute_sim_signature() const {
+ 	// (only when they differ from the defaults, so simulations made before these settings stay valid)
+ 	s += String::num(use_max_cut(), 3) + String::num(use_bank_angle(), 3) + String::num(use_smoothing_length(), 3) + String::num(use_steep_narrowing(), 3) + String::num((int)use_downhill() + 2 * (int)keep_cliffs + 4 * (int)seat_low + 8 * use_bed_shape());
+ 	if (path_mode == 1 && bend_asymmetry > 0.f) s += "bend:" + String::num(bend_asymmetry, 3); // the bed leans in bends
++	if (path_mode == 1) {
++		s += "alpha10:" + String::num_int64(river_allow_fill) + "," + String::num_int64(river_auto_grade) + "," +
++				String::num(river_min_grade, 4) + "," + String::num_int64(river_rapid_mouth) + "," +
++				String::num(river_mouth_reach, 3) + "," + String::num(river_outlet_depth, 3);
++	}
+ 	if (sim_resolution != 0.f || sim_corridor != 6.f || sim_roughness != 0.f || sim_source_width != 1.f || sim_solver != 0)
+ 		s += "sim:" + String::num(sim_resolution, 3) + "," + String::num(sim_corridor, 3) + "," + String::num(sim_roughness, 4) + "," + String::num(sim_source_width, 3) + "," + String::num(sim_solver);
+ 	if (!String(sim_obstacle_group).is_empty()) s += "obs:" + String(sim_obstacle_group) + String::num(sim_obstacle_dilation, 3);
+@@ -2415,6 +2420,17 @@ std::vector<TerraWeaverPath *> TerraWeaverPath::river_group() {
+ 	return out;
+ }
+ 
++PackedStringArray TerraWeaverPath::get_simulation_group_names() {
++	PackedStringArray names;
++	for (TerraWeaverPath *path : river_group()) names.append(String(path->get_name()));
++	return names;
++}
++
++void TerraWeaverPath::show_simulation_group() {
++	UtilityFunctions::print(scatter_tr("Rivers in the next simulation: {rivers}")
++			.replace("{rivers}", String(", ").join(get_simulation_group_names())));
++}
++
+ bool TerraWeaverPath::start_simulation() {
+ 	if (sim_job) {
+ 		UtilityFunctions::push_warning("TerraWeaverPath '", get_name(), "': a simulation is already running.");
+@@ -2642,7 +2658,8 @@ bool TerraWeaverPath::start_simulation() {
+ 			nsrc[k]++;
+ 		} else if (!m.tributary && s >= n - 1 - src_samples && m.dist[i] <= hw + m.p->shoulder_width) {
+ 			S.kind[i] = sc::RiverSim::OUTLET;
+-			S.outlet_level[i] = m.bed[n - 1] + m.p->water_level;
++			const float outlet_depth = m.p->river_outlet_depth >= 0.f ? m.p->river_outlet_depth : m.p->water_level;
++			S.outlet_level[i] = m.bed[n - 1] + outlet_depth;
+ 		}
+ 	}
+ 	for (int k = 0; k < (int)mem.size(); k++) {
+@@ -3079,6 +3096,14 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
+ 	if (others > 1) sim_message += String(" ") + scatter_tr("Other rivers included: {count}.").replace("{count}", String::num_int64(others));
+ 	if (sim_spill > 0.02f) sim_message += String(" ") + scatter_tr("{percent} % of the flow overflows.")
+ 			.replace("{percent}", String::num_int64((int64_t)std::lround(100.f * sim_spill)));
++	int outside_cells = 0;
++	for (int i : S.cells) {
++		if (p_job.owner[i] == p_index && p_job.outside[i] > 0.5f * S.cell && S.d[i] > 0.03f) outside_cells++;
++	}
++	if (outside_cells > 0) {
++		sim_message += String(" ") + scatter_tr("Water beyond the channel outline: approximately {area} m².")
++				.replace("{area}", String::num(outside_cells * S.cell * S.cell, 1));
++	}
+ 	UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", sim_message);
+ 	if (p_index == 0 && !p_job.note.is_empty()) UtilityFunctions::push_warning("TerraWeaverPath '", get_name(), "': simulated on the CPU instead of the GPU: ", p_job.note, ".");
+ 	compute_bank_report();
+@@ -3321,8 +3346,10 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
+ 	}
+ 	// a fall's sheet can be thin (it's shown at least MIN_SHOWN deep), but the film beside it is not drawn as a fall;
+ 	// thin water anywhere else is creeping up a bank, which would draw the bank's stair-stepped grid outline
+-	for (int i : S.cells)
+-		if (S.d[i] > 0.025f || (S.d[i] > 0.012f && drop[i] > 0.25f)) wet[i] = 1;
++	for (int i : S.cells) {
++		const float min_depth = A.outside[i] <= 0.f ? 0.005f : 0.025f;
++		if (S.d[i] > min_depth || (S.d[i] > 0.012f && drop[i] > 0.25f)) wet[i] = 1;
++	}
+ 	// Each river's own level along its line: the mean over the deep part of its channel, weighted by depth, a little
+ 	// smoothed (not over a drop). Water that stands above it at the side is a film on the bank (splashes, what laps up and
+ 	// runs back): it isn't drawn, and nothing is drawn higher than it, so the shore is where that level meets the ground.
+@@ -3395,7 +3422,8 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
+ 	for (auto *q : { &surf, &fu, &fv }) q->assign(n, 0.f);
+ 	for (int i : S.cells)
+ 		if (wet[i]) {
+-			surf[i] = std::min(S.b[i] + std::max(S.d[i], MIN_SHOWN), level_at(i) + lap_at(i));
++			const float visible_depth = drop[i] > 0.25f ? MIN_SHOWN : 0.01f;
++			surf[i] = std::min(S.b[i] + std::max(S.d[i], visible_depth), level_at(i) + lap_at(i));
+ 			if (sim_match_path_height > 0.f && A.sample[i] >= 0 && drop[i] < 0.5f) { // toward the path's own level
+ 				const float to = A.path_level[i];
+ 				if (std::isfinite(to)) surf[i] = std::max(S.b[i] + 0.5f * MIN_SHOWN, surf[i] + (to - surf[i]) * std::min(1.f, sim_match_path_height));
+@@ -3470,7 +3498,7 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
+ 				}
+ 			if (c == 0) continue;
+ 			const float level = s / (float)c;
+-			surf[i] = S.b[i] > -1.0e3f ? std::min(level, S.b[i] - 0.15f) : level - 0.3f; // (off the terrain: just below the water)
++			surf[i] = S.b[i] > -1.0e3f ? std::min(level, S.b[i] - 0.01f) : level;
+ 			fu[i] = su / (float)c;
+ 			fv[i] = sv / (float)c;
+ 			inset[i] = 2;
+@@ -3998,6 +4026,10 @@ void TerraWeaverPath::add_obstacles(sc::RiverSim &S, const std::vector<uint8_t>
+ 
+ PackedStringArray TerraWeaverPath::_get_configuration_warnings() const {
+ 	PackedStringArray w = TerraWeaverArea::_get_configuration_warnings();
++	if (path_mode == 1 && river_auto_grade && river_grade_conflict)
++		w.push_back(scatter_tr("The requested river grade does not fit the cut limit or fixed endpoints."));
++	if (path_mode == 1 && !river_rapid_mouth && river_mouth_conflict)
++		w.push_back(scatter_tr("A smooth confluence does not fit. Extend the transition or adjust the tributary profile."));
+ 	if (sim_active && sim_stale) {
+ 		w.push_back(scatter_tr("The river simulation is out of date: the path, its settings or the terrain under it changed. Press Simulate river to update it (the old water stays until then)."));
+ 	}
+@@ -4011,6 +4043,8 @@ PackedStringArray TerraWeaverPath::_get_configuration_warnings() const {
+ // Volume settings that mean nothing for a path are hidden (and not saved).
+ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
+ 	const StringName n = p_property.name;
++	if (String(n).begins_with("exclusion_")) p_property.usage = PROPERTY_USAGE_NONE;
++	if (path_mode != 1 && String(n).begins_with("river_")) p_property.usage = PROPERTY_USAGE_STORAGE;
+ 	if (n == StringName("mode") || n == StringName("edge_falloff") || n == StringName("profile") || n == StringName("feather") ||
+ 			n == StringName("also_block_scatter") || n == StringName("affect_all_layers") || n == StringName("affected_layers") || n == StringName("shape_radius") || n == StringName("reset_shape_now")) {
+ 		p_property.usage = PROPERTY_USAGE_NONE;
+@@ -4090,6 +4124,11 @@ void TerraWeaverPath::_bind_methods() {
+ 	ClassDB::bind_method(D_METHOD("get_width_curve"), &TerraWeaverPath::get_width_curve);
+ 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "width_curve", PROPERTY_HINT_RESOURCE_TYPE, "Curve"), "set_width_curve", "get_width_curve");
+ 	SP_BIND(carve, Variant::BOOL)
++	SP_BIND(river_allow_fill, Variant::BOOL)
++	SP_BIND(river_auto_grade, Variant::BOOL)
++	SP_BIND_RANGE(river_min_grade, Variant::FLOAT, "0,5,0.01,suffix:%")
++	SP_BIND(river_rapid_mouth, Variant::BOOL)
++	SP_BIND_RANGE(river_mouth_reach, Variant::FLOAT, "8,250,1,or_greater,suffix:m")
+ 	SP_BIND(clip_start, Variant::BOOL)
+ 	SP_BIND(clip_end, Variant::BOOL)
+ 	SP_BIND_RANGE(road_clip_start, Variant::FLOAT, "-20,20,0.1,suffix:m")
+@@ -4304,6 +4343,7 @@ void TerraWeaverPath::_bind_methods() {
+ 	ADD_SIGNAL(MethodInfo("water_exited", PropertyInfo(Variant::OBJECT, "body", PROPERTY_HINT_NODE_TYPE, "Node3D"), PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::FLOAT, "speed")));
+ 	ADD_GROUP("Simulation", "sim_");
+ 	SP_BIND_RANGE(sim_discharge, Variant::FLOAT, "0,500,0.01,or_greater,suffix:m³/s")
++	SP_BIND_RANGE(river_outlet_depth, Variant::FLOAT, "-1,20,0.05,or_greater,suffix:m")
+ 	ClassDB::bind_method(D_METHOD("set_sim_quality", "value"), &TerraWeaverPath::set_sim_quality);
+ 	ClassDB::bind_method(D_METHOD("get_sim_quality"), &TerraWeaverPath::get_sim_quality);
+ 	ADD_PROPERTY(PropertyInfo(Variant::INT, "sim_quality", PROPERTY_HINT_ENUM, "Draft,Normal,High"), "set_sim_quality", "get_sim_quality");
+@@ -4329,6 +4369,10 @@ void TerraWeaverPath::_bind_methods() {
+ 	ClassDB::bind_method(D_METHOD("get_btn_simulate"), &TerraWeaverPath::get_btn_simulate);
+ 	ClassDB::bind_method(D_METHOD("get_btn_cancel_sim"), &TerraWeaverPath::get_btn_cancel_sim);
+ 	ClassDB::bind_method(D_METHOD("get_btn_clear_sim"), &TerraWeaverPath::get_btn_clear_sim);
++	ClassDB::bind_method(D_METHOD("show_simulation_group"), &TerraWeaverPath::show_simulation_group);
++	ClassDB::bind_method(D_METHOD("get_simulation_group_names"), &TerraWeaverPath::get_simulation_group_names);
++	ClassDB::bind_method(D_METHOD("get_btn_show_simulation_group"), &TerraWeaverPath::get_btn_show_simulation_group);
++	ADD_PROPERTY(PropertyInfo(Variant::CALLABLE, "sim_show_group_now", PROPERTY_HINT_TOOL_BUTTON, "Show simulation group,Info", PROPERTY_USAGE_EDITOR), "", "get_btn_show_simulation_group");
+ 	ADD_PROPERTY(PropertyInfo(Variant::CALLABLE, "sim_simulate_now", PROPERTY_HINT_TOOL_BUTTON, "Simulate river,Play", PROPERTY_USAGE_EDITOR), "", "get_btn_simulate");
+ 	ADD_PROPERTY(PropertyInfo(Variant::CALLABLE, "sim_cancel_now", PROPERTY_HINT_TOOL_BUTTON, "Cancel simulation,Stop", PROPERTY_USAGE_EDITOR), "", "get_btn_cancel_sim");
+ 	ADD_PROPERTY(PropertyInfo(Variant::CALLABLE, "sim_clear_now", PROPERTY_HINT_TOOL_BUTTON, "Clear simulation,Clear", PROPERTY_USAGE_EDITOR), "", "get_btn_clear_sim");
+diff --git a/src/terrain_path.h b/src/terrain_path.h
+index 1f7f7a4..88dab40 100644
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -98,6 +98,14 @@ private:
+ 	mutable PackedVector3Array step_fall_marks; // world position of each fall's lip
+ 	mutable PackedFloat32Array step_fall_heights;
+ 	bool carve = true;
++	bool river_allow_fill = false;
++	bool river_auto_grade = false;
++	float river_min_grade = 0.1f; // percent
++	bool river_rapid_mouth = false;
++	float river_mouth_reach = 60.f;
++	float river_outlet_depth = -1.f; // -1 uses the existing water level setting
++	mutable bool river_grade_conflict = false;
++	mutable bool river_mouth_conflict = false;
+ 	bool clip_start = false;
+ 	bool clip_end = false;
+ 	float road_clip_start = 0.f;
+@@ -379,6 +387,16 @@ public:
+ 	SP_PROP(float, step_pool_depth)
+ 	SP_PROP(float, step_width)
+ 	SP_PROP(bool, carve)
++	SP_PROP(bool, river_allow_fill)
++	SP_PROP(bool, river_auto_grade)
++	SP_PROP(float, river_min_grade)
++	SP_PROP(bool, river_rapid_mouth)
++	SP_PROP(float, river_mouth_reach)
++	SP_PROP(float, river_outlet_depth)
++	void set_river_profile_conflicts(bool p_grade, bool p_mouth) const {
++		river_grade_conflict = p_grade;
++		river_mouth_conflict = p_mouth;
++	}
+ 	SP_PROP(bool, clip_start)
+ 	SP_PROP(bool, clip_end)
+ 	SP_PROP(float, road_clip_start)
+@@ -594,6 +612,9 @@ public:
+ 	void cancel_simulation();
+ 	// Back to the fixed-level water.
+ 	void clear_simulation();
++	PackedStringArray get_simulation_group_names();
++	void show_simulation_group();
++	Callable get_btn_show_simulation_group() const { return Callable(const_cast<TerraWeaverPath *>(this), "show_simulation_group"); }
+ 	bool is_simulating() const { return sim_job != nullptr; }
+ 	// Whether this river shows its water live while it simulates (or is shown by the one that runs it).
+ 	bool is_live_previewing() const;
+diff --git a/src/terrain_scatter.cpp b/src/terrain_scatter.cpp
+index 7786a59..70e236d 100644
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -1331,6 +1331,18 @@ void TerraWeaverWorld::freeze_name_seeds(const Array &p_layers) {
+ }
+ 
+ bool TerraWeaverWorld::build_layers(Snapshot &snap, Object *assets, const Ref<TerraWeaverProfile> &prof, VolumeScene &vs, TerraWeaverArea *p_area) {
++	std::vector<std::shared_ptr<const sc::Mask>> object_masks;
++	const PackedStringArray object_layers = p_area ? p_area->get_exclusion_layers() : PackedStringArray();
++	if (p_area) {
++		for (const AABB &box : p_area->exclusion_bounds()) {
++			auto mask = std::make_shared<sc::Mask>();
++			mask->x0 = box.position.x;
++			mask->z0 = box.position.z;
++			mask->rect_width = box.size.x;
++			mask->rect_height = box.size.z;
++			object_masks.push_back(std::move(mask));
++		}
++	}
+ 	struct Entry { Ref<TerraWeaverLayer> layer; };
+ 	std::vector<Entry> entries;
+ 	Array layers = prof->get_layers();
+@@ -1630,6 +1642,8 @@ bool TerraWeaverWorld::build_layers(Snapshot &snap, Object *assets, const Ref<Te
+ 			if (m.names.count(p.name) && (m.patch < 0 || vs.patch < m.patch)) p.holes.push_back(m.mask);
+ 		for (const Snapshot::LayerMask &m : snap.layer_protect)
+ 			if (m.names.count(p.name)) p.protect.push_back(m.mask);
++		if (!object_masks.empty() && (object_layers.is_empty() || object_layers.has(L.layer_name)))
++			p.holes.insert(p.holes.end(), object_masks.begin(), object_masks.end());
+ 		snap.dirty_margin = std::max(snap.dirty_margin, 2.f * (p.max_radius() + maxavoid + p.min_spacing) + snap.vertex_spacing);
+ 		// S1: a stream_near_camera layer is drawn by the streamer only. The normal scatter still places it where other
+ 		// layers avoid it, but never writes it (its stored cells get cleared); the stream snapshot writes only it.
+@@ -1778,9 +1792,20 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 	const int n = (int)cl.size();
+ 	std::vector<float> ys(n, 0.f);
+ 	if (p_terrain) {
++		const bool grade = p_path->get_path_mode() == 1 && p_path->get_river_auto_grade();
++		std::vector<float> distances;
++		if (grade || p_parent) {
++			distances.resize(n);
++			for (int i = 1; i < n; i++) distances[i] = distances[i - 1] + Vector2(cl[i].x - cl[i - 1].x, cl[i].z - cl[i - 1].z).length();
++		}
+ 		sc::TerrainView::Cursor cur;
++		std::vector<float> original(grade ? n : 0);
+ 		float last = NAN;
+ 		for (int i = 0; i < n; i++) {
++			if (grade) {
++				sc::TerrainSample ts;
++				original[i] = sc::sample_terrain(*p_terrain, cl[i].x, cl[i].z, ts, cur) ? ts.y : NAN;
++			}
+ 			if (p_path->get_height_mode() == 1) {
+ 				ys[i] = cl[i].y - p_path->get_surface_offset();
+ 				continue;
+@@ -1826,6 +1851,13 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 				sc::limit_cut(part, g, p_path->use_max_cut());
+ 			});
+ 		}
++		bool grade_conflict = false, mouth_conflict = false;
++		if (grade) {
++			const bool fixed = p_path->get_height_mode() == 1;
++			grade_conflict = !sc::fit_river_grade(ys, original, distances,
++					std::max(0.f, p_path->get_river_min_grade()) * 0.01f, std::max(0.f, p_path->use_max_cut()),
++					fixed ? ys.front() : NAN, fixed && !p_parent ? ys.back() : NAN);
++		}
+ 		// a branch meets its main river's bed where it joins it: no step into the main channel (a branch higher up)
+ 		// and no trench dug into the main bed (a branch lower down). Its last stretch eases onto the main bed.
+ 		if (p_parent && !p_parent->s.empty() && n >= 2) {
+@@ -1841,15 +1873,24 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 			}
+ 			const sc::PathSample &ps = p_parent->s[k];
+ 			const float main_bed = ps.y - p_parent->depth - ps.dd;
+-			const float delta = main_bed + p_path->get_depth() - ys[n - 1];
+ 			const float blend = std::max(8.f, 2.f * ps.hw + 2.f * p_path->get_width()); // m (samples are ~1 m apart)
+-			for (int i = n - 1; i >= 0; i--) {
+-				const float t = (float)(n - 1 - i) / blend;
+-				if (t >= 1.f) break;
+-				ys[i] += delta * (1.f - t * t * (3.f - 2.f * t));
+-			}
+-			if (p_path->use_downhill()) sc::make_downhill(ys);
++			const auto depths = p_path->bed_offsets_along(n);
++			std::vector<float> bed(n);
++			for (int i = 0; i < n; i++) bed[i] = ys[i] - p_path->get_depth() - depths[i];
++			const bool rapid = p_path->get_river_rapid_mouth();
++			if (!rapid && sc::fit_river_mouth(bed, distances, main_bed, blend, std::max(blend, p_path->get_river_mouth_reach()), 0.06f)) {
++				for (int i = 0; i < n; i++) ys[i] = bed[i] + p_path->get_depth() + depths[i];
++			} else if (rapid) {
++				const float delta = main_bed - bed.back();
++				for (int i = n - 1; i >= 0; i--) {
++					const float t = (distances.back() - distances[i]) / blend;
++					if (t >= 1.f) break;
++					ys[i] += delta * (1.f - t * t * (3.f - 2.f * t));
++				}
++				if (p_path->use_downhill()) sc::make_downhill(ys);
++			} else mouth_conflict = true;
+ 		}
++		p_path->set_river_profile_conflicts(grade_conflict, mouth_conflict);
+ 	}
+ 	std::vector<float> widths = p_path->widths_along(n); // width curve, per-point offsets and random variation
+ 	p_path->set_road_bridge_span(r_def);
+@@ -1978,6 +2019,7 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 		}
+ 	}
+ 	r_def.river = p_path->get_path_mode() == 1; // rivers that meet merge their channels
++	r_def.river_cut_only = r_def.river && !p_path->get_river_allow_fill();
+ 	if (!r_def.river && p_path->is_inside_tree()) {
+ 		const PackedVector3Array points = p_path->get_road_main_crossings();
+ 		for (int i = 0; i < points.size(); i++) {
+@@ -3484,6 +3526,34 @@ void TerraWeaverWorld::finish_run() {
+ 	request_viewport_redraw();
+ }
+ 
++void TerraWeaverWorld::track_exclusion_objects() {
++	std::map<uint64_t, std::vector<AABB>> current;
++	for (TerraWeaverArea *area : find_volumes()) {
++		if (area->get_exclusion_group().is_empty()) continue;
++		current.emplace(area->get_instance_id(), area->exclusion_bounds());
++	}
++	const std::vector<AABB> empty;
++	std::set<std::pair<int, int>> changed;
++	auto difference = [&](const std::vector<AABB> &from, const std::vector<AABB> &to) {
++		if (from == to) return;
++		for (const AABB &box : from) {
++			if (std::find(to.begin(), to.end(), box) != to.end()) continue;
++			const auto cells = cells_of(box);
++			changed.insert(cells.begin(), cells.end());
++		}
++	};
++	for (const auto &entry : current) {
++		const auto old = previous_exclusion_bounds.find(entry.first);
++		difference(entry.second, old != previous_exclusion_bounds.end() ? old->second : empty);
++	}
++	for (const auto &entry : previous_exclusion_bounds) {
++		const auto now = current.find(entry.first);
++		difference(entry.second, now != current.end() ? now->second : empty);
++	}
++	previous_exclusion_bounds = std::move(current);
++	mark_cells_dirty(changed, "object exclusion footprint changed");
++}
++
+ void TerraWeaverWorld::_process(double p_delta) {
+ 	stream_process(p_delta); // S1
+ 	if (Engine::get_singleton()->is_editor_hint() && is_busy() != gizmo_busy) {
+@@ -3495,6 +3565,7 @@ void TerraWeaverWorld::_process(double p_delta) {
+ 		volume_scan_timer = 1.f;
+ 		connect_volumes(); // pick up volumes added later
+ 		track_volumes(); // refresh footprints, notice removed / returned volumes
++		track_exclusion_objects();
+ 		refresh_all_warnings();
+ 	}
+ 	process_removals(); // N1
+diff --git a/src/terrain_scatter.h b/src/terrain_scatter.h
+index 0f88ae4..1afea7e 100644
+--- a/src/terrain_scatter.h
++++ b/src/terrain_scatter.h
+@@ -154,6 +154,7 @@ private:
+ 	std::set<std::pair<int, int>> dirty;
+ 	float dirty_timer = 0.f;
+ 	float volume_scan_timer = 0.f;
++	std::map<uint64_t, std::vector<AABB>> previous_exclusion_bounds;
+ 	bool dirty_clear_only = false;
+ 	std::unique_ptr<Batch> batch;
+ 	std::set<std::pair<int, std::pair<int, int>>> touched; // (mesh_id, region loc) awaiting update_mmis
+@@ -405,6 +406,7 @@ private:
+ 	void connect_volumes();
+ 	void on_volume_changed(Object *p_volume);
+ 	void track_volumes();
++	void track_exclusion_objects();
+ 	void resync_watchers();
+ 	void on_settings_changed();
+ 	void note_change();
+diff --git a/tests/core_test.cpp b/tests/core_test.cpp
+index 76fbb14..88fe3a1 100644
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -143,7 +143,40 @@ static void test_path_endpoint_clipping() {
+ 	CHECK(height(3.f) == 0.f && texture(3.f) == 3, "bridge: paint-only roads do not change terrain elevation");
+ }
+ 
++static void test_river_profiles_and_exclusions() {
++	const std::vector<float> distance = { 0.f, 10.f, 20.f, 30.f };
++	const std::vector<float> ground(4, 20.f);
++	std::vector<float> profile = ground;
++	CHECK(sc::fit_river_grade(profile, ground, distance, 0.004f, 0.2f), "automatic grade fits flat ground within the cut limit");
++	CHECK(std::fabs(profile.back() - 19.88f) < 1e-4f, "automatic grade uses distance in metres");
++	const std::vector<float> valid = profile;
++	CHECK(!sc::fit_river_grade(profile, ground, distance, 0.004f, 0.05f) && profile == valid, "impossible grade keeps the existing profile");
++	std::vector<float> long_distance(50001), long_ground(50001, 100.f), long_profile = long_ground;
++	for (size_t i = 0; i < long_distance.size(); i++) long_distance[i] = (float)i;
++	CHECK(sc::fit_river_grade(long_profile, long_ground, long_distance, 0.0001f, 6.f), "the profile fitter accepts 50 km without a 2D grid");
++	std::vector<float> bed = { 20.f, 19.8f, 19.7f, 19.1f };
++	CHECK(sc::fit_river_mouth(bed, distance, 19.f, 8.f, 30.f, 0.06f), "smooth mouth fits a longer transition");
++	CHECK(std::fabs(bed.back() - 19.f) < 1e-4f, "smooth mouth meets the receiving bed");
++	sc::Mask box;
++	box.x0 = 5.f;
++	box.z0 = 7.f;
++	box.rect_width = 0.15f;
++	box.rect_height = 2.f;
++	CHECK(box.sample(5.1f, 8.f) == 1.f && box.sample(5.2f, 8.f) == 0.f, "object exclusion uses its exact rectangular extent");
++	sc::PathDef river;
++	river.river = true;
++	river.river_cut_only = true;
++	river.depth = 2.f;
++	river.s = { { 0.f, 0.f, 2.f, 3.f, 1.f }, { 100.f, 0.f, 2.f, 3.f, 1.f } };
++	sc::PathField field;
++	field.paths = { river };
++	field.build();
++	std::vector<sc::PathHit> hits;
++	CHECK(field.carve(50.f, 2.8f, 0.f, hits) <= 0.f, "cut-only river cannot build a raised bank");
++}
++
+ int main() {
++	test_river_profiles_and_exclusions();
+ 	{
+ 		const uint16_t north = ctl::road_uv(2, 0.f, 0.f, 0.f, 1.f);
+ 		const uint16_t east = ctl::road_uv(2, 0.f, -20.f, 1.f, 0.f);

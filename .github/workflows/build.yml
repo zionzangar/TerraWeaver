@@ -1,7 +1,7 @@
 name: TerraWeaver Windows alpha
 on:
   push:
-    branches: [build/alpha.9]
+    branches: [build/alpha.10]
     paths: ['terraweaver.patch.gz', 'rebrand_alpha3.py', 'terraweaver-*.patch', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
@@ -32,6 +32,7 @@ jobs:
           git apply ../terraweaver-asset-names.patch
           git apply ../terraweaver-alpha5.patch
           git apply ../terraweaver-alpha9.patch
+          git apply ../terraweaver-alpha10.patch
           python3 tests/locale_test.py
           python3 tests/delimiter_test.py
           g++ -O2 -std=c++17 -pthread tests/core_test.cpp -o /tmp/core_test
@@ -71,6 +72,7 @@ jobs:
           git apply ../terraweaver-asset-names.patch
           git apply ../terraweaver-alpha5.patch
           git apply ../terraweaver-alpha9.patch
+          git apply ../terraweaver-alpha10.patch
           python tests/locale_test.py
           python tests/delimiter_test.py
       - run: python -m pip install scons
@@ -142,11 +144,11 @@ jobs:
       - run: |
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_debug.x86_64.dll
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_release.x86_64.dll
-          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.9_Windows.zip addons)
+          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.10_Windows.zip addons)
       - uses: actions/upload-artifact@v6
         with:
-          name: TerraWeaver-0.1.0-alpha.9-Windows
-          path: TerraWeaver_0.1.0-alpha.9_Windows.zip
+          name: TerraWeaver-0.1.0-alpha.10-Windows
+          path: TerraWeaver_0.1.0-alpha.10_Windows.zip
           if-no-files-found: error
       - name: Publish Windows alpha release
         if: github.ref == 'refs/heads/main'
