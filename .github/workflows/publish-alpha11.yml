@@ -1,0 +1,33 @@
+name: Publish TerraWeaver alpha 11
+on:
+  push:
+    branches: [build/alpha.11]
+    paths: ['.github/workflows/publish-alpha11.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: TerraWeaver-0.1.0-alpha.11-Windows
+          run-id: 51160807307
+          github-token: ${{ github.token }}
+      - name: Publish the tested binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo '688c42f368169997c02a00fcb96084dc77dcecd49f5d98b9f5fd71a684b7dd31  TerraWeaver_0.1.0-alpha.11_Windows.zip' | sha256sum --check
+          cat > notes.md <<'EOF'
+          Vývojová verze pro Godot 4.7 / Windows x86-64.
+          
+          - Místní přepočty tras a simulace bez přepisu výšek nebo textur terénu.
+          - Šířka u pramene a ústí, náhled výkopu a pozvolnější břeh v zadaném profilu.
+          - Společná simulace skutečně připojených přítoků a potvrzení omezených oprav přetečení.
+          - Úprava okraje simulované hladiny a pohledu na hladinu odspodu.
+          - České a anglické popisky a nápověda pro nové volby.
+          EOF
+          gh release create v0.1.0-alpha.11 TerraWeaver_0.1.0-alpha.11_Windows.zip --target aa7140d2bd2b85b11ed1792bea729f038d6c7e2e --title "TerraWeaver 0.1.0-alpha.11" --notes-file notes.md --prerelease --latest=false
