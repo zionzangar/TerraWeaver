@@ -1,0 +1,60 @@
+diff --git a/project/addons/terraweaver/VERSION b/project/addons/terraweaver/VERSION
+index 69a4d1f..bc345b9 100644
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.13
++0.1.0-alpha.14
+diff --git a/project/addons/terraweaver/plugin.cfg b/project/addons/terraweaver/plugin.cfg
+index 3285139..2d0c775 100644
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -2,5 +2,5 @@
+ name="TerraWeaver"
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.13"
++version="0.1.0-alpha.14"
+ script="plugin.gd"
+diff --git a/src/terrain_scatter.cpp b/src/terrain_scatter.cpp
+index 4de0291..cf2933b 100644
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -3344,8 +3344,10 @@ void TerraWeaverWorld::start_next_batch() {
+ 
+ // ------------------------------------------------------------------ apply (main thread)
+ void TerraWeaverWorld::apply_cell(const CellParts &p_res, Snapshot &p_snap, Object *p_data) {
++	const bool editor = Engine::get_singleton()->is_editor_hint();
++	const bool write_ground = editor || terrain_changes_active();
+ 	if (p_res.wet_only) {
+-		queue_color_cell(p_res.cx, p_res.cz, p_res.color_on, p_res.color, p_snap.region_size, p_res.wet);
++		if (write_ground) queue_color_cell(p_res.cx, p_res.cz, p_res.color_on, p_res.color, p_snap.region_size, p_res.wet);
+ 		return;
+ 	}
+ 	const int rc = p_snap.region_size / T3D_CELL;
+@@ -3354,11 +3356,12 @@ void TerraWeaverWorld::apply_cell(const CellParts &p_res, Snapshot &p_snap, Obje
+ 	Ref<Resource> region = p_data->call("get_region", Vector2i(rx, rz));
+ 	if (region.is_null()) return;
+ 
+-	const float cell_metres = T3D_CELL * p_snap.vertex_spacing;
+-	const AABB updated_cell(Vector3(p_res.cx * cell_metres, 0.f, p_res.cz * cell_metres), Vector3(cell_metres, 1.f, cell_metres));
+-	road_mesh_updates = road_mesh_updates.has_volume() ? road_mesh_updates.merge(updated_cell) : updated_cell;
++	if (write_ground) {
++		const float cell_metres = T3D_CELL * p_snap.vertex_spacing;
++		const AABB updated_cell(Vector3(p_res.cx * cell_metres, 0.f, p_res.cz * cell_metres), Vector3(cell_metres, 1.f, cell_metres));
++		road_mesh_updates = road_mesh_updates.has_volume() ? road_mesh_updates.merge(updated_cell) : updated_cell;
++	}
+ 	const size_t nm = p_snap.mesh_ids.size();
+-	const bool editor = Engine::get_singleton()->is_editor_hint();
+ 	std::vector<TypedArray<Transform3D>> xf(nm);
+ 	std::vector<PackedColorArray> col(nm);
+ 	const float ox = (float)rx * p_snap.region_size * p_snap.vertex_spacing;
+@@ -3479,6 +3482,8 @@ void TerraWeaverWorld::apply_cell(const CellParts &p_res, Snapshot &p_snap, Obje
+ 			}
+ 		}
+ 	}
++	// Game scatter does not produce terrain edits. Its empty result must not remove baked edits.
++	if (!write_ground) return;
+ 	// F1: this node's terrain change for the cell. No result (no layer changes the terrain, terrain_changes off, or a
+ 	// clear) means "none": a cell that had a change gets it taken back out.
+ 	if (p_res.has_delta || terrain_delta().find(p_res.cx, p_res.cz)) {
