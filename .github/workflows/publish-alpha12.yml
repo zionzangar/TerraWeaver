@@ -1,0 +1,31 @@
+name: Publish TerraWeaver alpha 12
+on:
+  push:
+    branches: [build/alpha.12]
+    paths: ['.github/workflows/publish-alpha12.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: TerraWeaver-0.1.0-alpha.12-Windows
+          run-id: 51222134131
+          github-token: ${{ github.token }}
+      - name: Publish the tested binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo '461286097196ce6001e3866fc46b29061c85c68d40c2f1b9bf9d6ae96db30ba5  TerraWeaver_0.1.0-alpha.12_Windows.zip' | sha256sum --check
+          cat > notes.md <<'EOF'
+          Vývojová verze pro Godot 4.7 / Windows x86-64.
+          
+          - Omezení sklonu se používá i u řek bez rozšiřování výkopu.
+          - Volba Přizpůsobit břehy uvnitř profilu je součástí výpočtu. Starší scény s touto volbou se dál načítají.
+          - U již vyhloubené řeky se změna uplatní při dalším výpočtu terénu pro trasu.
+          EOF
+          gh release create v0.1.0-alpha.12 TerraWeaver_0.1.0-alpha.12_Windows.zip --target 8577edbab06b99a0fc1aa48e16917996be4e88d2 --title "TerraWeaver 0.1.0-alpha.12" --notes-file notes.md --prerelease --latest=false
