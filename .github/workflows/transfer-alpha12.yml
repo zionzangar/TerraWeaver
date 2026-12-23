@@ -1,0 +1,36 @@
+name: Transfer alpha 12 build
+on:
+  push:
+    branches: [build/alpha.12]
+    paths: ['.github/workflows/transfer-alpha12.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  transfer:
+    timeout-minutes: 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: gh run watch 51222134131 --exit-status --interval 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: TerraWeaver-0.1.0-alpha.12-Windows
+          run-id: 51222134131
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/alpha12
+      - name: Save archive for the Windows test workspace
+        env:
+          ARCHIVE: ${{ runner.temp }}/alpha12/TerraWeaver_0.1.0-alpha.12_Windows.zip
+        run: |
+          unzip -tq "$ARCHIVE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan transfer/alpha.12
+          sha256sum "$ARCHIVE" | awk '{print $1}' > SHA256.txt
+          split -d -a 2 -b 120000 "$ARCHIVE" part-
+          git add SHA256.txt part-*
+          git commit -m "Transfer exact alpha.12 Windows build"
+          git push origin HEAD:refs/heads/transfer/alpha.12
