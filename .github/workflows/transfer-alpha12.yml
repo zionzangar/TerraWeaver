@@ -12,9 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: gh run watch 51222134131 --exit-status --interval 20
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v7
         with:
           name: TerraWeaver-0.1.0-alpha.12-Windows
