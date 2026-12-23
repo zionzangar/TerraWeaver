@@ -1,0 +1,991 @@
+diff --git a/project/addons/terraweaver/VERSION b/project/addons/terraweaver/VERSION
+index 35abd93..69a4d1f 100644
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.12
++0.1.0-alpha.13
+diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
+index d1fcd81..ca43553 100644
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -1,13 +1,15 @@
+ {
+-  "property:river_roots": "Řeky a přítoky",
+-  "property:scattering_color": "Barva podvodního zákalu",
+-  "property:turbidity": "Zákal vody",
+-  "property:light_attenuation": "Útlum světla",
++  "property:detect_rivers_automatically": "Automaticky najít vodu",
++  "property:river_roots": "Ručně přidané řeky",
++  "property:scattering_color": "Záložní barva zákalu",
++  "property:turbidity": "Záložní zákal vody",
++  "property:light_attenuation": "Záložní útlum světla",
+   "property:transition_width": "Šířka přechodu u hladiny",
+-  "property_tip:TerraWeaverUnderwaterView.river_roots": "Přiřaďte řeky a přítoky, které mají aktivovat efekt při ponoření aktivní kamery do vody.",
+-  "property_tip:TerraWeaverUnderwaterView.scattering_color": "Barva podvodního zákalu. Vzdálené objekty s touto barvou postupně splývají.",
+-  "property_tip:TerraWeaverUnderwaterView.turbidity": "Určuje viditelnost pod vodou. S vyšší hodnotou mizí vzdálené objekty dříve.",
+-  "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Určuje, jak rychle slábne světlo s hloubkou pod hladinou.",
++  "property_tip:TerraWeaverUnderwaterView.detect_rivers_automatically": "Podvodní efekt se zapne v povolených a viditelných vodních trasách TerraWeaveru v této scéně, včetně nově vytvořených řek.",
++  "property_tip:TerraWeaverUnderwaterView.river_roots": "Přidá zdroje vody ručně. Po vypnutí automatického hledání se použijí pouze zdroje v tomto seznamu.",
++  "property_tip:TerraWeaverUnderwaterView.scattering_color": "Záložní barva zákalu pro materiály bez optických parametrů. Běžné řeky přebírají barvu z předvolby vody.",
++  "property_tip:TerraWeaverUnderwaterView.turbidity": "Záložní zákal pro materiály bez optických parametrů. Běžné řeky přebírají zákal z předvolby vody.",
++  "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Záložní útlum světla s hloubkou. Běžné řeky ho odvozují z optických vlastností předvolby vody.",
+   "property_tip:TerraWeaverUnderwaterView.transition_width": "Vzdálenost v metrech na každou stranu od hladiny, v níž se podvodní efekt kamery plynule zapíná nebo vypíná.",
+   "property:river_source_width": "Šířka u pramene",
+   "property:river_mouth_width": "Šířka u ústí",
+@@ -775,7 +777,7 @@
+   "property_tip:TerraWeaverPath.mesh_type": "Žádná síť, povrch silnice nebo vodní hladina. Síť vzniká podle výsledného vyhloubeného terénu a je uložena ve scéně.",
+   "property_tip:TerraWeaverPath.mesh_material": "Materiál povrchu. Prázdná hodnota použije výchozí šedou silnici nebo dodaný shader řeky.",
+   "property_tip:TerraWeaverPath.mesh_offset": "Výška povrchu silnice nad terénem, aby nedocházelo k blikání překryvných ploch.",
+-  "property_tip:TerraWeaverPath.water_level": "Výška hladiny nad dnem řeky. Pro pevnou hladinu ji ponechte pod hodnotou hloubky, aby voda nepřetékala.",
++  "property_tip:TerraWeaverPath.water_level": "Výška pevné hladiny nad vyhloubeným dnem. Pokud je aktivní simulace, zobrazenou hladinu určuje její výsledek. Pro přímou změnu výšky nejdřív vymažte simulaci.",
+   "property_tip:TerraWeaverPath.mesh_extra_width": "Dodatečná šířka povrchu na každé straně. U vody zasahuje pod břeh, aby nevznikala mezera.",
+   "property_tip:TerraWeaverPath.mesh_spacing": "Vzdálenost řad sítě v metrech podél cesty. Nižší hodnota přesněji kopíruje oblouky, ale zvyšuje počet vrcholů.",
+   "property_tip:TerraWeaverPath.mesh_cross_segments": "Počet segmentů napříč cestou. U silnice mohou kopírovat nerovný povrch, voda je napříč rovná.",
+diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
+index e3be2f2..d915553 100644
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -1,13 +1,15 @@
+ {
+-  "property:river_roots": "Rivers and Tributaries",
+-  "property:scattering_color": "Water Fog Color",
+-  "property:turbidity": "Turbidity",
+-  "property:light_attenuation": "Light Attenuation",
++  "property:detect_rivers_automatically": "Detect Rivers Automatically",
++  "property:river_roots": "Manually Assigned Rivers",
++  "property:scattering_color": "Fallback Water Fog Color",
++  "property:turbidity": "Fallback Turbidity",
++  "property:light_attenuation": "Fallback Light Attenuation",
+   "property:transition_width": "Surface Transition Width",
+-  "property_tip:TerraWeaverUnderwaterView.river_roots": "Assign the rivers and tributaries that should trigger the effect when the active camera enters their water.",
+-  "property_tip:TerraWeaverUnderwaterView.scattering_color": "Color of the underwater haze. Distant objects blend into this color.",
+-  "property_tip:TerraWeaverUnderwaterView.turbidity": "Controls visibility underwater. Higher values hide distant objects sooner.",
+-  "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Controls how quickly light fades with depth below the surface.",
++  "property_tip:TerraWeaverUnderwaterView.detect_rivers_automatically": "Apply the underwater effect in visible, enabled TerraWeaver water paths in this scene, including newly created rivers.",
++  "property_tip:TerraWeaverUnderwaterView.river_roots": "Add water sources manually. With automatic detection disabled, only these sources are used.",
++  "property_tip:TerraWeaverUnderwaterView.scattering_color": "Fallback haze color for materials without optical parameters. Standard rivers use the water preset color.",
++  "property_tip:TerraWeaverUnderwaterView.turbidity": "Fallback turbidity for materials without optical parameters. Standard rivers use the water preset turbidity.",
++  "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Fallback depth attenuation. Standard rivers derive it from the water preset's optical properties.",
+   "property_tip:TerraWeaverUnderwaterView.transition_width": "Distance in meters on either side of the water surface over which the camera effect fades in or out.",
+   "property:river_source_width": "Width at the source",
+   "property:river_mouth_width": "Width at the mouth",
+@@ -775,7 +777,7 @@
+   "property_tip:TerraWeaverPath.mesh_type": "None (0): no mesh. Road surface (1): a ribbon over the flat width (plus Mesh extra width), Mesh offset above the ground. Water surface (2): a flat water surface Water level above the river bed, out to where the banks rise above it. Built from the final, carved terrain after every scatter run (and after undo / redo), so it always fits the trench and your sculpting. Saved with the scene; a running game needs no rebuild.",
+   "property_tip:TerraWeaverPath.mesh_material": "Material of the surface mesh. Empty = the default: a plain grey road, or for water the addon's river shader (addons/terraweaver/materials/river_water.tres: depth absorption, refraction, Fresnel reflections, waves flowing downstream, shore foam, caustics; Forward+ / Mobile). Duplicate that material to make your own water. UV: x across (0 left edge .. 1 right edge), y along the path in repeats of Uv scale metres. UV2 is in metres (x across, + right like UV x; y along, downstream) for flow and foam shaders. Vertex colour alpha is 1 at the centre and 0 at the edges.",
+   "property_tip:TerraWeaverPath.mesh_offset": "Road: how far above the ground the surface sits (against flickering with the terrain).",
+-  "property_tip:TerraWeaverPath.water_level": "Water: height of the surface above the river bed (the carved centre). Keep it below Depth so the banks hold it.",
++  "property_tip:TerraWeaverPath.water_level": "Fixed surface height above the carved river bed. An active simulation controls the visible surface. Clear the simulation before directly editing the height.",
+   "property_tip:TerraWeaverPath.mesh_extra_width": "Road: extra width beyond the flat part on each side. Water: how far the surface reaches under the banks, so no gap shows.",
+   "property_tip:TerraWeaverPath.mesh_spacing": "Metres along the path between mesh rows. Smaller = follows curves and bumps more closely, more vertices.",
+   "property_tip:TerraWeaverPath.mesh_cross_segments": "Segments across the path. A road needs a few to follow a crowned or uneven bed; water is flat across.",
+diff --git a/project/addons/terraweaver/materials/river_water.gdshader b/project/addons/terraweaver/materials/river_water.gdshader
+index 81aa297..34aacc7 100644
+--- a/project/addons/terraweaver/materials/river_water.gdshader
++++ b/project/addons/terraweaver/materials/river_water.gdshader
+@@ -483,33 +483,31 @@ void fragment() {
+ 		vec3 down = -up_v;
+ 		vec3 wave_normal = normalize(mix(NORMAL, nv, clamp(normal_strength * wave_strength_mult, 0.0, 1.0)));
+ 		if (dot(wave_normal, down) < 0.0) wave_normal = -wave_normal;
+-		vec3 through = refract(view_dir, wave_normal, ior);
+-		vec3 calm = refract(view_dir, down, ior);
+-		vec3 reflected = scat * (0.55 + 0.35 * c1);
+-		vec3 underside = reflected;
+-		if (dot(through, through) > 0.0) {
+-			float cos_air = clamp(dot(through, up_v), 0.0, 1.0);
+-			float reflected_weight = f0 + (1.0 - f0) * pow(1.0 - cos_air, 5.0);
+-			vec2 uv = SCREEN_UV;
+-			if (dot(calm, calm) > 0.0) {
+-				vec4 wave_clip = PROJECTION_MATRIX * vec4(surf_v + through, 1.0);
+-				vec4 calm_clip = PROJECTION_MATRIX * vec4(surf_v + calm, 1.0);
+-				if (wave_clip.w > 0.0 && calm_clip.w > 0.0) {
+-					vec2 offset = clamp((wave_clip.xy / wave_clip.w - calm_clip.xy / calm_clip.w) * 0.5, vec2(-0.02), vec2(0.02));
+-					vec2 nearest_edge = min(SCREEN_UV, 1.0 - SCREEN_UV);
+-					uv += offset * smoothstep(0.0, 0.02, min(nearest_edge.x, nearest_edge.y));
+-					if (scene_view(uv, INV_PROJECTION_MATRIX).z > surf_v.z) uv = SCREEN_UV;
+-				}
+-			}
+-			underside = mix(textureLod(screen_tex, uv, 0.0).rgb, reflected, reflected_weight);
+-		}
++		// Keep the rippled transmission across the underside without a hard Snell window.
++		float eye_angle = clamp(dot(-view_dir, down), 0.0, 1.0);
++		float bend = clamp((ior - 1.0) * 3.0, 0.0, 1.0);
++		float reflection = mix(0.30, 0.05, eye_angle) * bend;
++		vec2 wave_offset = clamp((wave_normal - down).xy * (0.035 * bend), vec2(-0.02), vec2(0.02));
++		vec2 nearest_edge = min(SCREEN_UV, 1.0 - SCREEN_UV);
++		vec2 uv = SCREEN_UV + wave_offset * smoothstep(0.0, 0.02, min(nearest_edge.x, nearest_edge.y));
++		if (scene_view(uv, INV_PROJECTION_MATRIX).z > surf_v.z) uv = SCREEN_UV;
++		vec3 transmitted = textureLod(screen_tex, uv, 0.0).rgb;
++		// Approximate the reflected light with a softly toned sample, without top-side foam.
++		vec3 water_light = mix(vec3(0.15, 0.25, 0.28), sqrt(max(scat, vec3(0.0))), 0.6);
++		vec3 reflected = transmitted * mix(vec3(0.35), water_light, 0.55);
++		vec3 underside = mix(transmitted, reflected, reflection);
+ 		vec3 viewer_transmission = exp(-sigma * dist);
+-		EMISSION = mix(scat, mix(underside, foam_color * 0.5, foam * 0.45), viewer_transmission);
++		EMISSION = mix(scat, underside, viewer_transmission);
+ 		ALBEDO = vec3(0.0);
+ 		SPECULAR = 0.0;
+ 		ALPHA = simulated ? smoothstep(0.0, 0.025, sim_data.y) : 1.0;
+ 	}
+ 
++	// At the camera near plane the ribbon would otherwise end in a hard screen-wide line.
++	vec4 near_clip = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
++	float near_depth = -near_clip.z / near_clip.w;
++	ALPHA *= smoothstep(near_depth, near_depth + 0.12, -VERTEX.z);
++
+ 	int dbg = int(debug_view + 0.5);
+ 	if (dbg > 0) { // the river's debug view: what the mesh tells the shader
+ 		vec3 c = vec3(0.0);
+diff --git a/project/addons/terraweaver/materials/underwater_view.gdshader b/project/addons/terraweaver/materials/underwater_view.gdshader
+index fb664fc..91c28b6 100644
+--- a/project/addons/terraweaver/materials/underwater_view.gdshader
++++ b/project/addons/terraweaver/materials/underwater_view.gdshader
+@@ -3,17 +3,37 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_
+ 
+ uniform sampler2D scene_color : hint_screen_texture, repeat_disable, filter_linear;
+ uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
+-uniform vec4 scattering_color : source_color = vec4(0.06, 0.26, 0.29, 1.0);
+-uniform float surface_height = 0.0;
+-uniform float effect_strength = 0.0;
+-uniform float turbidity = 0.10;
+-uniform float light_attenuation = 0.07;
++uniform int view_count = 1;
++uniform vec4 view_positions[4]; // xyz: camera position, w: water surface elevation
++uniform vec4 view_directions[4]; // xyz: camera forward, w: immersion blend
++uniform vec4 view_extinction[4]; // rgb: extinction per metre, w: daylight attenuation
++uniform vec4 view_scattering[4]; // rgb: linear scatter colour
++varying flat int view_index;
+ 
+ void vertex() {
++	// Shared editor World3D: route one overlay to the nearest sampled view.
++	// The rendered editor camera can move between the script tick and the render.
++	view_index = 0;
++	if (view_count > 1) {
++		float best_score = 1e30;
++		for (int i = 0; i < view_count; i++) {
++			vec3 delta = view_positions[i].xyz - INV_VIEW_MATRIX[3].xyz;
++			float angle_error = 1.0 - clamp(dot(view_directions[i].xyz, -INV_VIEW_MATRIX[2].xyz), -1.0, 1.0);
++			float score = dot(delta, delta) + angle_error * 16.0;
++			if (score < best_score) {
++				best_score = score;
++				view_index = i;
++			}
++		}
++	}
+ 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+ }
+ 
+ void fragment() {
++	float effect_strength = view_directions[view_index].w;
++	if (effect_strength <= 0.002) {
++		discard;
++	}
+ 	float depth = texture(scene_depth, SCREEN_UV).r;
+ #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+ 	vec3 ndc = vec3(SCREEN_UV, depth) * 2.0 - 1.0;
+@@ -21,20 +41,29 @@ void fragment() {
+ 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, depth);
+ #endif
+ 	vec4 view = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+-	vec3 ray = (INV_VIEW_MATRIX * vec4(view.xyz / max(abs(view.w), 0.00001), 0.0)).xyz;
+-	float distance_to_scene = min(length(ray), 300.0);
+-	vec3 direction = ray / max(length(ray), 0.00001);
+-	float eye_height = INV_VIEW_MATRIX[3].y;
+-	float camera_depth = surface_height - eye_height;
+-	float distance_in_water = distance_to_scene;
++	vec3 view_position = view.xyz / max(abs(view.w), 0.00001);
++	vec3 ray_origin = PROJECTION_MATRIX[3].w > 0.5 ? vec3(view_position.xy, 0.0) : vec3(0.0);
++	vec3 ray = mat3(INV_VIEW_MATRIX) * (view_position - ray_origin);
++	float ray_length = length(ray);
++	float distance_to_scene = min(ray_length, 300.0);
++	vec3 direction = ray / max(ray_length, 0.00001);
++	float camera_depth = view_positions[view_index].w - (INV_VIEW_MATRIX * vec4(ray_origin, 1.0)).y;
++	float start = 0.0;
++	float end = distance_to_scene;
+ 	if (direction.y > 0.0001) {
+-		distance_in_water = min(distance_to_scene, max(0.0, camera_depth / direction.y));
++		end = clamp(camera_depth / direction.y, 0.0, distance_to_scene);
++	} else if (direction.y < -0.0001 && camera_depth < 0.0) {
++		start = min(camera_depth / direction.y, distance_to_scene);
+ 	} else if (camera_depth < 0.0) {
+-		distance_in_water = max(0.0, distance_to_scene - camera_depth / min(direction.y, -0.0001));
++		end = 0.0;
+ 	}
+-	vec3 transmittance = exp(-turbidity * distance_in_water * vec3(1.7, 0.8, 0.5));
+-	float daylight = exp(-max(camera_depth, 0.0) * light_attenuation);
++	float distance_in_water = max(end - start, 0.0);
++	vec4 extinction = view_extinction[view_index];
++	float mean_depth = max(camera_depth - direction.y * (start + end) * 0.5, 0.0);
++	float optical_distance = distance_in_water * (1.0 + 0.12 * min(mean_depth, 5.0));
++	vec3 transmittance = exp(-optical_distance * extinction.rgb);
++	float daylight = exp(-mean_depth * extinction.w);
+ 	vec3 scene = texture(scene_color, SCREEN_UV).rgb;
+-	ALBEDO = scene * transmittance * daylight + scattering_color.rgb * (1.0 - transmittance) * daylight;
+-	ALPHA = effect_strength;
++	ALBEDO = (scene * transmittance + view_scattering[view_index].rgb * (1.0 - transmittance)) * daylight;
++	ALPHA = effect_strength * smoothstep(0.0, 0.08, distance_in_water);
+ }
+diff --git a/project/addons/terraweaver/plugin.cfg b/project/addons/terraweaver/plugin.cfg
+index 0ec3c1e..3285139 100644
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -2,5 +2,5 @@
+ name="TerraWeaver"
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.12"
++version="0.1.0-alpha.13"
+ script="plugin.gd"
+diff --git a/project/addons/terraweaver/plugin.gd b/project/addons/terraweaver/plugin.gd
+index a2091a0..c697e82 100644
+--- a/project/addons/terraweaver/plugin.gd
++++ b/project/addons/terraweaver/plugin.gd
+@@ -1,2 +1,19 @@
+ @tool
+ extends TerraWeaverEditorPlugin
++
++const WaterPresetInspector := preload("terraweaver/water_preset_inspector.gd")
++
++var _water_preset_inspector: EditorInspectorPlugin
++
++func _init() -> void:
++	tree_entered.connect(_register_water_presets)
++	tree_exiting.connect(_unregister_water_presets)
++
++func _register_water_presets() -> void:
++	_water_preset_inspector = WaterPresetInspector.new(get_undo_redo())
++	add_inspector_plugin(_water_preset_inspector)
++
++func _unregister_water_presets() -> void:
++	if _water_preset_inspector != null:
++		remove_inspector_plugin(_water_preset_inspector)
++		_water_preset_inspector = null
+diff --git a/project/addons/terraweaver/terraweaver/underwater_view.gd b/project/addons/terraweaver/terraweaver/underwater_view.gd
+index 371c650..1d2cb4a 100644
+--- a/project/addons/terraweaver/terraweaver/underwater_view.gd
++++ b/project/addons/terraweaver/terraweaver/underwater_view.gd
+@@ -1,63 +1,214 @@
++@tool
+ class_name TerraWeaverUnderwaterView
+ extends Node
+-## Optional runtime camera effect. Assign the river roots present in this scene.
++## Underwater camera effect and editor preview for TerraWeaver rivers.
+ 
++@export var detect_rivers_automatically := true
+ @export var river_roots: Array[Node3D] = []
+ @export var scattering_color := Color(0.06, 0.26, 0.29)
+ @export_range(0.005, 1.0, 0.005) var turbidity := 0.10
+ @export_range(0.0, 1.0, 0.01) var light_attenuation := 0.07
+ @export_range(0.01, 0.5, 0.01, "suffix:m") var transition_width := 0.12
+ 
++const DEFAULT_WATER := preload("../materials/river_water.tres")
++const MAX_VIEWS := 4
++
++class CameraEffect:
++	var blend := 0.0
++	var level := 0.0
++	var extinction := Vector3.ZERO
++	var scatter := Vector3.ZERO
++	var attenuation := 0.0
++
++var _effects: Dictionary[int, CameraEffect] = {}
+ var _overlay: MeshInstance3D
+ var _material: ShaderMaterial
+-var _camera: Camera3D
+-var _blend := 0.0
++var _river_scope: Node
++var _detected_rivers: Array[Node3D] = []
++var _river_list_dirty := true
++
++func _enter_tree() -> void:
++	_river_list_dirty = true
++	get_tree().node_added.connect(_on_tree_changed)
++	get_tree().node_removed.connect(_on_tree_changed)
++
++func _exit_tree() -> void:
++	get_tree().node_added.disconnect(_on_tree_changed)
++	get_tree().node_removed.disconnect(_on_tree_changed)
++
++func _on_tree_changed(node: Node) -> void:
++	if node.is_class("TerraWeaverPath"):
++		_river_list_dirty = true
+ 
+ func _ready() -> void:
+ 	_material = ShaderMaterial.new()
+ 	_material.shader = preload("../materials/underwater_view.gdshader")
++	# Apply the volume to opaque geometry before the river draws its own interface.
+ 	_material.render_priority = -127
+ 	var quad := QuadMesh.new()
+ 	quad.size = Vector2(2.0, 2.0)
+ 	_overlay = MeshInstance3D.new()
+ 	_overlay.mesh = quad
+ 	_overlay.material_override = _material
+-	_overlay.custom_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4))
+ 	_overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	_overlay.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+ 	_overlay.hide()
+-	add_child(_overlay)
++	add_child(_overlay, false, Node.INTERNAL_MODE_BACK)
++	RenderingServer.instance_set_ignore_culling(_overlay.get_instance(), true)
+ 
+ func _process(delta: float) -> void:
+-	var camera := get_viewport().get_camera_3d()
+-	if camera != _camera:
+-		_camera = camera
+-		_blend = 0.0
+-	if camera == null:
++	var cameras: Dictionary[int, Camera3D] = {}
++	var scene_root := get_tree().current_scene
++	if Engine.is_editor_hint():
++		var edited_root := EditorInterface.get_edited_scene_root()
++		if is_instance_valid(edited_root) and (edited_root == self or edited_root.is_ancestor_of(self)):
++			scene_root = edited_root
++			for index in range(MAX_VIEWS):
++				var viewport := EditorInterface.get_editor_viewport_3d(index)
++				if not is_instance_valid(viewport):
++					continue
++				var container := viewport.get_parent() as CanvasItem
++				if container != null and not container.is_visible_in_tree():
++					continue
++				var camera := viewport.get_camera_3d()
++				if is_instance_valid(camera):
++					cameras[camera.get_instance_id()] = camera
++	else:
++		var camera := get_viewport().get_camera_3d()
++		if is_instance_valid(camera):
++			cameras[camera.get_instance_id()] = camera
++
++	for id in _effects.keys():
++		if not cameras.has(id):
++			_effects.erase(id)
++	if cameras.is_empty():
+ 		_overlay.hide()
+ 		return
+-	_overlay.global_transform = camera.global_transform
+-	var point := camera.global_position
+-	var level := -INF
+-	for river in river_roots:
++
++	var rivers := _get_rivers(scene_root if is_instance_valid(scene_root) else get_viewport())
++	var positions := PackedVector4Array()
++	var directions := PackedVector4Array()
++	var extinction := PackedVector4Array()
++	var scattering := PackedVector4Array()
++	positions.resize(MAX_VIEWS)
++	directions.resize(MAX_VIEWS)
++	extinction.resize(MAX_VIEWS)
++	scattering.resize(MAX_VIEWS)
++	var index := 0
++	var any_submerged := false
++	for camera: Camera3D in cameras.values():
++		var transform := camera.get_camera_transform()
++		var point := transform.origin
++		var forward := -transform.basis.z.normalized()
++		var effect := _update_effect(camera.get_instance_id(), point, delta, rivers)
++		positions[index] = Vector4(point.x, point.y, point.z, effect.level)
++		directions[index] = Vector4(forward.x, forward.y, forward.z, effect.blend)
++		extinction[index] = Vector4(effect.extinction.x, effect.extinction.y, effect.extinction.z, effect.attenuation)
++		scattering[index] = Vector4(effect.scatter.x, effect.scatter.y, effect.scatter.z, 0.0)
++		any_submerged = any_submerged or effect.blend > 0.002
++		index += 1
++	_overlay.visible = any_submerged
++	if not any_submerged:
++		return
++	_material.set_shader_parameter("view_count", index)
++	_material.set_shader_parameter("view_positions", positions)
++	_material.set_shader_parameter("view_directions", directions)
++	_material.set_shader_parameter("view_extinction", extinction)
++	_material.set_shader_parameter("view_scattering", scattering)
++
++func _get_rivers(scene_root: Node) -> Array[Node3D]:
++	if not detect_rivers_automatically:
++		return river_roots
++	if _river_list_dirty or not is_instance_valid(_river_scope) or _river_scope != scene_root:
++		_river_scope = scene_root
++		_detected_rivers.assign(scene_root.find_children("*", "TerraWeaverPath", true, false))
++		if scene_root.is_class("TerraWeaverPath"):
++			_detected_rivers.append(scene_root as Node3D)
++		_river_list_dirty = false
++	var rivers := river_roots.duplicate()
++	for river in _detected_rivers:
++		if is_instance_valid(river) and not rivers.has(river):
++			rivers.append(river)
++	return rivers
++
++func _update_effect(id: int, point: Vector3, delta: float, rivers: Array[Node3D]) -> CameraEffect:
++	var effect: CameraEffect = _effects.get(id)
++	if effect == null:
++		effect = CameraEffect.new()
++		_effects[id] = effect
++	var closest_level := -INF
++	var water: Node3D
++	for river in rivers:
+ 		if not is_instance_valid(river) or not river.is_inside_tree() or not river.has_method("get_water_at"):
+ 			continue
+ 		if not river.is_visible_in_tree() or not bool(river.get("enabled")):
+ 			continue
++		if river.is_class("TerraWeaverPath") and int(river.get("mesh_type")) != 2:
++			continue
+ 		var sample: Dictionary = river.call("get_water_at", point)
+ 		if not sample.get("in_water", false):
+ 			continue
+ 		var top: float = sample["level"]
+ 		var depth: float = sample["depth"]
+-		if point.y >= top - depth - 0.03:
+-			level = maxf(level, top)
+-	var target := smoothstep(-transition_width, transition_width, level - point.y) if is_finite(level) else 0.0
+-	_blend = lerpf(_blend, target, 1.0 - exp(-18.0 * delta))
+-	_overlay.visible = _blend > 0.002
+-	if not _overlay.visible:
+-		return
+-	if is_finite(level):
+-		_material.set_shader_parameter("surface_height", level)
+-	_material.set_shader_parameter("effect_strength", _blend)
+-	_material.set_shader_parameter("scattering_color", scattering_color)
+-	_material.set_shader_parameter("turbidity", turbidity)
+-	_material.set_shader_parameter("light_attenuation", light_attenuation)
++		if point.y >= top - depth - 0.03 and point.y < top and top > closest_level:
++			closest_level = top
++			water = river
++	var target := 0.0
++	var weight := 1.0 - exp(-18.0 * delta)
++	if water != null:
++		target = smoothstep(0.0, transition_width, closest_level - point.y)
++		effect.level = closest_level
++		var optics := _water_optics(water)
++		var new_extinction := Vector3(optics[0].x, optics[0].y, optics[0].z)
++		var new_scatter := Vector3(optics[1].x, optics[1].y, optics[1].z)
++		var optics_weight := weight if effect.blend > 0.002 else 1.0
++		effect.extinction = effect.extinction.lerp(new_extinction, optics_weight)
++		effect.scatter = effect.scatter.lerp(new_scatter, optics_weight)
++		effect.attenuation = lerpf(effect.attenuation, optics[0].w, optics_weight)
++	# Above the surface or outside the channel there is no water in front of this camera.
++	# Smooth the optics on a river change, independently of crossing the interface.
++	effect.blend = target
++	return effect
++
++func _water_optics(water: Node3D) -> PackedVector4Array:
++	var sediment: Variant
++	var absorption: Variant
++	var color: Variant
++	if water.has_method("get_water_preset"):
++		if int(water.call("get_water_preset")) != 0:
++			absorption = water.get("water_absorption")
++			color = water.get("water_scatter_color")
++			sediment = water.get("water_turbidity")
++		else:
++			var material := water.get("mesh_material") as Material
++			if material == null:
++				material = DEFAULT_WATER
++			if material is ShaderMaterial and material.shader != null:
++				var shader: RID = material.shader.get_rid()
++				absorption = material.get_shader_parameter("absorption")
++				color = material.get_shader_parameter("scatter_color")
++				sediment = material.get_shader_parameter("turbidity")
++				if absorption == null:
++					absorption = RenderingServer.shader_get_parameter_default(shader, "absorption")
++				if color == null:
++					color = RenderingServer.shader_get_parameter_default(shader, "scatter_color")
++				if sediment == null:
++					sediment = RenderingServer.shader_get_parameter_default(shader, "turbidity")
++	var sigma := turbidity * Vector3(1.7, 0.8, 0.5)
++	var attenuation := light_attenuation
++	var linear := scattering_color.srgb_to_linear()
++	var scatter := Vector3(linear.r, linear.g, linear.b)
++	if absorption is Vector3 and (color is Color or color is Vector3) and (sediment is float or sediment is int):
++		var density := maxf(float(sediment), 0.0)
++		sigma = absorption.max(Vector3.ZERO) * (1.0 + density)
++		attenuation = maxf(0.06, sigma.dot(Vector3(0.2126, 0.7152, 0.0722)) * 0.5)
++		if color is Color:
++			linear = color.srgb_to_linear()
++			scatter = Vector3(linear.r, linear.g, linear.b)
++		else:
++			scatter = color
++		scatter *= 1.0 + density * 0.6
++	return PackedVector4Array([
++		Vector4(sigma.x, sigma.y, sigma.z, attenuation),
++		Vector4(scatter.x, scatter.y, scatter.z, 0.0),
++	])
+diff --git a/project/addons/terraweaver/terraweaver/water_preset_inspector.gd b/project/addons/terraweaver/terraweaver/water_preset_inspector.gd
+new file mode 100644
+index 0000000..1774c03
+--- /dev/null
++++ b/project/addons/terraweaver/terraweaver/water_preset_inspector.gd
+@@ -0,0 +1,200 @@
++@tool
++extends EditorInspectorPlugin
++
++const PRESETS_PATH := "res://terraweaver_water_presets.cfg"
++const PRESET_SECTION := "water"
++const PRESET_KEY := "presets"
++const CUSTOM := 6
++const PRESET_META := &"_terraweaver_water_preset"
++const OPTICAL_PROPERTIES: Array[StringName] = [
++	&"water_absorption_red", &"water_absorption_green", &"water_absorption_blue",
++	&"water_scatter_color", &"water_turbidity",
++]
++
++var _undo: EditorUndoRedoManager
++var _presets: Dictionary
++var _cs: bool
++
++func _init(undo: EditorUndoRedoManager) -> void:
++	_undo = undo
++	_cs = TranslationServer.get_tool_locale().get_slice("_", 0).get_slice("-", 0) == "cs"
++	var config := ConfigFile.new()
++	if config.load(PRESETS_PATH) == OK:
++		var saved: Variant = config.get_value(PRESET_SECTION, PRESET_KEY, {})
++		if saved is Dictionary:
++			_presets = saved
++
++func _can_handle(object: Object) -> bool:
++	return object.is_class("TerraWeaverPath")
++
++func _parse_property(_object: Object, _type: Variant.Type, name: String, _hint_type: PropertyHint,
++		hint_string: String, _usage: int, _wide: bool) -> bool:
++	if name != "water_preset":
++		return false
++	var property := PresetProperty.new()
++	property.setup(self, hint_string.split(","))
++	add_property_editor(name, property)
++	return true
++
++func _label(cs: String, en: String) -> String:
++	return cs if _cs else en
++
++func _optics(river: Object) -> Dictionary:
++	var values := {}
++	for property in OPTICAL_PROPERTIES:
++		values[property] = river.get(property)
++	return values
++
++func _set_preset(river: Object, index: int, name: String = "") -> void:
++	var old_index: int = river.get("water_preset")
++	var old_name: Variant = river.get_meta(PRESET_META) if river.has_meta(PRESET_META) else null
++	var values: Dictionary = _presets.get(name, {})
++	var chosen_name: Variant = null if name.is_empty() else name
++	if old_index == index and old_name == chosen_name and (values.is_empty() or _optics(river) == values):
++		return
++	_undo.create_action(_label("Nastavit předvolbu vody", "Set Water Preset"), UndoRedo.MERGE_DISABLE, river)
++	_undo.add_do_property(river, &"water_preset", index)
++	_undo.add_undo_property(river, &"water_preset", old_index)
++	for property in OPTICAL_PROPERTIES:
++		if values.has(property):
++			_undo.add_do_property(river, property, values[property])
++		if old_index == CUSTOM:
++			_undo.add_undo_property(river, property, river.get(property))
++	_undo.add_do_method(river, &"set_meta", PRESET_META, chosen_name)
++	_undo.add_undo_method(river, &"set_meta", PRESET_META, old_name)
++	_undo.commit_action()
++
++func _save_preset(name: String, river: Object) -> String:
++	if name.is_empty() or name.length() > 80:
++		return _label("Zadej název o délce 1 až 80 znaků.", "Enter a name between 1 and 80 characters.")
++	var config := ConfigFile.new()
++	var error := config.load(PRESETS_PATH)
++	if error != OK and error != ERR_FILE_NOT_FOUND:
++		return _label("Soubor předvoleb se nepodařilo načíst.", "Could not read the preset file.")
++	var saved: Variant = config.get_value(PRESET_SECTION, PRESET_KEY, {})
++	if not saved is Dictionary:
++		return _label("Soubor předvoleb má neplatný formát.", "The preset file has an invalid format.")
++	for existing: String in saved:
++		if name.nocasecmp_to(existing) == 0:
++			return _label("Předvolba s tímto názvem už existuje.", "A preset with this name already exists.")
++	saved[name] = _optics(river)
++	config.set_value(PRESET_SECTION, PRESET_KEY, saved)
++	var temporary := PRESETS_PATH + ".%d.tmp" % OS.get_process_id()
++	error = config.save(temporary)
++	if error == OK:
++		error = DirAccess.rename_absolute(temporary, PRESETS_PATH)
++	if error != OK:
++		if FileAccess.file_exists(temporary):
++			DirAccess.remove_absolute(temporary)
++		return _label("Předvolbu se nepodařilo uložit do projektu.", "Could not save the preset in this project.")
++	_presets = saved
++	_set_preset(river, CUSTOM, name)
++	return ""
++
++
++class PresetProperty extends EditorProperty:
++	var _inspector: EditorInspectorPlugin
++	var _built_in: PackedStringArray
++	var _choice: OptionButton
++	var _save: Button
++	var _dialog: ConfirmationDialog
++	var _name_input: LineEdit
++	var _message: Label
++	var _displayed_names := PackedStringArray()
++
++	func setup(inspector: EditorInspectorPlugin, built_in: PackedStringArray) -> void:
++		_inspector = inspector
++		_built_in = built_in
++		_choice = OptionButton.new()
++		_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++		_choice.flat = true
++		_choice.fit_to_longest_item = false
++		_choice.clip_text = true
++		_choice.item_selected.connect(_select)
++		for label in _built_in:
++			_choice.add_item(label)
++		add_child(_choice)
++		add_focusable(_choice)
++		var actions := CenterContainer.new()
++		_save = Button.new()
++		_save.text = _inspector._label("Uložit předvolbu", "Save Preset")
++		_save.icon = EditorInterface.get_editor_theme().get_icon("Save", "EditorIcons")
++		_save.tooltip_text = _inspector._label(
++			"Uloží vlastní nastavení vody do předvoleb projektu.",
++			"Save these water settings as a project preset.")
++		_save.pressed.connect(_prompt)
++		actions.add_child(_save)
++		add_child(actions)
++		set_bottom_editor(actions)
++		add_focusable(_save)
++		_rebuild_choices()
++
++	func _rebuild_choices() -> void:
++		while _choice.item_count > _built_in.size():
++			_choice.remove_item(_choice.item_count - 1)
++		_displayed_names = PackedStringArray(_inspector._presets.keys())
++		_displayed_names.sort()
++		if not _displayed_names.is_empty():
++			_choice.add_separator(_inspector._label("Předvolby projektu", "Project Presets"))
++			for name in _displayed_names:
++				_choice.add_item(name)
++
++	func _update_property() -> void:
++		var river := get_edited_object()
++		if river == null:
++			return
++		if _displayed_names.size() != _inspector._presets.size():
++			_rebuild_choices()
++		var preset: int = river.get("water_preset")
++		var index := preset
++		if preset == CUSTOM and river.has_meta(PRESET_META):
++			var name: String = river.get_meta(PRESET_META)
++			var saved_index := _displayed_names.find(name)
++			if saved_index >= 0 and _inspector._optics(river) == _inspector._presets[name]:
++				index = _built_in.size() + 1 + saved_index
++		_choice.select(index)
++		_save.disabled = is_read_only() or preset != CUSTOM
++
++	func _set_read_only(read_only: bool) -> void:
++		_choice.disabled = read_only
++		_update_property()
++
++	func _select(index: int) -> void:
++		var river := get_edited_object()
++		if index < _built_in.size():
++			_inspector._set_preset(river, index)
++		else:
++			_inspector._set_preset(river, CUSTOM, _displayed_names[index - _built_in.size() - 1])
++
++	func _prompt() -> void:
++		if not is_instance_valid(_dialog):
++			_dialog = ConfirmationDialog.new()
++			_dialog.title = _inspector._label("Uložit předvolbu vody", "Save Water Preset")
++			_dialog.ok_button_text = _inspector._label("Uložit", "Save")
++			_dialog.dialog_hide_on_ok = false
++			_dialog.confirmed.connect(_confirm)
++			add_child(_dialog)
++			var box := VBoxContainer.new()
++			_dialog.add_child(box)
++			_name_input = LineEdit.new()
++			_name_input.placeholder_text = _inspector._label("Název předvolby", "Preset name")
++			_name_input.max_length = 80
++			_name_input.text_submitted.connect(func(_value: String) -> void: _confirm())
++			box.add_child(_name_input)
++			_message = Label.new()
++			_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++			box.add_child(_message)
++		_name_input.clear()
++		_message.text = ""
++		_dialog.popup_centered(Vector2i(420, 120))
++		_name_input.grab_focus()
++
++	func _confirm() -> void:
++		var river := get_edited_object()
++		if river == null:
++			_dialog.hide()
++			return
++		_message.text = _inspector._save_preset(_name_input.text.strip_edges(), river)
++		if _message.text.is_empty() and is_instance_valid(_dialog):
++			_dialog.hide()
++			_update_property()
+diff --git a/project/addons/terraweaver/terraweaver/water_preset_inspector.gd.uid b/project/addons/terraweaver/terraweaver/water_preset_inspector.gd.uid
+new file mode 100644
+index 0000000..7ac3ced
+--- /dev/null
++++ b/project/addons/terraweaver/terraweaver/water_preset_inspector.gd.uid
+@@ -0,0 +1 @@
++uid://oftainpce03b
+diff --git a/src/core/path_field.h b/src/core/path_field.h
+index 1025d95..5a45ac1 100644
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -103,6 +103,7 @@ struct PathDef {
+ 	bool river = false; // rivers that overlap merge their channels (the deeper wins); anything else: the later wins
+ 	bool river_cut_only = false;
+ 	float contained_bank_slope = 0.f;
++	bool contained_flat_bed = false;
+ 	int receiving_road = -1; // index of the road this branch ends on
+ 	std::vector<float> main_crossings; // world X/Z pairs of explicitly selected crossings
+ 	float junction_radius = 0.f; // rebuilt from the two road profiles
+@@ -714,9 +715,23 @@ struct PathField {
+ 			if (e.d >= e.hw + ext + e.sh + P.extra_reach()) return p_h;
+ 			if (P.contained_bank_slope > 0.f) {
+ 				const float reach = std::max(0.01f, e.hw + e.sh);
+-				const float limit = P.contained_bank_slope * reach / 1.5f;
++				// Reserve part of the footprint for the flat bed. A deeper cut needs
++				// more of the footprint for its banks or an explicit wider channel.
++				const float flat = P.contained_flat_bed ? 0.35f * e.hw : 0.f;
++				const float limit = P.contained_bank_slope * (reach - flat) / 1.5f;
+ 				const float cut = std::clamp(p_h - e.y + P.depth + e.dd, P.river_cut_only ? 0.f : -limit, limit);
+-				return p_h - cut * (1.f - smoothstep(0.f, reach, e.d)) * e.end_weight;
++				const float lean = std::clamp(e.side * e.bend, -1.f, 1.f);
++				const float t = std::clamp(e.d / reach, 0.f, 1.f);
++				float profile = 1.f - smoothstep(flat, reach, e.d);
++				if (!P.contained_flat_bed && !P.bank.empty()) {
++					const float rim = P.bank_at(1.f);
++					const float range = P.bank_at(0.f) - rim;
++					if (std::fabs(range) > 1e-5f)
++						profile = 0.65f * profile + 0.35f * std::clamp((P.bank_at(t) - rim) / range, 0.f, 1.f);
++				}
++				// Lean is zero at the centre and the rim, so it cannot lift a new embankment.
++				profile += 0.65f * lean * t * profile * (1.f - profile);
++				return p_h - cut * profile * e.end_weight;
+ 			}
+ 			if (e.d <= e.hw + ext) {
+ 				float t = e.hw > 1e-6f ? e.d / e.hw : 0.f;
+diff --git a/src/core/scatter_core.h b/src/core/scatter_core.h
+index 384bce1..9b50502 100644
+--- a/src/core/scatter_core.h
++++ b/src/core/scatter_core.h
+@@ -1111,6 +1111,11 @@ inline void hash_paths(Hasher &r, const PathField *p_paths) {
+ 		r.vec(d.bank);
+ 		r.f(d.bank_slope);
+ 		r.f(d.slope_reach);
++		if (d.contained_bank_slope > 0.f) {
++			r.word(0x626f756e64656432ull);
++			r.f(d.contained_bank_slope);
++			r.i(d.contained_flat_bed);
++		}
+ 		if (d.wall_reach > 0.f) { // laid-back walls (0.9.0): only paths they change get a new key
+ 			r.f(d.wall_reach);
+ 			r.f(d.wall_m);
+diff --git a/src/river_sound.cpp b/src/river_sound.cpp
+index 7c97308..e0d25dc 100644
+--- a/src/river_sound.cpp
++++ b/src/river_sound.cpp
+@@ -190,13 +190,56 @@ bool RiverSound::ensure_map(bool p_now) {
+ 	return !map.empty();
+ }
+ 
++bool RiverSound::displayed_level(const Vector3 &p_pos, float &r_level) {
++	const Ref<ArrayMesh> mesh = path->displayed_mesh();
++	if (!path->get_enabled() || !path->is_visible_in_tree() || mesh.is_null() || mesh->get_surface_count() == 0) return false;
++	const AABB bounds = mesh->get_aabb();
++	const Vector3 end = bounds.get_end();
++	if (p_pos.x < bounds.position.x || p_pos.x > end.x || p_pos.z < bounds.position.z || p_pos.z > end.z) return false;
++	auto cell = [](float v) { return (int)std::floor(v / 8.f); };
++	auto key = [](int x, int z) { return (uint64_t)(uint32_t)x << 32 | (uint32_t)z; };
++	const uint64_t id = mesh->get_instance_id();
++	if (surface_id != id) {
++		surface_id = id;
++		surface_bins.clear();
++		const Array arrays = mesh->surface_get_arrays(0);
++		surface_vertices = arrays[Mesh::ARRAY_VERTEX];
++		surface_indices = arrays[Mesh::ARRAY_INDEX];
++		const int count = surface_indices.is_empty() ? surface_vertices.size() : surface_indices.size();
++		for (int i = 0; i + 2 < count; i += 3) {
++			const Vector3 a = surface_vertices[surface_indices.is_empty() ? i : surface_indices[i]];
++			const Vector3 b = surface_vertices[surface_indices.is_empty() ? i + 1 : surface_indices[i + 1]];
++			const Vector3 c = surface_vertices[surface_indices.is_empty() ? i + 2 : surface_indices[i + 2]];
++			for (int z = cell(std::min({ a.z, b.z, c.z })); z <= cell(std::max({ a.z, b.z, c.z })); z++)
++				for (int x = cell(std::min({ a.x, b.x, c.x })); x <= cell(std::max({ a.x, b.x, c.x })); x++)
++					surface_bins[key(x, z)].push_back(i);
++		}
++	}
++	const auto it = surface_bins.find(key(cell(p_pos.x), cell(p_pos.z)));
++	if (it == surface_bins.end()) return false;
++	r_level = -INFINITY;
++	for (const int i : it->second) {
++		const Vector3 a = surface_vertices[surface_indices.is_empty() ? i : surface_indices[i]];
++		const Vector3 b = surface_vertices[surface_indices.is_empty() ? i + 1 : surface_indices[i + 1]] - a;
++		const Vector3 c = surface_vertices[surface_indices.is_empty() ? i + 2 : surface_indices[i + 2]] - a;
++		const Vector3 p = p_pos - a;
++		const float area = b.x * c.z - b.z * c.x;
++		if (std::fabs(area) < 1e-8f) continue;
++		const float u = (p.x * c.z - p.z * c.x) / area;
++		const float v = (b.x * p.z - b.z * p.x) / area;
++		if (u >= -1e-5f && v >= -1e-5f && u + v <= 1.f + 1e-5f) r_level = std::max(r_level, (float)(a.y + u * b.y + v * c.y));
++	}
++	return std::isfinite(r_level);
++}
++
+ bool RiverSound::water_at(const Vector3 &p_pos, float &r_level, float &r_depth, Vector3 &r_current) {
+-	if (!ensure_map(true)) return false;
++	if (!displayed_level(p_pos, r_level)) return false;
+ 	TerraWeaverWorld *ts = path->get_scatter();
+ 	const float ground = ts ? ts->get_terrain_height(p_pos) : NAN;
+-	if (!std::isfinite(ground)) return false;
+-	float cx, cz;
+-	if (!map.water_at(p_pos.x, p_pos.z, ground, r_level, r_depth, cx, cz, path->get_water_flow_direction() == 1)) return false;
++	if (!std::isfinite(ground) || ground >= r_level) return false;
++	r_depth = r_level - ground;
++	float cx = 0.f, cz = 0.f, level, depth;
++	if (ensure_map(true)) map.water_at(p_pos.x, p_pos.z, ground, level, depth, cx, cz, path->get_water_flow_direction() == 1);
+ 	r_current = Vector3(cx, 0.f, cz);
+ 	return true;
+ }
+diff --git a/src/river_sound.h b/src/river_sound.h
+index 117849d..0cba4d3 100644
+--- a/src/river_sound.h
++++ b/src/river_sound.h
+@@ -2,10 +2,13 @@
+ 
+ #include <cstdint>
+ #include <map>
++#include <unordered_map>
+ #include <vector>
+ 
+ #include <godot_cpp/classes/audio_stream.hpp>
+ #include <godot_cpp/variant/vector3.hpp>
++#include <godot_cpp/variant/packed_int32_array.hpp>
++#include <godot_cpp/variant/packed_vector3_array.hpp>
+ 
+ #include "core/river_sound.h"
+ 
+@@ -68,6 +71,10 @@ private:
+ 
+ 	TerraWeaverPath *path;
+ 	sc::RiverSoundMap map;
++	uint64_t surface_id = 0;
++	godot::PackedVector3Array surface_vertices;
++	godot::PackedInt32Array surface_indices;
++	std::unordered_map<uint64_t, std::vector<int>> surface_bins;
+ 	uint32_t map_version = UINT32_MAX, modes_version = UINT32_MAX;
+ 	double retry = 0.0, time = 0.0, markers_next = 0.0;
+ 	float mean_hw = 2.f;
+@@ -81,6 +88,7 @@ private:
+ 	std::map<uint64_t, double> started; // player -> when it was last started (is_playing() is false until the audio thread runs it)
+ 
+ 	bool ensure_map(bool p_now);
++	bool displayed_level(const godot::Vector3 &p_pos, float &r_level);
+ 	godot::AudioStreamPlayer3D *player(uint64_t p_id) const;
+ 	uint64_t make_player(const godot::Ref<godot::AudioStream> &p_stream, godot::Node *p_parent, const char *p_name);
+ 	void free_player(uint64_t &r_id);
+diff --git a/src/terrain_path.cpp b/src/terrain_path.cpp
+index 0e16a7b..9d63f8a 100644
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -1103,13 +1103,17 @@ static bool has_usable_surface_material(const Ref<Material> &p_material) {
+ 	return shader_material.is_null() || shader_material->get_shader().is_valid();
+ }
+ 
+-void TerraWeaverPath::show_mesh() {
+-	if (!mesh_instance.is_valid()) return;
+-	RenderingServer *rs = RenderingServer::get_singleton();
++Ref<ArrayMesh> TerraWeaverPath::displayed_mesh() const {
+ 	// while rivers simulate with the live view, the one that runs them shows the water of all of them
+ 	const bool live = sim_job && is_live_previewing();
+-	const Ref<ArrayMesh> shown = live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) :
++	return live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) :
+ 			(drag_preview_mesh.is_valid() ? drag_preview_mesh : surface_mesh);
++}
++
++void TerraWeaverPath::show_mesh() {
++	if (!mesh_instance.is_valid()) return;
++	RenderingServer *rs = RenderingServer::get_singleton();
++	const Ref<ArrayMesh> shown = displayed_mesh();
+ 	const bool on = mesh_type != 0 && get_enabled() && shown.is_valid();
+ 	rs->instance_set_base(mesh_instance, on ? shown->get_rid() : RID());
+ 	displayed_surface_material.unref();
+@@ -2052,6 +2056,7 @@ void TerraWeaverPath::_on_sim_result_changed() {
+ 	show_mesh();
+ 	compute_bank_report();
+ 	refresh_warnings();
++	notify_property_list_changed();
+ 	update_gizmos();
+ 	if (uses_wetness())
+ 		if (TerraWeaverWorld *world = get_scatter()) world->refresh_river_wetness(get_bounds().grow(8.f));
+@@ -3043,6 +3048,7 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
+ 		}
+ 	}
+ 	sim_active = true;
++	notify_property_list_changed();
+ 	sim_signature = p_job.signatures[p_index];
+ 	sim_stale = compute_sim_signature() != sim_signature; // the path may have been edited while it ran
+ 	const int others = (int)p_job.members.size() - 1;
+@@ -3259,6 +3265,7 @@ void TerraWeaverPath::clear_simulation() {
+ 	sim_levels.clear();
+ 	sim_message = String();
+ 	refresh_warnings();
++	notify_property_list_changed();
+ 	rebuild_surface_mesh(); // back to the fixed-level water
+ 	commit_sim_change("Clear river simulation", before);
+ 	if (uses_wetness())
+@@ -4063,6 +4070,7 @@ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
+ 	if (n == StringName("rebuild_mesh_now") && none) p_property.usage = PROPERTY_USAGE_NONE;
+ 	if (n == StringName("mesh_offset") && mesh_type != 1) p_property.usage = PROPERTY_USAGE_STORAGE;
+ 	if (n == StringName("water_level") && mesh_type != 2) p_property.usage = PROPERTY_USAGE_STORAGE;
++	if (n == StringName("water_level") && mesh_type == 2 && sim_active) p_property.usage |= PROPERTY_USAGE_READ_ONLY;
+ 	if ((n == StringName("bank_wetness") || n == StringName("wet_band_height")) && path_mode != 1 && mesh_type != 2) p_property.usage = PROPERTY_USAGE_STORAGE;
+ 	if (String(n).begins_with("sound_") && mesh_type != 2) p_property.usage = PROPERTY_USAGE_STORAGE; // the Sound group only for water
+ 	// P4: the stored result is not edited by hand; the Simulation group only for water
+@@ -4337,7 +4345,7 @@ void TerraWeaverPath::_bind_methods() {
+ 	ClassDB::bind_method(D_METHOD("get_spray_stats"), &TerraWeaverPath::get_spray_stats);
+ 	ADD_SIGNAL(MethodInfo("water_entered", PropertyInfo(Variant::OBJECT, "body", PROPERTY_HINT_NODE_TYPE, "Node3D"), PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::FLOAT, "speed")));
+ 	ADD_SIGNAL(MethodInfo("water_exited", PropertyInfo(Variant::OBJECT, "body", PROPERTY_HINT_NODE_TYPE, "Node3D"), PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::FLOAT, "speed")));
+-	ADD_GROUP("Simulation", "sim_");
++	ADD_GROUP("Simulation", "");
+ 	SP_BIND_RANGE(sim_discharge, Variant::FLOAT, "0,500,0.01,or_greater,suffix:m³/s")
+ 	SP_BIND_RANGE(river_outlet_depth, Variant::FLOAT, "-1,20,0.05,or_greater,suffix:m")
+ 	ClassDB::bind_method(D_METHOD("set_sim_quality", "value"), &TerraWeaverPath::set_sim_quality);
+diff --git a/src/terrain_path.h b/src/terrain_path.h
+index b309707..acc7eb5 100644
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -324,6 +324,7 @@ private:
+ 	void free_mesh_instance();
+ 	void show_mesh();
+ 	void on_mesh_setting_changed();
++	Ref<ArrayMesh> displayed_mesh() const;
+ 
+ 	void set_curve_slot(Ref<Curve> &r_slot, const Ref<Curve> &p_value);
+ 	void on_sub_changed() { notify_changed(); }
+diff --git a/src/terrain_scatter.cpp b/src/terrain_scatter.cpp
+index ac47cc8..4de0291 100644
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -2049,6 +2049,7 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 		for (int k = 0; k < 64; k++) r_def.bank[k] = bc->sample_baked(a + (b - a) * (float)k / 63.f);
+ 	} else if (p_path->use_bed_shape() == 1) {
+ 		r_def.bank = sc::flat_bed_profile(); // water spreads across the whole width, not just down the middle
++		r_def.contained_flat_bed = true;
+ 	}
+ 	r_def.update_wall(); // (PathField::build does it again; reach() is asked before that)
+ 	const PackedInt32Array ct = p_path->get_center_textures(), st = p_path->get_shoulder_textures();
+diff --git a/tests/core_test.cpp b/tests/core_test.cpp
+index bf3aa44..7c55df4 100644
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -197,6 +197,18 @@ static void test_river_profiles_and_exclusions() {
+ 	CHECK(std::fabs(field.carve(50.f, 2.f, 20.f, hits) - field.carve(50.f, 1.f, 20.f, hits)) <= river.contained_bank_slope,
+ 			"the default river does not cut a steep wall at the channel edge");
+ 	CHECK(field.carve(50.f, 5.1f, 20.f, hits) == 0.f, "default river follows the authored footprint");
++	const float rounded = field.carve(50.f, 2.f, 20.f, hits);
++	river.contained_flat_bed = true;
++	field.paths = { river };
++	field.build();
++	CHECK(field.carve(50.f, 2.f, 20.f, hits) < rounded - 0.1f, "flat bounded profile differs from rounded");
++	CHECK(std::fabs(field.carve(50.f, 0.f, 20.f, hits) - field.carve(50.f, 0.5f, 20.f, hits)) < 0.001f, "flat bounded profile has a shelf");
++	for (auto &point : river.s) point.bend = 0.8f;
++	field.paths = { river };
++	field.build();
++	CHECK(std::fabs(field.carve(50.f, 2.f, 20.f, hits) - field.carve(50.f, -2.f, 20.f, hits)) > 0.05f, "bounded profile responds to bend asymmetry");
++	for (auto &point : river.s) point.bend = 0.f;
++	river.contained_flat_bed = false;
+ 	river.depth = 3.f;
+ 	for (auto &point : river.s) point.hw = 15.f;
+ 	field.paths = { river };
