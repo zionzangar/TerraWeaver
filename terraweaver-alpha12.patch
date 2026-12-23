@@ -1,0 +1,228 @@
+diff --git a/project/addons/terraweaver/VERSION b/project/addons/terraweaver/VERSION
+index 9fac308..35abd93 100644
+--- a/project/addons/terraweaver/VERSION
++++ b/project/addons/terraweaver/VERSION
+@@ -1 +1 @@
+-0.1.0-alpha.11
++0.1.0-alpha.12
+diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
+index 981796f..d1fcd81 100644
+--- a/project/addons/terraweaver/locale/cs.json
++++ b/project/addons/terraweaver/locale/cs.json
+@@ -9,10 +9,8 @@
+   "property_tip:TerraWeaverUnderwaterView.turbidity": "Určuje viditelnost pod vodou. S vyšší hodnotou mizí vzdálené objekty dříve.",
+   "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Určuje, jak rychle slábne světlo s hloubkou pod hladinou.",
+   "property_tip:TerraWeaverUnderwaterView.transition_width": "Vzdálenost v metrech na každou stranu od hladiny, v níž se podvodní efekt kamery plynule zapíná nebo vypíná.",
+-  "property:river_fit_banks": "Přizpůsobit břehy uvnitř profilu",
+   "property:river_source_width": "Šířka u pramene",
+   "property:river_mouth_width": "Šířka u ústí",
+-  "property_tip:TerraWeaverPath.river_fit_banks": "Při zakázaném rozšíření použije pozvolný břeh a podle potřeby změlčí dno, aby se zadaný úhel vešel do koryta a jeho okrajů.",
+   "property_tip:TerraWeaverPath.river_source_width": "Základní šířka v metrech v prvním bodu. Nula použije hodnotu Šířka. Křivka šířky a odchylky bodů se uplatní dál.",
+   "property_tip:TerraWeaverPath.river_mouth_width": "Základní šířka v metrech v posledním bodu. Nula použije hodnotu Šířka. Změna od pramene se rozloží po délce toku.",
+   "Channel width": "Šířka koryta",
+@@ -785,7 +783,7 @@
+   "property_tip:TerraWeaverPath.mesh_cast_shadows": "Určuje, zda povrch vrhá stíny. Vodní hladina je standardně vypíná, silnice zapíná.",
+   "property_tip:TerraWeaverPath.max_cut": "Maximální snížení vyhlazené střední výšky pod původním terénem, navíc k hloubce. V prudkém svahu zabrání hlubokému zářezu.",
+   "property_tip:TerraWeaverPath.bend_asymmetry": "U řek prohlubuje vnější břeh v zatáčkách a zvyšuje vnitřní břeh. 0 zachová stejný příčný profil podél toku. Po změně simulujte znovu.",
+-  "property_tip:TerraWeaverPath.bank_angle": "Maximální sklon terénu vedle cesty ve stupních. Při velkém rozdílu výšek se krajnice rozšíří; 0 omezení vypíná.",
++  "property_tip:TerraWeaverPath.bank_angle": "U řek určuje požadovaný sklon břehů ve stupních. Nula použije výchozích 40 stupňů. Při zakázaném rozšíření se přechod vejde do profilu a dno se podle potřeby změlčí. U cest nula omezení vypne.",
+   "property_tip:TerraWeaverPath.steep_narrowing": "Zúžení koryta na prudkých úsecích. Vyšší hodnota zužuje řeku více se vzrůstajícím sklonem.",
+   "property_tip:TerraWeaverPath.water_preset": "Barevná předvolba výchozího shaderu řeky: čirý proud, ledovcově tyrkysová, zelená, tmavý lesní potok, bahnitá nebo vlastní.",
+   "property_tip:TerraWeaverPath.water_absorption": "Rychlost absorpce červené, zelené a modré složky na metr vody ve vlastní předvolbě.",
+diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
+index d57f90e..e3be2f2 100644
+--- a/project/addons/terraweaver/locale/en.json
++++ b/project/addons/terraweaver/locale/en.json
+@@ -9,10 +9,8 @@
+   "property_tip:TerraWeaverUnderwaterView.turbidity": "Controls visibility underwater. Higher values hide distant objects sooner.",
+   "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Controls how quickly light fades with depth below the surface.",
+   "property_tip:TerraWeaverUnderwaterView.transition_width": "Distance in meters on either side of the water surface over which the camera effect fades in or out.",
+-  "property:river_fit_banks": "Fit banks within the profile",
+   "property:river_source_width": "Width at the source",
+   "property:river_mouth_width": "Width at the mouth",
+-  "property_tip:TerraWeaverPath.river_fit_banks": "Use a smooth bank and make the bed shallower where the requested angle cannot fit inside the channel and shoulders. Applies with widening off.",
+   "property_tip:TerraWeaverPath.river_source_width": "Base width in meters at the first point. Zero uses Width. The width curve and local point offsets still modify the profile.",
+   "property_tip:TerraWeaverPath.river_mouth_width": "Base width in meters at the last point. Zero uses Width. The profile transitions from the source along the length of the route.",
+   "Channel width": "Channel width",
+@@ -785,7 +783,7 @@
+   "property_tip:TerraWeaverPath.mesh_cast_shadows": "Whether the surface casts shadows. Choosing Water surface turns it off, Road surface on.",
+   "property_tip:TerraWeaverPath.max_cut": "With Height mode Follow terrain smoothed: the smoothed centre height never goes more than this below the ground under it (on top of Depth). On steep ground the path then follows the slope (rapids) instead of cutting a trench into the hill. Set it high for no limit.",
+   "property_tip:TerraWeaverPath.bend_asymmetry": "Rivers only. How much the bed leans in bends, as a real river's does: the outer bank is scoured up to 50 % deeper with a steeper bank, the inner bank rises into a shallow point bar (gravel that may stand out of the water). How much a bend leans also depends on how tight it is for the river's width: fully at a radius of 2.5 widths, a quarter at 10 widths, not at all on straight reaches. The centre line keeps its depth, so the water level does not change. 0 = the same cross-section all along. Simulate again after changing it.",
+-  "property_tip:TerraWeaverPath.bank_angle": "Degrees. The ground beside the path is never steeper than this: where the height difference to your terrain is large, the shoulder widens (a cut is laid back, an embankment spreads out), still with a soft profile. About 35 to 45 degrees is what loose ground holds. 0 = off (the shoulder width alone, which can give near-vertical walls).",
++  "property_tip:TerraWeaverPath.bank_angle": "Desired bank angle in degrees. Rivers use 40 degrees when set to zero. With widening off, banks stay within the profile and the bed becomes shallower where necessary. For roads, zero disables the limit.",
+   "property_tip:TerraWeaverPath.steep_narrowing": "Narrower on steep stretches: width x 1 / (1 + steep_narrowing x 2 x grade). At 1, a 25 % grade gives two thirds of the width. Choosing River sets 0.5.",
+   "property_tip:TerraWeaverPath.water_preset": "Colour of this river (Water surface with the addon's river shader). Material: the material's own colour. Clear stream, Turquoise (glacial), Green river, Dark forest creek (tea-brown), Muddy: presets of absorption, scatter colour and turbidity. Custom: Water absorption, Water scatter color and Water turbidity (choosing a preset first fills them in).",
+   "property_tip:TerraWeaverPath.water_absorption": "Custom preset: how fast red, green and blue are absorbed per metre of water.",
+diff --git a/project/addons/terraweaver/plugin.cfg b/project/addons/terraweaver/plugin.cfg
+index 20b03bc..0ec3c1e 100644
+--- a/project/addons/terraweaver/plugin.cfg
++++ b/project/addons/terraweaver/plugin.cfg
+@@ -2,5 +2,5 @@
+ name="TerraWeaver"
+ description="World Building Toolkit for Godot"
+ author="Zion Zangar"
+-version="0.1.0-alpha.11"
++version="0.1.0-alpha.12"
+ script="plugin.gd"
+diff --git a/src/core/path_field.h b/src/core/path_field.h
+index 957ade8..1025d95 100644
+--- a/src/core/path_field.h
++++ b/src/core/path_field.h
+@@ -27,6 +27,14 @@ namespace sc {
+ 
+ inline float lut_sample(const std::vector<float> &p_lut, float p_t); // scatter_core.h
+ inline float smoothstep(float a, float b, float x);
++
++inline float bank_slope_for_angle(float p_angle) {
++	return std::tan(std::min(89.f, p_angle) * 0.017453293f);
++}
++
++inline float river_bank_angle(float p_angle) {
++	return p_angle > 0.f ? p_angle : 40.f;
++}
+ inline float value_noise(uint64_t seed, float x, float y);
+ inline void smooth_heights(std::vector<float> &r_y, int p_window); // below
+ 
+@@ -706,7 +714,8 @@ struct PathField {
+ 			if (e.d >= e.hw + ext + e.sh + P.extra_reach()) return p_h;
+ 			if (P.contained_bank_slope > 0.f) {
+ 				const float reach = std::max(0.01f, e.hw + e.sh);
+-				const float cut = std::clamp(p_h - e.y + P.depth + e.dd, 0.f, P.contained_bank_slope * reach / 1.5f);
++				const float limit = P.contained_bank_slope * reach / 1.5f;
++				const float cut = std::clamp(p_h - e.y + P.depth + e.dd, P.river_cut_only ? 0.f : -limit, limit);
+ 				return p_h - cut * (1.f - smoothstep(0.f, reach, e.d)) * e.end_weight;
+ 			}
+ 			if (e.d <= e.hw + ext) {
+diff --git a/src/path_route_editor.cpp b/src/path_route_editor.cpp
+index 1ecd436..b75a6ab 100644
+--- a/src/path_route_editor.cpp
++++ b/src/path_route_editor.cpp
+@@ -563,7 +563,6 @@ void TerraWeaverEditorPlugin::finish_route() {
+ 	path->set_name(scatter_tr(river ? "River" : "Road"));
+ 	path->set_path_mode(river ? 1 : 0);
+ 	if (river) {
+-		path->set_river_fit_banks(true);
+ 		path->set_width(route_river_width->get_value());
+ 		path->set_depth(route_river_depth->get_value());
+ 		path->set_river_allow_widening(route_river_widen->is_pressed());
+diff --git a/src/terrain_path.cpp b/src/terrain_path.cpp
+index 3ba384d..0e16a7b 100644
+--- a/src/terrain_path.cpp
++++ b/src/terrain_path.cpp
+@@ -169,9 +169,10 @@ float TerraWeaverPath::get_bounds_margin() const {
+ 
+ float TerraWeaverPath::get_slope_reach() const {
+ 	if (path_mode == 1 && !river_allow_widening) return 0.f;
+-	if (use_bank_angle() <= 0.f) return 0.f;
++	const float angle = path_mode == 1 ? sc::river_bank_angle(use_bank_angle()) : use_bank_angle();
++	if (angle <= 0.f) return 0.f;
+ 	// enough for the deepest cut the path allows (max_cut + depth) plus a margin, at the bank angle; at most 40 m
+-	const float t = std::tan(std::min(89.f, use_bank_angle()) * 0.017453293f);
++	const float t = sc::bank_slope_for_angle(angle);
+ 	float deepest = 0.f; // P8
+ 	for (int i = 0; i < point_depth_offsets.size(); i++) deepest = std::max(deepest, (float)point_depth_offsets[i]);
+ 	float steps = 0.f; // a stepped reach cuts up to a fall's height, and its pool deeper
+@@ -2155,8 +2156,8 @@ String TerraWeaverPath::compute_sim_signature() const {
+ 				String::num(river_min_grade, 4) + "," + String::num_int64(river_rapid_mouth) + "," +
+ 				String::num(river_mouth_reach, 3) + "," + String::num(river_outlet_depth, 3) + "," +
+ 				String::num_int64(river_allow_widening) + "," + String::num(river_target_fill, 3);
+-		if (river_source_width > 0.f || river_mouth_width > 0.f || river_fit_banks)
+-			s += "alpha11:" + String::num(river_source_width, 3) + "," + String::num(river_mouth_width, 3) + "," + String::num_int64(river_fit_banks);
++		s += "alpha11:" + String::num(river_source_width, 3) + "," + String::num(river_mouth_width, 3) + ",1";
++		if (river_allow_fill || use_bank_angle() <= 0.f) s += "alpha12:river-bank";
+ 	}
+ 	if (sim_resolution != 0.f || sim_corridor != 6.f || sim_roughness != 0.f || sim_source_width != 1.f || sim_solver != 0)
+ 		s += "sim:" + String::num(sim_resolution, 3) + "," + String::num(sim_corridor, 3) + "," + String::num(sim_roughness, 4) + "," + String::num(sim_source_width, 3) + "," + String::num(sim_solver);
+@@ -2246,7 +2247,6 @@ TerraWeaverPath *TerraWeaverPath::make_branch(const PackedVector3Array &p_points
+ 	b->set_name("Branch");
+ 	if (path_mode == 1) {
+ 		b->set_path_mode(1);
+-		b->set_river_fit_banks(true);
+ 		b->set_depth(depth);
+ 		b->set_water_level(water_level);
+ 		b->set_mesh_type(mesh_type);
+@@ -4115,7 +4115,9 @@ void TerraWeaverPath::_bind_methods() {
+ 	SP_BIND(carve, Variant::BOOL)
+ 	SP_BIND(river_allow_fill, Variant::BOOL)
+ 	SP_BIND(river_allow_widening, Variant::BOOL)
+-	SP_BIND(river_fit_banks, Variant::BOOL)
++	ClassDB::bind_method(D_METHOD("set_river_fit_banks", "value"), &TerraWeaverPath::set_river_fit_banks);
++	ClassDB::bind_method(D_METHOD("get_river_fit_banks"), &TerraWeaverPath::get_river_fit_banks);
++	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "river_fit_banks", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "set_river_fit_banks", "get_river_fit_banks");
+ 	SP_BIND_RANGE(river_source_width, Variant::FLOAT, "0,500,0.1,or_greater,suffix:m")
+ 	SP_BIND_RANGE(river_mouth_width, Variant::FLOAT, "0,500,0.1,or_greater,suffix:m")
+ 	SP_BIND_RANGE(river_target_fill, Variant::FLOAT, "-1,1,0.01")
+diff --git a/src/terrain_path.h b/src/terrain_path.h
+index eea7657..b309707 100644
+--- a/src/terrain_path.h
++++ b/src/terrain_path.h
+@@ -100,7 +100,6 @@ private:
+ 	bool carve = true;
+ 	bool river_allow_fill = false;
+ 	bool river_allow_widening = false;
+-	bool river_fit_banks = false; // keep the authored profile in existing scenes
+ 	float river_source_width = 0.f;
+ 	float river_mouth_width = 0.f;
+ 	float river_target_fill = -1.f; // -1 uses the authored water level and existing automatic inflow
+@@ -394,7 +393,9 @@ public:
+ 	SP_PROP(bool, carve)
+ 	SP_PROP(bool, river_allow_fill)
+ 	SP_PROP(bool, river_allow_widening)
+-	SP_PROP(bool, river_fit_banks)
++	// Legacy property from alpha11. Old scenes may still contain it.
++	void set_river_fit_banks(bool) {}
++	bool get_river_fit_banks() const { return true; }
+ 	SP_PROP(float, river_source_width)
+ 	SP_PROP(float, river_mouth_width)
+ 	SP_PROP(float, river_target_fill)
+diff --git a/src/terrain_scatter.cpp b/src/terrain_scatter.cpp
+index bfb652a..ac47cc8 100644
+--- a/src/terrain_scatter.cpp
++++ b/src/terrain_scatter.cpp
+@@ -2035,10 +2035,11 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 	}
+ 	r_def.depth = p_path->get_depth();
+ 	r_def.step_reach = unstepped.empty() ? -1.f : p_path->get_step_width();
+-	if (r_def.river && p_path->get_river_fit_banks() && !p_path->get_river_allow_widening() && p_path->use_bank_angle() > 0.f)
+-		r_def.contained_bank_slope = std::tan(std::min(89.f, p_path->use_bank_angle()) * 0.017453293f);
+-	if (p_path->use_bank_angle() > 0.f && (!r_def.river || p_path->get_river_allow_widening())) { // P5: banks no steeper than this
+-		r_def.bank_slope = std::tan(std::min(89.f, p_path->use_bank_angle()) * 0.017453293f);
++	const float angle = r_def.river ? sc::river_bank_angle(p_path->use_bank_angle()) : p_path->use_bank_angle();
++	if (r_def.river && !p_path->get_river_allow_widening()) {
++		r_def.contained_bank_slope = sc::bank_slope_for_angle(angle);
++	} else if (angle > 0.f) {
++		r_def.bank_slope = sc::bank_slope_for_angle(angle);
+ 		r_def.slope_reach = p_path->get_slope_reach();
+ 	}
+ 	Ref<Curve> bc = p_path->get_bank_curve();
+diff --git a/tests/core_test.cpp b/tests/core_test.cpp
+index a0274c8..bf3aa44 100644
+--- a/tests/core_test.cpp
++++ b/tests/core_test.cpp
+@@ -175,7 +175,7 @@ static void test_river_profiles_and_exclusions() {
+ 	CHECK(field.carve(50.f, 2.8f, 0.f, hits) <= 0.f, "cut-only river cannot build a raised bank");
+ 
+ 	river.depth = 3.f;
+-	river.contained_bank_slope = std::tan(25.f * 0.017453293f);
++	river.contained_bank_slope = sc::bank_slope_for_angle(sc::river_bank_angle(25.f));
+ 	river.s = { { 0.f, 0.f, 20.f, 5.f, 3.f }, { 100.f, 0.f, 20.f, 5.f, 3.f } };
+ 	field.paths = { river };
+ 	field.build();
+@@ -187,6 +187,17 @@ static void test_river_profiles_and_exclusions() {
+ 		before = after;
+ 	}
+ 	CHECK(field.carve(50.f, 8.1f, 20.f, hits) == 0.f, "contained banks do not excavate outside the shoulders");
++	CHECK(sc::river_bank_angle(0.f) == 40.f, "zero river bank angle uses a bounded default");
++	river.contained_bank_slope = sc::bank_slope_for_angle(sc::river_bank_angle(0.f));
++	river.depth = 1.5f;
++	river.s = { { 0.f, 0.f, 20.f, 2.f, 3.f }, { 100.f, 0.f, 20.f, 2.f, 3.f } };
++	field.paths = { river };
++	field.build();
++	CHECK(std::fabs(field.carve(50.f, 0.f, 20.f, hits) + 1.5f) < 0.001f, "a default four-meter channel keeps its 1.5 m depth");
++	CHECK(std::fabs(field.carve(50.f, 2.f, 20.f, hits) - field.carve(50.f, 1.f, 20.f, hits)) <= river.contained_bank_slope,
++			"the default river does not cut a steep wall at the channel edge");
++	CHECK(field.carve(50.f, 5.1f, 20.f, hits) == 0.f, "default river follows the authored footprint");
++	river.depth = 3.f;
+ 	for (auto &point : river.s) point.hw = 15.f;
+ 	field.paths = { river };
+ 	field.build();
