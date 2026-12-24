@@ -2,7 +2,7 @@ name: TerraWeaver Windows alpha
 on:
   push:
     branches: [build/alpha.13-river-audit]
-    paths: ['terraweaver-alpha14-runtime-terrain.patch']
+    paths: ['terraweaver-alpha15-river-levels.patch']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +37,7 @@ jobs:
           git apply ../terraweaver-alpha12.patch
           git apply ../terraweaver-alpha13-river-audit.patch
           git apply ../terraweaver-alpha14-runtime-terrain.patch
+          git apply ../terraweaver-alpha15-river-levels.patch
           python3 tests/locale_test.py
           python3 tests/delimiter_test.py
           g++ -O2 -std=c++17 -pthread tests/core_test.cpp -o /tmp/core_test
@@ -81,6 +82,7 @@ jobs:
           git apply ../terraweaver-alpha12.patch
           git apply ../terraweaver-alpha13-river-audit.patch
           git apply ../terraweaver-alpha14-runtime-terrain.patch
+          git apply ../terraweaver-alpha15-river-levels.patch
           python tests/locale_test.py
           python tests/delimiter_test.py
       - run: python -m pip install scons
@@ -152,11 +154,11 @@ jobs:
       - run: |
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_debug.x86_64.dll
           test -f dist/addons/terraweaver/bin/libterraweaver.windows.template_release.x86_64.dll
-          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.14_Windows.zip addons)
+          (cd dist && zip -qr ../TerraWeaver_0.1.0-alpha.15_Windows.zip addons)
       - uses: actions/upload-artifact@v6
         with:
-          name: TerraWeaver-0.1.0-alpha.14-Windows
-          path: TerraWeaver_0.1.0-alpha.14_Windows.zip
+          name: TerraWeaver-0.1.0-alpha.15-Windows
+          path: TerraWeaver_0.1.0-alpha.15_Windows.zip
           if-no-files-found: error
       - name: Publish Windows alpha release
         if: github.ref == 'refs/heads/main'
