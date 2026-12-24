@@ -281,7 +281,7 @@ index e8c858f..dac4324 100644
  			bank_label->add_theme_color_override("font_color", col);
  			if (spilling > 0) {
 diff --git a/src/scatter_inspector.cpp b/src/scatter_inspector.cpp
-index f1f4257..7d69d5a 100644
+index f1f4257..647c200 100644
 --- a/src/scatter_inspector.cpp
 +++ b/src/scatter_inspector.cpp
 @@ -402,10 +402,29 @@ void ScatterAssetPicker::rebuild_buttons(Object *p_assets, int p_count) {
@@ -290,7 +290,7 @@ index f1f4257..7d69d5a 100644
  	const int count = std::max(0, asset_count(assets, kind));
 -	String sig = String::num_int64(assets ? (int64_t)assets->get_instance_id() : 0) + ":" + String::num_int64(count);
 +	const String assets_id = String::num_int64(assets ? (int64_t)assets->get_instance_id() : 0);
-+	String sig = assets_id + ":" + String::num_int64(count);
++	String sig = assets_id + String(":") + String::num_int64(count);
 +	String missing_thumbnails;
  	for (int id = 0; id < count; id++) {
  		const Ref<Resource> a = asset_at(assets, kind, id);
@@ -298,9 +298,9 @@ index f1f4257..7d69d5a 100644
 +		const Ref<Texture2D> icon = asset_icon(a, kind);
 +		sig += String("|") + scatter_terrain_asset_label(a, kind == KIND_MESH, id);
 +		if (icon.is_valid()) {
-+			sig += ":" + String::num_int64((int64_t)icon->get_instance_id());
++			sig += String(":") + String::num_int64((int64_t)icon->get_instance_id());
 +		} else if (kind == KIND_MESH && a.is_valid()) {
-+			missing_thumbnails += ":" + String::num_int64((int64_t)a->get_instance_id());
++			missing_thumbnails += String(":") + String::num_int64((int64_t)a->get_instance_id());
 +		}
 +	}
 +	// Terrain3D normally generates these lazily when its own Mesh tab is opened.
