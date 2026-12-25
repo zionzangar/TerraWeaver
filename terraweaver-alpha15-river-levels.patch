@@ -680,7 +680,7 @@ index b75a6ab..e46ee65 100644
  			}
  		}
 diff --git a/src/scatter_editor_plugin.cpp b/src/scatter_editor_plugin.cpp
-index e8c858f..48ff85c 100644
+index e8c858f..d849dab 100644
 --- a/src/scatter_editor_plugin.cpp
 +++ b/src/scatter_editor_plugin.cpp
 @@ -433,7 +433,7 @@ Control *TerraWeaverEditorPlugin::create_outline_panel(TerraWeaverArea *p_volume
@@ -749,19 +749,27 @@ index e8c858f..48ff85c 100644
  				show_fix = true;
  			} else {
  				fix_message = String();
-@@ -1094,7 +1101,11 @@ void TerraWeaverEditorPlugin::refresh_outline_toolbar() {
+@@ -1089,13 +1096,17 @@ void TerraWeaverEditorPlugin::refresh_outline_toolbar() {
+ 	point_height->set_editable(has_height);
+ 	ground_button->set_disabled(!has_height);
+ 	{ // P8
++		const TerraWeaverPath *spp = path ? Object::cast_to<TerraWeaverPath>(outline->get_volume()) : nullptr;
+ 		float dof = 0.f;
+-		const bool has_depth = path && has_point && outline->get_selected_depth_offset(dof);
++		const bool has_depth = spp && has_point && outline->get_selected_depth_offset(dof);
  		point_depth_label->set_visible(path);
  		point_depth->set_visible(path);
  		point_depth->set_editable(has_depth);
 -		if (has_depth && !point_depth->get_line_edit()->has_focus()) point_depth->set_value_no_signal(std::round(dof * 100.0) / 100.0);
+-		const TerraWeaverPath *spp = path ? Object::cast_to<TerraWeaverPath>(outline->get_volume()) : nullptr;
 +		if (has_depth) {
 +			if (!point_depth->get_line_edit()->has_focus()) point_depth->set_value_no_signal(std::round(dof * 100.0) / 100.0);
 +			point_depth_label->set_tooltip_text(point_depth->get_tooltip_text() + String("\n") +
-+					scatter_tr("Requested cut at this point: {depth} m.").replace("{depth}", String::num(path->get_depth() + dof, 2)));
++					scatter_tr("Requested cut at this point: {depth} m.").replace("{depth}", String::num(spp->get_depth() + dof, 2)));
 +		}
- 		const TerraWeaverPath *spp = path ? Object::cast_to<TerraWeaverPath>(outline->get_volume()) : nullptr;
  		float fs = 1.f;
  		const bool has_speed = spp && spp->get_mesh_type() == 2 && has_point && outline->get_selected_flow_speed(fs);
+ 		point_speed_box->set_visible(spp && spp->get_mesh_type() == 2);
 diff --git a/src/scatter_editor_plugin.h b/src/scatter_editor_plugin.h
 index b8bd5f2..14074e6 100644
 --- a/src/scatter_editor_plugin.h
