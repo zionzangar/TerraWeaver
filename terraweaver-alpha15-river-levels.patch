@@ -108,8 +108,7 @@ index ca43553..3414ca1 100644
    "group:Simulation": "Simulace",
    "group:Streaming": "Průběžné načítání",
    "group:Physics": "Fyzika",
-@@ -1417,10 +1445,6 @@
-   "property:clip_end": "Oříznout konec",
+
    "property_tip:TerraWeaverPath.clip_start": "Ukončí tvarování a malbu na příčném řezu v prvním bodu. Vhodné u nájezdu kresleného od mostu.",
    "property_tip:TerraWeaverPath.clip_end": "Ukončí tvarování a malbu na příčném řezu v posledním bodu. Vhodné u nájezdu kresleného k mostu.",
 -  "Bake terrain changes": "Zapsat změny do terénu",
@@ -222,8 +221,7 @@ index d915553..07f6979 100644
    "group:Simulation": "group:Simulation",
    "group:Streaming": "group:Streaming",
    "group:Physics": "group:Physics",
-@@ -1417,10 +1445,6 @@
-   "property:clip_end": "Clip end",
+
    "property_tip:TerraWeaverPath.clip_start": "Stops shaping and painting at the first point cross-section. Useful for an approach drawn away from a bridge.",
    "property_tip:TerraWeaverPath.clip_end": "Stops shaping and painting at the last point cross-section. Useful for an approach drawn towards a bridge.",
 -  "Bake terrain changes": "Bake terrain changes",
