@@ -6,7 +6,7 @@ index bc345b9..abf9537 100644
 -0.1.0-alpha.14
 +0.1.0-alpha.16
 diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
-index ca43553..f8b175e 100644
+index ca43553..3414ca1 100644
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
 @@ -57,8 +57,6 @@
@@ -70,7 +70,7 @@ index ca43553..f8b175e 100644
    "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.": "U soutoku určuje hladinu přítoku hlavní řeka. Upravte hladinu hlavní řeky nebo prohlubte koryto přítoku před soutokem a znovu zkontrolujte.",
    "Water level lowered to {level} m. Near the junction, the main river may still control the level.": "Hladina snížena na {level} m. U soutoku může hladinu stále určovat hlavní řeka.",
    "Water level lowered to {level} m to stay under the banks.": "Hladina snížena na {level} m, aby zůstala pod břehy.",
-@@ -1236,6 +1233,33 @@
+@@ -1236,6 +1233,37 @@
    "group:Falls": "Vodopády",
    "group:Placement": "Umístění",
    "group:Interaction": "Interakce",
@@ -82,6 +82,10 @@ index ca43553..f8b175e 100644
 +  "Only {value} m under the right bank": "Hladina je jen {value} m pod pravým břehem",
 +  "doc:Add it as a child of a [TerraWeaverWorld] and draw its centre line in the viewport with the same tools as a [TerraWeaverArea]. It is an open line: Shift+click past either end extends it, Shift+click near the line adds a point, Delete or Backspace deletes the selected one (at least 2 stay). Alt+drag a point: from an end it extends the path, from any other point it pulls out a branch. The viewport shows the centre line and both edges of the flat part (orange: road, blue: river).\nThe carve and paint go through the node's terrain changes ([member TerraWeaverWorld.terrain_changes]), so moving or deleting the path heals the old trench and restores the old textures, and what you sculpt beside it afterwards stays. It is applied before objects are placed, so objects stand on the carved terrain. Paths are applied in Scene dock order; where two overlap, the later one wins (a road over a river makes a ford). Protect-terrain volumes block it.\nLayers react to paths with [member TerraWeaverLayer.path_rule]. Paths of TerraWeaverWorld nodes higher in the Scene dock count too.\nRoad and water meshes are not part of this; [method get_cross_section_at] is there for a tool that adds them.": "Přidejte trasu jako potomka uzlu [TerraWeaverWorld] a nakreslete její osu ve 3D pohledu stejnými nástroji jako obrys [TerraWeaverArea]. Kliknutí se Shiftem za koncem trasu prodlouží, kliknutí se Shiftem poblíž trasy vloží bod. Delete nebo Backspace odstraní vybraný bod, dokud zbývají alespoň dva. Tažením koncového bodu s Altem trasu prodloužíte. Tažením vnitřního bodu s Altem vytvoříte odbočku. Ve 3D pohledu se zobrazuje osa a oba okraje rovné části, oranžově u cesty a modře u řeky.\nVýkop a malbu ukládá [member TerraWeaverWorld.terrain_changes]. Přesunutí nebo smazání trasy obnoví původní terén a textury v jejím dřívějším místě. Výkop a malba se uplatní před rozmístěním objektů. Při překryvu se použije pozdější trasa ve stromu scény. Oblasti s ochranou terénu výkop a malbu zablokují.\nVrstvy reagují na trasy podle [member TerraWeaverLayer.path_rule]. Zohledňují se i trasy uzlů TerraWeaverWorld, které jsou ve stromu scény výše.\n[method get_cross_section_at] poskytuje údaje o příčném řezu nástrojům pracujícím se sítí cesty nebo vodní hladiny.",
 +  "doc:Add as a child of a [TerraWeaverWorld] node. A volume elsewhere in the scene also works: it is used by the first [TerraWeaverWorld] in the scene, and a warning icon says so. With no [TerraWeaverWorld] in the scene it does nothing and shows a warning. The curve is always treated as closed and is evaluated in world X and Z; its height does not matter. What it does is set by [member mode]. (This class was called ScatterVolume; that name still loads.) A new volume starts as a smooth 10 m circle. You need at least 3 curve points.\n[b]Editing in the viewport:[/b] select the volume and edit its outline with the mouse. Drag a point to move it (it follows the terrain surface), Shift+click to add a point on the nearest edge, Delete or Backspace to delete the selected point (refused below 3 points), double-click a point to switch between smooth and sharp, drag the centre cross to move the whole shape, and drag the diamond or use Ctrl+wheel over the shape to resize it. Every edit can be undone. The Outline tools at the top of the inspector have Edit outline (turn the editor off), Make smooth/sharp, Delete point and Reset to circle. Select a smooth point to see its two yellow tangent knobs; drag one to bend the curve there (the other side mirrors it).\n[b]On the terrain:[/b] points and the outline sit [member surface_offset] above the ground. They are put back on it automatically when you sculpt underneath or move the volume (or its parent), so nothing ends up buried. Unselected volumes show a thin outline in their colour; click it to select the volume.": "Přidejte oblast jako potomka uzlu [TerraWeaverWorld]. Oblast umístěnou jinde ve scéně použije první [TerraWeaverWorld] a ve stromu se zobrazí varování. Bez tohoto uzlu se oblast neuplatní. Obrys je uzavřený a vyhodnocuje se ve světových souřadnicích X a Z. Výška křivky jej neovlivní. Účel oblasti určuje [member mode]. Starší název ScatterVolume lze stále načíst. Nová oblast začíná jako hladký kruh o velikosti 10 m a potřebuje alespoň tři body.\n[b]Úprava ve 3D pohledu[/b] Vyberte oblast a upravte obrys myší. Tažený bod sleduje povrch terénu. Kliknutí se Shiftem vloží bod na nejbližší hranu. Delete nebo Backspace odstraní vybraný bod, pokud zůstanou alespoň tři. Dvojklik přepíná hladký a ostrý bod. Tažením středového kříže oblast přesunete. Tažením kosočtverce nebo kolečkem s Ctrl změníte velikost. Úpravy obrysu lze vrátit. V horní části Inspektoru najdete ovládání úprav obrysu, změny typu bodu, mazání a obnovení kruhu. Vybraný hladký bod má dvě žlutá táhla. Tažením jednoho ohnete křivku na obou stranách.\n[b]Přizpůsobení terénu[/b] Body i obrys leží o [member surface_offset] nad zemí. Po úpravě terénu pod oblastí nebo po přesunu oblasti či jejího rodiče se znovu přizpůsobí povrchu. Nevybraná oblast má tenký barevný obrys. Kliknutím na něj ji vyberete.",
++  "Bake terrain changes": "Zapsat změny do terénu",
++  "Remove empty added regions": "Odebrat prázdné přidané regiony",
++  "Clear all": "Vyčistit vše",
++  "Reset to defaults": "Obnovit výchozí nastavení",
 +  "group:Underwater": "Pod vodou",
 +  "property:underwater_fog": "Míra podvodní mlhy",
 +  "property:underwater_visibility": "Viditelnost pod vodou",
@@ -104,8 +108,19 @@ index ca43553..f8b175e 100644
    "group:Simulation": "Simulace",
    "group:Streaming": "Průběžné načítání",
    "group:Physics": "Fyzika",
+@@ -1417,10 +1445,6 @@
+   "property:clip_end": "Oříznout konec",
+   "property_tip:TerraWeaverPath.clip_start": "Ukončí tvarování a malbu na příčném řezu v prvním bodu. Vhodné u nájezdu kresleného od mostu.",
+   "property_tip:TerraWeaverPath.clip_end": "Ukončí tvarování a malbu na příčném řezu v posledním bodu. Vhodné u nájezdu kresleného k mostu.",
+-  "Bake terrain changes": "Zapsat změny do terénu",
+-  "Remove empty added regions": "Odebrat prázdné přidané regiony",
+-  "Clear all": "Vyčistit vše",
+-  "Reset to defaults": "Obnovit výchozí nastavení",
+   "not a spatial shader": "shader není prostorový",
+   "its shader works in world coordinates (world_vertex_coords, e.g. world triplanar)": "shader pracuje ve světových souřadnicích (world_vertex_coords, například světové triplanární mapování)",
+   "a ShaderMaterial without a shader": "ShaderMaterial nemá přiřazený shader",
 diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
-index d915553..31fdda3 100644
+index d915553..07f6979 100644
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
 @@ -57,8 +57,6 @@
@@ -169,7 +184,7 @@ index d915553..31fdda3 100644
    "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.": "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.",
    "Water level lowered to {level} m. Near the junction, the main river may still control the level.": "Water level lowered to {level} m. Near the junction, the main river may still control the level.",
    "Water level lowered to {level} m to stay under the banks.": "Water level lowered to {level} m to stay under the banks.",
-@@ -1236,6 +1233,33 @@
+@@ -1236,6 +1233,37 @@
    "group:Falls": "group:Falls",
    "group:Placement": "group:Placement",
    "group:Interaction": "group:Interaction",
@@ -181,6 +196,10 @@ index d915553..31fdda3 100644
 +  "Only {value} m under the right bank": "Only {value} m under the right bank",
 +  "doc:Add it as a child of a [TerraWeaverWorld] and draw its centre line in the viewport with the same tools as a [TerraWeaverArea]. It is an open line: Shift+click past either end extends it, Shift+click near the line adds a point, Delete or Backspace deletes the selected one (at least 2 stay). Alt+drag a point: from an end it extends the path, from any other point it pulls out a branch. The viewport shows the centre line and both edges of the flat part (orange: road, blue: river).\nThe carve and paint go through the node's terrain changes ([member TerraWeaverWorld.terrain_changes]), so moving or deleting the path heals the old trench and restores the old textures, and what you sculpt beside it afterwards stays. It is applied before objects are placed, so objects stand on the carved terrain. Paths are applied in Scene dock order; where two overlap, the later one wins (a road over a river makes a ford). Protect-terrain volumes block it.\nLayers react to paths with [member TerraWeaverLayer.path_rule]. Paths of TerraWeaverWorld nodes higher in the Scene dock count too.\nRoad and water meshes are not part of this; [method get_cross_section_at] is there for a tool that adds them.": "Add it as a child of a [TerraWeaverWorld] and draw its centre line in the viewport with the same tools as a [TerraWeaverArea]. It is an open line: Shift+click past either end extends it, Shift+click near the line adds a point, Delete or Backspace deletes the selected one (at least 2 stay). Alt+drag a point: from an end it extends the path, from any other point it pulls out a branch. The viewport shows the centre line and both edges of the flat part (orange: road, blue: river).\nThe carve and paint go through the node's terrain changes ([member TerraWeaverWorld.terrain_changes]), so moving or deleting the path heals the old trench and restores the old textures, and what you sculpt beside it afterwards stays. It is applied before objects are placed, so objects stand on the carved terrain. Paths are applied in Scene dock order; where two overlap, the later one wins (a road over a river makes a ford). Protect-terrain volumes block it.\nLayers react to paths with [member TerraWeaverLayer.path_rule]. Paths of TerraWeaverWorld nodes higher in the Scene dock count too.\nRoad and water meshes are not part of this; [method get_cross_section_at] is there for a tool that adds them.",
 +  "doc:Add as a child of a [TerraWeaverWorld] node. A volume elsewhere in the scene also works: it is used by the first [TerraWeaverWorld] in the scene, and a warning icon says so. With no [TerraWeaverWorld] in the scene it does nothing and shows a warning. The curve is always treated as closed and is evaluated in world X and Z; its height does not matter. What it does is set by [member mode]. (This class was called ScatterVolume; that name still loads.) A new volume starts as a smooth 10 m circle. You need at least 3 curve points.\n[b]Editing in the viewport:[/b] select the volume and edit its outline with the mouse. Drag a point to move it (it follows the terrain surface), Shift+click to add a point on the nearest edge, Delete or Backspace to delete the selected point (refused below 3 points), double-click a point to switch between smooth and sharp, drag the centre cross to move the whole shape, and drag the diamond or use Ctrl+wheel over the shape to resize it. Every edit can be undone. The Outline tools at the top of the inspector have Edit outline (turn the editor off), Make smooth/sharp, Delete point and Reset to circle. Select a smooth point to see its two yellow tangent knobs; drag one to bend the curve there (the other side mirrors it).\n[b]On the terrain:[/b] points and the outline sit [member surface_offset] above the ground. They are put back on it automatically when you sculpt underneath or move the volume (or its parent), so nothing ends up buried. Unselected volumes show a thin outline in their colour; click it to select the volume.": "Add as a child of a [TerraWeaverWorld] node. A volume elsewhere in the scene also works: it is used by the first [TerraWeaverWorld] in the scene, and a warning icon says so. With no [TerraWeaverWorld] in the scene it does nothing and shows a warning. The curve is always treated as closed and is evaluated in world X and Z; its height does not matter. What it does is set by [member mode]. (This class was called ScatterVolume; that name still loads.) A new volume starts as a smooth 10 m circle. You need at least 3 curve points.\n[b]Editing in the viewport:[/b] select the volume and edit its outline with the mouse. Drag a point to move it (it follows the terrain surface), Shift+click to add a point on the nearest edge, Delete or Backspace to delete the selected point (refused below 3 points), double-click a point to switch between smooth and sharp, drag the centre cross to move the whole shape, and drag the diamond or use Ctrl+wheel over the shape to resize it. Every edit can be undone. The Outline tools at the top of the inspector have Edit outline (turn the editor off), Make smooth/sharp, Delete point and Reset to circle. Select a smooth point to see its two yellow tangent knobs; drag one to bend the curve there (the other side mirrors it).\n[b]On the terrain:[/b] points and the outline sit [member surface_offset] above the ground. They are put back on it automatically when you sculpt underneath or move the volume (or its parent), so nothing ends up buried. Unselected volumes show a thin outline in their colour; click it to select the volume.",
++  "Bake terrain changes": "Bake terrain changes",
++  "Remove empty added regions": "Remove empty added regions",
++  "Clear all": "Clear all",
++  "Reset to defaults": "Reset to defaults",
 +  "group:Underwater": "group:Underwater",
 +  "property:underwater_fog": "Underwater fog",
 +  "property:underwater_visibility": "Underwater visibility",
@@ -203,6 +222,17 @@ index d915553..31fdda3 100644
    "group:Simulation": "group:Simulation",
    "group:Streaming": "group:Streaming",
    "group:Physics": "group:Physics",
+@@ -1417,10 +1445,6 @@
+   "property:clip_end": "Clip end",
+   "property_tip:TerraWeaverPath.clip_start": "Stops shaping and painting at the first point cross-section. Useful for an approach drawn away from a bridge.",
+   "property_tip:TerraWeaverPath.clip_end": "Stops shaping and painting at the last point cross-section. Useful for an approach drawn towards a bridge.",
+-  "Bake terrain changes": "Bake terrain changes",
+-  "Remove empty added regions": "Remove empty added regions",
+-  "Clear all": "Clear all",
+-  "Reset to defaults": "Reset to defaults",
+   "not a spatial shader": "not a spatial shader",
+   "its shader works in world coordinates (world_vertex_coords, e.g. world triplanar)": "its shader works in world coordinates (world_vertex_coords, e.g. world triplanar)",
+   "a ShaderMaterial without a shader": "a ShaderMaterial without a shader",
 diff --git a/project/addons/terraweaver/materials/river_water.gdshader b/project/addons/terraweaver/materials/river_water.gdshader
 index 34aacc7..896c20c 100644
 --- a/project/addons/terraweaver/materials/river_water.gdshader
