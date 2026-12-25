@@ -1,17 +1,22 @@
 diff --git a/project/addons/terraweaver/VERSION b/project/addons/terraweaver/VERSION
-index bc345b9..715fefd 100644
+index bc345b9..bc80cca 100644
 --- a/project/addons/terraweaver/VERSION
 +++ b/project/addons/terraweaver/VERSION
 @@ -1 +1 @@
 -0.1.0-alpha.14
-+0.1.0-alpha.17
++0.1.0-alpha.18
 diff --git a/project/addons/terraweaver/locale/cs.json b/project/addons/terraweaver/locale/cs.json
-index ca43553..b0b76b0 100644
+index ca43553..670829c 100644
 --- a/project/addons/terraweaver/locale/cs.json
 +++ b/project/addons/terraweaver/locale/cs.json
-@@ -12,6 +12,10 @@
+@@ -11,7 +11,15 @@
+   "property_tip:TerraWeaverUnderwaterView.turbidity": "Záložní zákal pro materiály bez optických parametrů. Běžné řeky přebírají zákal z předvolby vody.",
    "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Záložní útlum světla s hloubkou. Běžné řeky ho odvozují z optických vlastností předvolby vody.",
    "property_tip:TerraWeaverUnderwaterView.transition_width": "Vzdálenost v metrech na každou stranu od hladiny, v níž se podvodní efekt kamery plynule zapíná nebo vypíná.",
++  "At X {x}, Z {z} the requested cut is {depth} m. The manual bank angle and width allow about {limit} m.": "V místě X {x}, Z {z} je požadován výkop {depth} m. Ručně zadaný úhel břehu a šířka tam dovolí asi {limit} m.",
++  "Use automatic bank angle…": "Použít automatický úhel břehu…",
++  "Use automatic bank angle": "Použít automatický úhel břehu",
++  "Automatic banks keep the requested depth and can make the banks steeper. Apply this change?": "Automatický úhel zachová zadanou hloubku a podle potřeby udělá břehy strmější. Použít tuto změnu?",
    "property:river_source_width": "Šířka u pramene",
 +  "property:river_source_depth": "Hloubka výkopu u pramene",
 +  "property:river_mouth_depth": "Hloubka výkopu u ústí",
@@ -20,7 +25,7 @@ index ca43553..b0b76b0 100644
    "property:river_mouth_width": "Šířka u ústí",
    "property_tip:TerraWeaverPath.river_source_width": "Základní šířka v metrech v prvním bodu. Nula použije hodnotu Šířka. Křivka šířky a odchylky bodů se uplatní dál.",
    "property_tip:TerraWeaverPath.river_mouth_width": "Základní šířka v metrech v posledním bodu. Nula použije hodnotu Šířka. Změna od pramene se rozloží po délce toku.",
-@@ -57,8 +61,6 @@
+@@ -57,8 +65,6 @@
    "Rivers in the next simulation: {rivers}": "Toky v příští simulaci: {rivers}",
    "Water beyond the channel outline: approximately {area} m².": "Voda mimo obrys koryta: přibližně {area} m².",
    "Show simulation group": "Zobrazit skupinu simulace",
@@ -29,7 +34,7 @@ index ca43553..b0b76b0 100644
    "enum:Inherit terrain": "Převzít z terénu",
    "enum:Fixed angle": "Pevný úhel",
    "enum:Along the path": "Podél trasy",
-@@ -66,14 +68,12 @@
+@@ -66,14 +72,12 @@
    "property:road_texture_angle": "Natočení textury cesty",
    "property:road_texture_scale": "Změna velikosti textury cesty",
    "property:road_ruts": "Vyjeté koleje",
@@ -46,7 +51,7 @@ index ca43553..b0b76b0 100644
    "For a road whose first point is on the bridge. The entire road starts at this deck edge.": "Pro cestu, jejíž první bod leží u mostu. Celá cesta začne na této hraně mostovky.",
    "For a road whose last point is on the bridge. The entire road ends at this deck edge.": "Pro cestu, jejíž poslední bod leží u mostu. Celá cesta skončí na této hraně mostovky.",
    "For a road that continues on both sides of the bridge. Pick the first deck edge, then assign the second.": "Pro průběžnou cestu, která pokračuje po obou stranách mostu. Vyberte první hranu mostovky a pak přiřaďte druhou.",
-@@ -281,7 +281,6 @@
+@@ -281,7 +285,6 @@
    "Banks hold everywhere": "Břehy všude zadržují vodu",
    "Banks hold: +": "Břehy zadržují vodu: +",
    "Widen every point that spills by its suggested amount (one undo step). Simulate again afterwards to check.": "Rozšíří všechny body, kde voda přetéká, o navrženou hodnotu (jeden krok zpět). Poté znovu spusťte simulaci.",
@@ -54,7 +59,7 @@ index ca43553..b0b76b0 100644
    "Paint terrain": "Malovat terén",
    "Left-drag in the viewport paints with the tool below.\nCtrl reverses, Shift smooths, Alt+click picks, [ and ] change the size, R / H / S pick Raise / Height / Slope.\nEsc or right-click drops the running stroke.": "Tažením levým tlačítkem malujte v 3D pohledu vybraným nástrojem.\nCtrl obrací účinek, Shift vyhlazuje, Alt+klik vybírá hodnotu, [ a ] mění velikost, R / H / S volí Zvýšit / Výška / Svah.\nEsc nebo pravé tlačítko zruší probíhající tah.",
    "Stop painting: the mouse selects as usual and edits the area's outline.\nPressing Esc in the viewport does the same.": "Ukončí malování: myš opět vybírá objekty a upravuje obrys oblasti.\nStejný účinek má Esc v 3D pohledu.",
-@@ -676,7 +675,7 @@
+@@ -676,7 +679,7 @@
    "property:sim_source_width": "Šířka zdroje",
    "property:sim_smoothing_width": "Šířka vyhlazení",
    "property:sim_smoothing_cutoff": "Mez vyhlazení",
@@ -63,16 +68,25 @@ index ca43553..b0b76b0 100644
    "property:sim_remove_outside": "Odstranit vodu mimo koryto",
    "property:sim_limit_climb": "Omezit stoupání vody",
    "property:sim_discharge": "Průtok",
-@@ -739,7 +738,7 @@
+@@ -739,7 +742,7 @@
    "property_tip:TerraWeaverPath.path_mode": "Silnice (0) nastaví plochý povrch a vyhlazené sledování terénu. Řeka (1) nastaví hloubku 1,5 m, pokud byla nulová, a zapne klesání. Vlastní (2) nic nemění. Jde pouze o výchozí nastavení.",
    "property_tip:TerraWeaverPath.width": "Šířka ploché části cesty nebo koryta v metrech.",
    "property_tip:TerraWeaverPath.shoulder_width": "Šířka na každé straně v metrech, přes kterou cesta plynule přechází do terénu.",
 -  "property_tip:TerraWeaverPath.depth": "Hloubka ve středu koryta v metrech pod střední výškou. 0 je rovný povrch; záporná hodnota vytváří vyvýšený násep.",
-+  "property_tip:TerraWeaverPath.depth": "Požadovaná hloubka ve středu koryta. U řek s vypnutým rozšířením výkopu omezuje skutečnou hloubku šířka koryta, krajnice a úhel břehů. Nula je rovný povrch, záporná hodnota zvedá násep.",
++  "property_tip:TerraWeaverPath.depth": "Hloubka výkopu ve středu koryta. Výchozí automatický úhel jí přizpůsobí břehy. U ručně nastaveného úhlu se případné omezení zobrazí přímo při zadávání.",
    "property_tip:TerraWeaverPath.bank_curve": "Volitelný příčný profil koryta od středu (vlevo) k okraji (vpravo). Prázdná křivka vytvoří zaoblené dno.",
    "property_tip:TerraWeaverPath.width_curve": "Volitelný násobitel šířky podél cesty od prvního k poslednímu bodu, například pro rozšiřující se řeku.",
    "property_tip:TerraWeaverPath.carve": "Vypnuto: cesta pouze maluje textury a brání rozmísťování, výšku terénu nemění.",
-@@ -813,7 +812,7 @@
+@@ -785,7 +788,7 @@
+   "property_tip:TerraWeaverPath.mesh_cast_shadows": "Určuje, zda povrch vrhá stíny. Vodní hladina je standardně vypíná, silnice zapíná.",
+   "property_tip:TerraWeaverPath.max_cut": "Maximální snížení vyhlazené střední výšky pod původním terénem, navíc k hloubce. V prudkém svahu zabrání hlubokému zářezu.",
+   "property_tip:TerraWeaverPath.bend_asymmetry": "U řek prohlubuje vnější břeh v zatáčkách a zvyšuje vnitřní břeh. 0 zachová stejný příčný profil podél toku. Po změně simulujte znovu.",
+-  "property_tip:TerraWeaverPath.bank_angle": "U řek určuje požadovaný sklon břehů ve stupních. Nula použije výchozích 40 stupňů. Při zakázaném rozšíření se přechod vejde do profilu a dno se podle potřeby změlčí. U cest nula omezení vypne.",
++  "property_tip:TerraWeaverPath.bank_angle": "U řek hodnota 0 automaticky přizpůsobí břehy zadané hloubce a šířce. Ručně zadaný úhel omezuje hloubku výkopu, pokud je rozšíření vypnuté. U cest hodnota 0 vypne omezení úhlu.",
+   "property_tip:TerraWeaverPath.steep_narrowing": "Zúžení koryta na prudkých úsecích. Vyšší hodnota zužuje řeku více se vzrůstajícím sklonem.",
+   "property_tip:TerraWeaverPath.water_preset": "Barevná předvolba výchozího shaderu řeky: čirý proud, ledovcově tyrkysová, zelená, tmavý lesní potok, bahnitá nebo vlastní.",
+   "property_tip:TerraWeaverPath.water_absorption": "Rychlost absorpce červené, zelené a modré složky na metr vody ve vlastní předvolbě.",
+@@ -813,7 +816,7 @@
    "property_tip:TerraWeaverPath.sim_source_width": "Šířka pramene relativně k šířce koryta.",
    "property_tip:TerraWeaverPath.sim_smoothing_width": "Vzdálenost vyhlazení simulovaného povrchu při zobrazení. Vyšší hodnota vytvoří hladší a širší vodu, nikdy pod terénem.",
    "property_tip:TerraWeaverPath.sim_smoothing_cutoff": "Maximální výškový rozdíl v metrech pro společné vyhlazování sousedních buněk. 0 vyhladí vše; nastavte pro ostré hrany vodopádů.",
@@ -81,7 +95,7 @@ index ca43553..b0b76b0 100644
    "property_tip:TerraWeaverPath.sim_remove_outside": "Skryje simulovanou vodu mimo koryto. 0 zobrazí vše, 1 pouze v šířce cesty.",
    "property_tip:TerraWeaverPath.sim_limit_climb": "Nezobrazuje vodu nad úrovní řeky na okolních březích, čímž skryje jejich tenkou vodní vrstvu.",
    "property_tip:TerraWeaverPath.sim_live_preview": "Zobrazí průběžně vodu při simulaci v editoru. Vypnuto: pouze ukazatel průběhu.",
-@@ -1055,7 +1054,7 @@
+@@ -1055,7 +1058,7 @@
    "property_tip:TerraWeaverPath.point_flow_speeds": "Rychlosti proudu v jednotlivých bodech pro pevnou hladinu. 1 normální, záporná hodnota znamená bez nastavení.",
    "property_tip:TerraWeaverPath.live_group": "Skupina uzlů narušujících vodu, například hráč, zvířata nebo předměty. Vytváří vlny a pěnu podle kolizních tvarů; vyžaduje shader vody pluginu.",
    "property_tip:TerraWeaverPath.live_obstacle_strength": "Síla narušování živé vody kameny z určené skupiny překážek. 0 bez živých vln, 1 stejná síla jako u dynamického tělesa.",
@@ -90,7 +104,7 @@ index ca43553..b0b76b0 100644
    "property_tip:TerraWeaverPath.sim_resimulate_on_change": "Po ustálení změn cesty, nastavení nebo terénu automaticky opakuje simulaci. Vypnuto: zůstane stará voda a objeví se varování.",
    "property_tip:TerraWeaverPath.sim_simulate_now": "Spustí 2D simulaci proudění na vyhloubeném terénu a následně vytvoří vodní síť.",
    "property_tip:TerraWeaverPath.sim_cancel_now": "Zastaví probíhající simulaci a zachová stávající vodu.",
-@@ -1212,6 +1211,8 @@
+@@ -1212,6 +1215,8 @@
    "{count} point spills (red numbers)": "{count} bod přetéká (červená čísla)",
    "{count} points spill (red numbers)": "Přetékající body: {count} (červená čísla)",
    "Nothing spills.": "Voda nepřetéká.",
@@ -99,7 +113,7 @@ index ca43553..b0b76b0 100644
    "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.": "U soutoku určuje hladinu přítoku hlavní řeka. Upravte hladinu hlavní řeky nebo prohlubte koryto přítoku před soutokem a znovu zkontrolujte.",
    "Water level lowered to {level} m. Near the junction, the main river may still control the level.": "Hladina snížena na {level} m. U soutoku může hladinu stále určovat hlavní řeka.",
    "Water level lowered to {level} m to stay under the banks.": "Hladina snížena na {level} m, aby zůstala pod břehy.",
-@@ -1236,6 +1237,37 @@
+@@ -1236,6 +1241,37 @@
    "group:Falls": "Vodopády",
    "group:Placement": "Umístění",
    "group:Interaction": "Interakce",
@@ -148,12 +162,17 @@ index ca43553..b0b76b0 100644
    "its shader works in world coordinates (world_vertex_coords, e.g. world triplanar)": "shader pracuje ve světových souřadnicích (world_vertex_coords, například světové triplanární mapování)",
    "a ShaderMaterial without a shader": "ShaderMaterial nemá přiřazený shader",
 diff --git a/project/addons/terraweaver/locale/en.json b/project/addons/terraweaver/locale/en.json
-index d915553..7a67d9b 100644
+index d915553..c593d82 100644
 --- a/project/addons/terraweaver/locale/en.json
 +++ b/project/addons/terraweaver/locale/en.json
-@@ -12,6 +12,10 @@
+@@ -11,7 +11,15 @@
+   "property_tip:TerraWeaverUnderwaterView.turbidity": "Fallback turbidity for materials without optical parameters. Standard rivers use the water preset turbidity.",
    "property_tip:TerraWeaverUnderwaterView.light_attenuation": "Fallback depth attenuation. Standard rivers derive it from the water preset's optical properties.",
    "property_tip:TerraWeaverUnderwaterView.transition_width": "Distance in meters on either side of the water surface over which the camera effect fades in or out.",
++  "At X {x}, Z {z} the requested cut is {depth} m. The manual bank angle and width allow about {limit} m.": "At X {x}, Z {z} the requested cut is {depth} m. The manual bank angle and width allow about {limit} m.",
++  "Use automatic bank angle…": "Use automatic bank angle…",
++  "Use automatic bank angle": "Use automatic bank angle",
++  "Automatic banks keep the requested depth and can make the banks steeper. Apply this change?": "Automatic banks keep the requested depth and can make the banks steeper. Apply this change?",
    "property:river_source_width": "Width at the source",
 +  "property:river_source_depth": "Excavation depth at source",
 +  "property:river_mouth_depth": "Excavation depth at mouth",
@@ -162,7 +181,7 @@ index d915553..7a67d9b 100644
    "property:river_mouth_width": "Width at the mouth",
    "property_tip:TerraWeaverPath.river_source_width": "Base width in meters at the first point. Zero uses Width. The width curve and local point offsets still modify the profile.",
    "property_tip:TerraWeaverPath.river_mouth_width": "Base width in meters at the last point. Zero uses Width. The profile transitions from the source along the length of the route.",
-@@ -57,8 +61,6 @@
+@@ -57,8 +65,6 @@
    "Rivers in the next simulation: {rivers}": "Rivers in the next simulation: {rivers}",
    "Water beyond the channel outline: approximately {area} m².": "Water beyond the channel outline: approximately {area} m².",
    "Show simulation group": "Show simulation group",
@@ -171,7 +190,7 @@ index d915553..7a67d9b 100644
    "enum:Inherit terrain": "enum:Inherit terrain",
    "enum:Fixed angle": "enum:Fixed angle",
    "enum:Along the path": "enum:Along the path",
-@@ -66,14 +68,12 @@
+@@ -66,14 +72,12 @@
    "property:road_texture_angle": "Road texture rotation",
    "property:road_texture_scale": "Road texture scale offset",
    "property:road_ruts": "Wheel ruts",
@@ -188,7 +207,7 @@ index d915553..7a67d9b 100644
    "For a road whose first point is on the bridge. The entire road starts at this deck edge.": "For a road whose first point is on the bridge. The entire road starts at this deck edge.",
    "For a road whose last point is on the bridge. The entire road ends at this deck edge.": "For a road whose last point is on the bridge. The entire road ends at this deck edge.",
    "For a road that continues on both sides of the bridge. Pick the first deck edge, then assign the second.": "For a road that continues on both sides of the bridge. Pick the first deck edge, then assign the second.",
-@@ -281,7 +281,6 @@
+@@ -281,7 +285,6 @@
    "Banks hold everywhere": "Banks hold everywhere",
    "Banks hold: +": "Banks hold: +",
    "Widen every point that spills by its suggested amount (one undo step). Simulate again afterwards to check.": "Widen every point that spills by its suggested amount (one undo step). Simulate again afterwards to check.",
@@ -196,16 +215,25 @@ index d915553..7a67d9b 100644
    "Paint terrain": "Paint terrain",
    "Left-drag in the viewport paints with the tool below.\nCtrl reverses, Shift smooths, Alt+click picks, [ and ] change the size, R / H / S pick Raise / Height / Slope.\nEsc or right-click drops the running stroke.": "Left-drag in the viewport paints with the tool below.\nCtrl reverses, Shift smooths, Alt+click picks, [ and ] change the size, R / H / S pick Raise / Height / Slope.\nEsc or right-click drops the running stroke.",
    "Stop painting: the mouse selects as usual and edits the area's outline.\nPressing Esc in the viewport does the same.": "Stop painting: the mouse selects as usual and edits the area's outline.\nPressing Esc in the viewport does the same.",
-@@ -739,7 +738,7 @@
+@@ -739,7 +742,7 @@
    "property_tip:TerraWeaverPath.path_mode": "Road (0): flat (Depth 0), heights follow the terrain smoothed. River (1): sets Depth to 1.5 m if it was 0 and turns Downhill on. Custom (2): changes nothing. Picking a mode is only a starting point; every value stays editable.",
    "property_tip:TerraWeaverPath.width": "Metres: width of the flat part (the road surface, the river channel).",
    "property_tip:TerraWeaverPath.shoulder_width": "Metres on each side over which the path blends back into your terrain.",
 -  "property_tip:TerraWeaverPath.depth": "Metres below the centre height in the middle of the channel. 0 = flat. Below 0 raises a ridge (a causeway).",
-+  "property_tip:TerraWeaverPath.depth": "Requested depth below the centre height. For rivers with excavation widening disabled, the width, shoulders and bank angle limit how deep the bed can be. 0 = flat. Below 0 raises a ridge.",
++  "property_tip:TerraWeaverPath.depth": "Excavation depth at the centre of the channel. The default automatic bank angle fits the banks to this depth. A manual bank angle can limit the cut, which the inspector reports next to the depth setting.",
    "property_tip:TerraWeaverPath.bank_curve": "Optional cross profile of the channel: depth fraction from the centre (left) to the edge of the flat part (right). Empty = a round bowl. A curve at 1 everywhere gives a flat-bottomed channel with a step at the edge (soften it with Shoulder width).",
    "property_tip:TerraWeaverPath.width_curve": "Optional width multiplier along the path, from its first point (left) to its last (right), for a river that widens.",
    "property_tip:TerraWeaverPath.carve": "Off: the path only paints and keeps scatter off, the terrain height is not changed.",
-@@ -1055,7 +1054,7 @@
+@@ -785,7 +788,7 @@
+   "property_tip:TerraWeaverPath.mesh_cast_shadows": "Whether the surface casts shadows. Choosing Water surface turns it off, Road surface on.",
+   "property_tip:TerraWeaverPath.max_cut": "With Height mode Follow terrain smoothed: the smoothed centre height never goes more than this below the ground under it (on top of Depth). On steep ground the path then follows the slope (rapids) instead of cutting a trench into the hill. Set it high for no limit.",
+   "property_tip:TerraWeaverPath.bend_asymmetry": "Rivers only. How much the bed leans in bends, as a real river's does: the outer bank is scoured up to 50 % deeper with a steeper bank, the inner bank rises into a shallow point bar (gravel that may stand out of the water). How much a bend leans also depends on how tight it is for the river's width: fully at a radius of 2.5 widths, a quarter at 10 widths, not at all on straight reaches. The centre line keeps its depth, so the water level does not change. 0 = the same cross-section all along. Simulate again after changing it.",
+-  "property_tip:TerraWeaverPath.bank_angle": "Desired bank angle in degrees. Rivers use 40 degrees when set to zero. With widening off, banks stay within the profile and the bed becomes shallower where necessary. For roads, zero disables the limit.",
++  "property_tip:TerraWeaverPath.bank_angle": "For rivers, 0 fits the banks to the requested width and depth. A manual angle can limit excavation depth when widening is disabled. For roads, 0 disables the angle limit.",
+   "property_tip:TerraWeaverPath.steep_narrowing": "Narrower on steep stretches: width x 1 / (1 + steep_narrowing x 2 x grade). At 1, a 25 % grade gives two thirds of the width. Choosing River sets 0.5.",
+   "property_tip:TerraWeaverPath.water_preset": "Colour of this river (Water surface with the addon's river shader). Material: the material's own colour. Clear stream, Turquoise (glacial), Green river, Dark forest creek (tea-brown), Muddy: presets of absorption, scatter colour and turbidity. Custom: Water absorption, Water scatter color and Water turbidity (choosing a preset first fills them in).",
+   "property_tip:TerraWeaverPath.water_absorption": "Custom preset: how fast red, green and blue are absorbed per metre of water.",
+@@ -1055,7 +1058,7 @@
    "property_tip:TerraWeaverPath.point_flow_speeds": "Per curve point, the current's speed (1 = normal; below 0 = not set) of fixed-level water. Set it with Speed in the Path tools panel.",
    "property_tip:TerraWeaverPath.live_group": "Name of a node group. In the game and in the editor's 3D view, nodes in it (the player, animals, thrown things) disturb the water with their collision shapes: waves around them, a wake behind them, rings where they jump in, all carried by the current. Put the player in this group (Node dock, Groups). Without a collision shape their visible meshes count, open ones too. [Area3D] shapes don't count. Nothing of it is saved. Meshes in Sim obstacle group get waves and foam too, near the player or the camera; they also shape the simulated water, which nodes in this group don't. Needs this addon's water shader.",
    "property_tip:TerraWeaverPath.live_obstacle_strength": "How hard the rocks of Sim obstacle group stir the live water: the wavering push of the current and the small waves lapping at them. 0 = they leave it alone (the simulated flow still bends around them); 1 = as hard as a body of Live group. Separate from Live strength, which is for characters and other bodies (a body of Live group that stands still keeps using Live strength). Raise it for white water at the rocks, lower it if still rocks look as if they move.",
@@ -214,7 +242,7 @@ index d915553..7a67d9b 100644
    "property_tip:TerraWeaverPath.sim_resimulate_on_change": "Re-run the simulation by itself when the path, its settings or the terrain under it change (once the change has settled). Off: the old water stays and the path warns that the simulation is out of date.",
    "property_tip:TerraWeaverPath.sim_simulate_now": "Simulate the river now (the same as Simulate river in the Path tools panel): a 2D flow simulation on the carved terrain in the background; the water mesh is then built from it.",
    "property_tip:TerraWeaverPath.sim_cancel_now": "Stop a running simulation; the water stays as it was.",
-@@ -1212,6 +1211,8 @@
+@@ -1212,6 +1215,8 @@
    "{count} point spills (red numbers)": "{count} point spills (red numbers)",
    "{count} points spill (red numbers)": "{count} points spill (red numbers)",
    "Nothing spills.": "Nothing spills.",
@@ -223,7 +251,7 @@ index d915553..7a67d9b 100644
    "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.": "The tributary water level is controlled by the main river near the junction. Adjust the main river or deepen the tributary upstream, then check again.",
    "Water level lowered to {level} m. Near the junction, the main river may still control the level.": "Water level lowered to {level} m. Near the junction, the main river may still control the level.",
    "Water level lowered to {level} m to stay under the banks.": "Water level lowered to {level} m to stay under the banks.",
-@@ -1236,6 +1237,37 @@
+@@ -1236,6 +1241,37 @@
    "group:Falls": "group:Falls",
    "group:Placement": "group:Placement",
    "group:Interaction": "group:Interaction",
@@ -328,10 +356,10 @@ index 0000000..e642c53
 +		+ max(sediment, 0.0) * 0.017;
 +}
 diff --git a/project/addons/terraweaver/materials/underwater_view.gdshader b/project/addons/terraweaver/materials/underwater_view.gdshader
-index 91c28b6..c60723a 100644
+index 91c28b6..5b19ac7 100644
 --- a/project/addons/terraweaver/materials/underwater_view.gdshader
 +++ b/project/addons/terraweaver/materials/underwater_view.gdshader
-@@ -1,15 +1,72 @@
+@@ -1,15 +1,92 @@
  shader_type spatial;
  render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled;
  
@@ -357,14 +385,14 @@ index 91c28b6..c60723a 100644
 +	return fract(sin(dots) * 43758.5453);
 +}
 +
-+vec3 underwater_particles(vec3 origin, vec3 direction, float start, float end, vec3 extinction,
++vec4 underwater_particles(vec3 origin, vec3 direction, float start, float end, vec3 extinction,
 +		float surface, vec4 settings, float particle_type) {
 +	// Walk the cells intersected by the visible water ray. A world-space particle
 +	// retains its position when the camera turns, and solid geometry occludes it.
 +	float ray_start = max(start, 0.16);
 +	float ray_end = min(end, 5.0);
 +	if (settings.w <= 0.0 || ray_end <= ray_start) {
-+		return vec3(0.0);
++		return vec4(0.0);
 +	}
 +	const float cell_size = 0.48;
 +	vec3 grid_origin = (origin - settings.xyz) / cell_size;
@@ -373,23 +401,43 @@ index 91c28b6..c60723a 100644
 +	vec3 ray_sign = mix(vec3(-1.0), vec3(1.0), step(vec3(0.0), direction));
 +	vec3 inverse_ray = cell_size * ray_sign / max(abs(direction), vec3(0.00001));
 +	vec3 next_face = (cell + step(vec3(0.0), direction) - grid_origin) * inverse_ray;
-+	vec3 light = vec3(0.0);
++	vec4 result = vec4(0.0);
 +	for (int i = 0; i < 21; i++) {
 +		vec3 random = particle_hash(cell);
 +		if (random.x < settings.w) {
-+			vec3 center = (cell + 0.12 + 0.76 * random.yzx) * cell_size + settings.xyz;
-+			center.y += 0.018 * sin(TIME * 1.4 + random.z * 6.28318);
++			bool sediment = particle_type > 0.5 && (particle_type < 1.5 || random.y < 0.5);
++			float phase = random.z * 6.28318;
++			vec3 center = (cell + 0.16 + 0.68 * random.yzx) * cell_size + settings.xyz;
++			if (sediment) {
++				// Silt settles slowly and wavers slightly in the current.
++				center.y -= 0.021 * sin(TIME * 0.33 + phase);
++				center.x += 0.012 * sin(TIME * 0.62 + phase);
++			} else {
++				// Small swimming motions are visible relative to the bulk current.
++				center += 0.039 * vec3(sin(TIME * 1.85 + phase), sin(TIME * 2.4 + phase), cos(TIME * 1.6 + phase));
++			}
 +			vec3 offset = center - origin;
 +			float distance = dot(offset, direction);
 +			if (distance > ray_start && distance < ray_end && center.y < surface - 0.035) {
-+				float radial = length(offset - distance * direction);
-+				bool sediment = particle_type > 0.5 && (particle_type < 1.5 || random.y < 0.5);
-+				float radius = sediment ? mix(0.005, 0.013, random.z) : mix(0.003, 0.009, random.z);
++				vec3 cross_section = offset - distance * direction;
++				float fade = smoothstep(0.16, 0.55, distance) * (1.0 - smoothstep(3.0, 5.0, distance));
++				vec3 transmission = exp(-distance * extinction);
 +				float feather = clamp(distance * 0.0014, 0.001, 0.008);
-+				float mask = 1.0 - smoothstep(radius, radius + feather, radial);
-+				vec3 tint = sediment ? vec3(0.40, 0.31, 0.17) : vec3(0.49, 0.66, 0.48);
-+				light += tint * mask * exp(-distance * extinction)
-+						* smoothstep(0.16, 0.55, distance) * (1.0 - smoothstep(3.0, 5.0, distance));
++				if (sediment) {
++					float radius = mix(0.007, 0.016, random.z);
++					float radius_error = length(cross_section) + 0.003 * sin(dot(cross_section, vec3(593.0, 337.0, 419.0)) + phase);
++					float mask = (1.0 - smoothstep(radius, radius + feather * 1.8, radius_error)) * fade;
++					result.rgb += mix(vec3(0.23, 0.15, 0.08), vec3(0.41, 0.28, 0.14), random.y) * transmission * mask * 0.23;
++					result.a += mask * (transmission.r + transmission.g + transmission.b) * 0.12;
++				} else {
++					vec3 axis = normalize(vec3(cos(phase + TIME * 0.8), 0.36, sin(phase + TIME * 0.8)));
++					float major = dot(cross_section, axis);
++					float profile = length(cross_section - 0.73 * major * axis);
++					float radius = mix(0.0035, 0.0065, random.y);
++					float mask = (1.0 - smoothstep(radius, radius + feather, profile)) * fade;
++					vec3 tint = mix(vec3(0.68, 0.95, 0.57), vec3(0.96, 1.0, 0.79), random.z);
++					result.rgb += tint * transmission * mask * (0.53 + 0.11 * sin(TIME * 2.3 + phase));
++				}
 +			}
 +		}
 +		float next = min(next_face.x, min(next_face.y, next_face.z));
@@ -400,13 +448,13 @@ index 91c28b6..c60723a 100644
 +		cell += crossed * step_cell;
 +		next_face += crossed * abs(inverse_ray);
 +	}
-+	return light * 0.45;
++	return result;
 +}
 +
  void vertex() {
  	// Shared editor World3D: route one overlay to the nearest sampled view.
  	// The rendered editor camera can move between the script tick and the render.
-@@ -59,11 +116,21 @@ void fragment() {
+@@ -59,11 +136,22 @@ void fragment() {
  	}
  	float distance_in_water = max(end - start, 0.0);
  	vec4 extinction = view_extinction[view_index];
@@ -428,13 +476,14 @@ index 91c28b6..c60723a 100644
 -	ALBEDO = (scene * transmittance + view_scattering[view_index].rgb * (1.0 - transmittance)) * daylight;
 +	vec3 fog = scatter * (1.0 - exp(-distance_in_water * extinction_rate * controls.x));
 +	vec3 origin = (INV_VIEW_MATRIX * vec4(ray_origin, 1.0)).xyz;
-+	vec3 particles = underwater_particles(origin, direction, start, end, extinction_rate,
++	vec4 particles = underwater_particles(origin, direction, start, end, extinction_rate,
 +			view_positions[view_index].w, view_particles[view_index], controls.z);
-+	ALBEDO = scene * transmittance * daylight + (fog + particles) * ambient_daylight;
++	vec3 water_view = scene * transmittance * daylight + fog * ambient_daylight;
++	ALBEDO = water_view * (1.0 - min(0.6, particles.a)) + particles.rgb * sqrt(ambient_daylight);
  	ALPHA = effect_strength * smoothstep(0.0, 0.08, distance_in_water);
  }
 diff --git a/project/addons/terraweaver/plugin.cfg b/project/addons/terraweaver/plugin.cfg
-index 2d0c775..3a37ef7 100644
+index 2d0c775..a15ee84 100644
 --- a/project/addons/terraweaver/plugin.cfg
 +++ b/project/addons/terraweaver/plugin.cfg
 @@ -2,5 +2,5 @@
@@ -442,7 +491,7 @@ index 2d0c775..3a37ef7 100644
  description="World Building Toolkit for Godot"
  author="Zion Zangar"
 -version="0.1.0-alpha.14"
-+version="0.1.0-alpha.17"
++version="0.1.0-alpha.18"
  script="plugin.gd"
 diff --git a/project/addons/terraweaver/terraweaver/underwater_view.gd b/project/addons/terraweaver/terraweaver/underwater_view.gd
 index 1d2cb4a..20b8353 100644
@@ -852,10 +901,61 @@ index b8bd5f2..14074e6 100644
  	void cancel_route();
  	void finish_route();
 diff --git a/src/scatter_inspector.cpp b/src/scatter_inspector.cpp
-index f1f4257..8fa6348 100644
+index f1f4257..063a4ca 100644
 --- a/src/scatter_inspector.cpp
 +++ b/src/scatter_inspector.cpp
-@@ -402,10 +402,32 @@ void ScatterAssetPicker::rebuild_buttons(Object *p_assets, int p_count) {
+@@ -275,8 +275,50 @@ void ScatterInlineWarning::setup(Object *p_object, const String &p_key) {
+ 	recompute();
+ }
+ 
++void ScatterInlineWarning::setup_excavation(TerraWeaverPath *p_path, Button *p_button) {
++	excavation_button = p_button;
++	excavation_button->set_text(scatter_tr("Use automatic bank angle…"));
++	excavation_button->connect("pressed", callable_mp(this, &ScatterInlineWarning::preview_excavation));
++	excavation_dialog = memnew(ConfirmationDialog);
++	excavation_dialog->set_title(scatter_tr("Use automatic bank angle"));
++	excavation_dialog->get_ok_button()->set_text(scatter_tr("Use automatic bank angle"));
++	excavation_dialog->connect("confirmed", callable_mp(this, &ScatterInlineWarning::accept_automatic_bank_angle));
++	add_child(excavation_dialog);
++	setup(p_path, "depth");
++}
++
++void ScatterInlineWarning::preview_excavation() {
++	auto *path = Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)object_id));
++	if (!path) return;
++	const String conflict = path->get_excavation_conflict();
++	if (conflict.is_empty()) return;
++	excavation_dialog->set_text(conflict + String("\n\n") +
++			scatter_tr("Automatic banks keep the requested depth and can make the banks steeper. Apply this change?"));
++	excavation_dialog->popup_centered();
++}
++
++void ScatterInlineWarning::accept_automatic_bank_angle() {
++	auto *path = Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)object_id));
++	auto *plugin = TerraWeaverEditorPlugin::get_singleton();
++	auto *undo = plugin ? plugin->get_undo_redo_manager() : nullptr;
++	if (!path || !undo || path->get_excavation_conflict().is_empty()) return;
++	undo->create_action(scatter_tr("Use automatic bank angle"), UndoRedo::MERGE_DISABLE, path);
++	undo->add_do_property(path, "bank_angle", 0.f);
++	undo->add_undo_property(path, "bank_angle", path->get_bank_angle());
++	undo->commit_action();
++	recompute();
++}
++
+ void ScatterInlineWarning::recompute() {
+ 	Object *o = object_id ? UtilityFunctions::instance_from_id((int64_t)object_id) : nullptr;
++	if (excavation_button) {
++		const auto *path = Object::cast_to<TerraWeaverPath>(o);
++		const String conflict = path ? path->get_excavation_conflict() : String();
++		if (conflict != get_text()) set_text(conflict);
++		get_parent()->set("visible", !conflict.is_empty());
++		set_visible(!conflict.is_empty());
++		return;
++	}
+ 	std::vector<ScatterWarning> all;
+ 	if (TerraWeaverLayer *l = Object::cast_to<TerraWeaverLayer>(o)) all = scatter_layer_warnings(l, scatter_find_terrain_assets());
+ 	else if (TerraWeaverRule *r = Object::cast_to<TerraWeaverRule>(o)) all = scatter_rule_warnings(r);
+@@ -402,10 +444,32 @@ void ScatterAssetPicker::rebuild_buttons(Object *p_assets, int p_count) {
  void ScatterAssetPicker::refresh(bool p_force_rebuild) {
  	Object *assets = scatter_find_terrain_assets();
  	const int count = std::max(0, asset_count(assets, kind));
@@ -890,7 +990,7 @@ index f1f4257..8fa6348 100644
  	}
  	if (p_force_rebuild || sig != asset_signature) {
  		asset_signature = sig;
-@@ -601,7 +623,26 @@ void ScatterInspectorPlugin::_parse_begin(Object *p_object) {
+@@ -601,13 +665,41 @@ void ScatterInspectorPlugin::_parse_begin(Object *p_object) {
  }
  
  bool ScatterInspectorPlugin::_parse_property(Object *p_object, Variant::Type p_type, const String &p_name, PropertyHint p_hint_type, const String &p_hint_string, BitField<PropertyUsageFlags> p_usage_flags, bool p_wide) {
@@ -918,11 +1018,35 @@ index f1f4257..8fa6348 100644
  	if (Object::cast_to<TerraWeaverProfile>(p_object)) {
  		if (p_name != "layers") return false;
  		add_property_editor(p_name, memnew(ScatterLayerList)); // B5c
+ 		return true;
+ 	}
+-	if (Object::cast_to<TerraWeaverPath>(p_object)) { // D3: path textures from thumbnails
++	if (auto *path = Object::cast_to<TerraWeaverPath>(p_object)) { // D3: path textures from thumbnails
++		if (p_name == "depth" && path->get_path_mode() == 1) {
++			auto *row = memnew(VBoxContainer);
++			auto *warning = memnew(ScatterInlineWarning);
++			auto *button = memnew(Button);
++			row->add_child(warning);
++			row->add_child(button);
++			warning->setup_excavation(path, button);
++			add_custom_control(row);
++		}
+ 		if (p_type != Variant::PACKED_INT32_ARRAY || (p_name != "center_textures" && p_name != "shoulder_textures" && p_name != "side_textures")) return false;
+ 		ScatterAssetPicker *picker = memnew(ScatterAssetPicker);
+ 		picker->set_kind(ScatterAssetPicker::KIND_TEXTURE);
 diff --git a/src/scatter_inspector.h b/src/scatter_inspector.h
-index d1b1f70..7d03427 100644
+index d1b1f70..5ad55a7 100644
 --- a/src/scatter_inspector.h
 +++ b/src/scatter_inspector.h
-@@ -58,6 +58,7 @@ private:
+@@ -23,6 +23,7 @@ using namespace godot;
+ class TerraWeaverLayer;
+ class TerraWeaverRule;
+ class TerraWeaverProfile;
++class TerraWeaverPath;
+ 
+ // B5b: friendlier inspector for TerraWeaverLayer and TerraWeaverAvoidRule (editor only, registered by TerraWeaverEditorPlugin).
+ //   - mesh_ids, allowed_textures and forbidden_textures become clickable thumbnail grids of the Terrain3D assets
+@@ -58,6 +59,7 @@ private:
  	LineEdit *ids_edit = nullptr;
  	std::vector<Button *> buttons; // index = asset id
  	String asset_signature; // rebuild the grid only when the asset list changes
@@ -930,6 +1054,26 @@ index d1b1f70..7d03427 100644
  	float poll_timer = 0.f;
  
  	PackedInt32Array current_value();
+@@ -111,7 +113,11 @@ private:
+ 	uint64_t object_id = 0;
+ 	String key;
+ 	float timer = 0.f;
++	Button *excavation_button = nullptr;
++	ConfirmationDialog *excavation_dialog = nullptr;
+ 	void recompute();
++	void preview_excavation();
++	void accept_automatic_bank_angle();
+ 
+ protected:
+ 	static void _bind_methods() {}
+@@ -119,6 +125,7 @@ protected:
+ 
+ public:
+ 	void setup(Object *p_object, const String &p_key);
++	void setup_excavation(TerraWeaverPath *p_path, Button *p_button);
+ 	ScatterInlineWarning();
+ };
+ 
 diff --git a/src/scatter_outline_editor.cpp b/src/scatter_outline_editor.cpp
 index a35ade1..1eeea97 100644
 --- a/src/scatter_outline_editor.cpp
@@ -979,7 +1123,7 @@ index a35ade1..1eeea97 100644
  				float f;
  				int side;
 diff --git a/src/terrain_path.cpp b/src/terrain_path.cpp
-index 9d63f8a..274855a 100644
+index 9d63f8a..1a4470a 100644
 --- a/src/terrain_path.cpp
 +++ b/src/terrain_path.cpp
 @@ -74,6 +74,7 @@ struct TerraWeaverPath::SimJob {
@@ -990,7 +1134,15 @@ index 9d63f8a..274855a 100644
  	std::vector<int> sample; // per cell: the nearest sample of its river's centre line
  	std::vector<float> along; // per cell: where it lies along that line, in samples (fractional: levels are interpolated)
  	std::vector<int> samples; // per river: how many
-@@ -173,7 +174,7 @@ float TerraWeaverPath::get_slope_reach() const {
+@@ -115,6 +116,7 @@ void TerraWeaverPath::set_path_mode(int v) {
+ 		downhill = false;
+ 	} else if (v == 1) {
+ 		if (depth <= 0.f) depth = 1.5f;
++		bank_angle = 0.f;
+ 		downhill = true;
+ 		height_mode = 0;
+ 		if (steep_narrowing <= 0.f) steep_narrowing = 0.5f; // P5: rapids on steep stretches
+@@ -173,7 +175,7 @@ float TerraWeaverPath::get_slope_reach() const {
  	if (angle <= 0.f) return 0.f;
  	// enough for the deepest cut the path allows (max_cut + depth) plus a margin, at the bank angle; at most 40 m
  	const float t = sc::bank_slope_for_angle(angle);
@@ -999,7 +1151,7 @@ index 9d63f8a..274855a 100644
  	for (int i = 0; i < point_depth_offsets.size(); i++) deepest = std::max(deepest, (float)point_depth_offsets[i]);
  	float steps = 0.f; // a stepped reach cuts up to a fall's height, and its pool deeper
  	if (uses_bed_steps()) {
-@@ -295,12 +296,37 @@ std::vector<float> TerraWeaverPath::blend_point_values(const PackedFloat32Array
+@@ -295,12 +297,37 @@ std::vector<float> TerraWeaverPath::blend_point_values(const PackedFloat32Array
  	return out;
  }
  
@@ -1026,7 +1178,7 @@ index 9d63f8a..274855a 100644
 +}
 +
 +float TerraWeaverPath::applied_depth_offset(float p_offset, float p_width, float p_profile_depth) const {
-+	if (path_mode != 1 || !carve || river_allow_widening) return p_offset;
++	if (path_mode != 1 || !carve || river_allow_widening || bank_angle <= 0.f) return p_offset;
 +	const float slope = sc::bank_slope_for_angle(sc::river_bank_angle(use_bank_angle()));
 +	const float limit = sc::contained_cut_limit(0.5f * p_width, shoulder_width, slope);
 +	const float low = river_allow_fill ? -limit : 0.f;
@@ -1039,7 +1191,7 @@ index 9d63f8a..274855a 100644
  	const int m = (int)step_pools.size();
  	if (!uses_bed_steps() || m < 2 || p_count < 1) return out;
  	for (int k = 0; k < p_count; k++) { // the pools were made on the 1 m centre line: the same length, other spacing
-@@ -954,7 +980,8 @@ Dictionary TerraWeaverPath::get_cross_section_at(float p_offset) const {
+@@ -954,7 +981,8 @@ Dictionary TerraWeaverPath::get_cross_section_at(float p_offset) const {
  			d["tangent"] = tan.normalized();
  			d["half_width"] = 0.5f * (ws[i - 1] + (ws[i] - ws[i - 1]) * u);
  			d["shoulder_width"] = shoulder_width;
@@ -1049,7 +1201,7 @@ index 9d63f8a..274855a 100644
  			return d;
  		}
  		acc += seg;
-@@ -1105,7 +1132,7 @@ static bool has_usable_surface_material(const Ref<Material> &p_material) {
+@@ -1105,7 +1133,7 @@ static bool has_usable_surface_material(const Ref<Material> &p_material) {
  
  Ref<ArrayMesh> TerraWeaverPath::displayed_mesh() const {
  	// while rivers simulate with the live view, the one that runs them shows the water of all of them
@@ -1058,7 +1210,7 @@ index 9d63f8a..274855a 100644
  	return live ? (sim_task >= 0 ? live_mesh : Ref<ArrayMesh>()) :
  			(drag_preview_mesh.is_valid() ? drag_preview_mesh : surface_mesh);
  }
-@@ -1236,7 +1263,10 @@ void TerraWeaverPath::set_water_preset(int v) {
+@@ -1236,7 +1264,10 @@ void TerraWeaverPath::set_water_preset(int v) {
  }
  
  void TerraWeaverPath::set_water_flow_direction(int v) {
@@ -1070,7 +1222,7 @@ index 9d63f8a..274855a 100644
  	on_mesh_setting_changed(); // the direction is in the mesh
  }
  
-@@ -1567,11 +1597,13 @@ void TerraWeaverPath::rebuild_surface_mesh() {
+@@ -1567,11 +1598,13 @@ void TerraWeaverPath::rebuild_surface_mesh() {
  			const float fb = cl[i].y - get_surface_offset();
  			if (preview_carve) { // P6: the channel isn't carved here yet; show the bed it will get
  				const float base = ts ? ts->get_base_height(Vector3(cl[i].x, 0.f, cl[i].z)) : NAN;
@@ -1087,7 +1239,7 @@ index 9d63f8a..274855a 100644
  			}
  		}
  	}
-@@ -1615,8 +1647,10 @@ void TerraWeaverPath::rebuild_surface_mesh() {
+@@ -1615,8 +1648,10 @@ void TerraWeaverPath::rebuild_surface_mesh() {
  			} else {
  				const float pfb = pcl[kj].y - par->get_surface_offset();
  				const bool parent_preview = preview_carve && par->get_carve();
@@ -1100,7 +1252,7 @@ index 9d63f8a..274855a 100644
  			}
  			float reach = phw[kj];
  			const Ref<ArrayMesh> parent_mesh = par->get_surface_mesh();
-@@ -1724,13 +1758,14 @@ void TerraWeaverPath::rebuild_surface_mesh() {
+@@ -1724,13 +1759,14 @@ void TerraWeaverPath::rebuild_surface_mesh() {
  			const float u = u_of(sd_of(fal[k]));
  			const int i = std::min(n - 2, (int)u);
  			const float f = u - (float)i;
@@ -1118,16 +1270,16 @@ index 9d63f8a..274855a 100644
  		auto y_at = [&](float sd) { // the surface between its rows
  			const float uf = sd / fds;
  			const int m = (int)wrows.size();
-@@ -2144,7 +2179,7 @@ String TerraWeaverPath::compute_sim_signature() const {
+@@ -2144,7 +2180,7 @@ String TerraWeaverPath::compute_sim_signature() const {
  	String s = UtilityFunctions::var_to_str(cd);
  	s += UtilityFunctions::var_to_str(is_inside_tree() ? get_global_transform() : get_transform());
  	const float vals[] = { width, shoulder_width, depth, water_level, sim_discharge, (float)sim_quality,
 -		(float)height_mode, (float)carve, curl_1_amount, curl_1_tiling, curl_2_amount, curl_2_tiling, 3.f /* the simulation's version */ };
-+		(float)height_mode, (float)carve, curl_1_amount, curl_1_tiling, curl_2_amount, curl_2_tiling, 5.f /* the simulation's version */ };
++		(float)height_mode, (float)carve, curl_1_amount, curl_1_tiling, curl_2_amount, curl_2_tiling, 6.f /* the simulation's version */ };
  	for (float v : vals) s += String::num(v, 4) + ",";
  	if (uses_bed_steps()) {
  		const float sv[] = { step_reach_slope, step_max_height, step_min_height, step_spacing, step_pool_depth };
-@@ -2162,6 +2197,7 @@ String TerraWeaverPath::compute_sim_signature() const {
+@@ -2162,6 +2198,7 @@ String TerraWeaverPath::compute_sim_signature() const {
  				String::num(river_mouth_reach, 3) + "," + String::num(river_outlet_depth, 3) + "," +
  				String::num_int64(river_allow_widening) + "," + String::num(river_target_fill, 3);
  		s += "alpha11:" + String::num(river_source_width, 3) + "," + String::num(river_mouth_width, 3) + ",1";
@@ -1135,7 +1287,7 @@ index 9d63f8a..274855a 100644
  		if (river_allow_fill || use_bank_angle() <= 0.f) s += "alpha12:river-bank";
  	}
  	if (sim_resolution != 0.f || sim_corridor != 6.f || sim_roughness != 0.f || sim_source_width != 1.f || sim_solver != 0)
-@@ -2410,7 +2446,8 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2410,7 +2447,8 @@ bool TerraWeaverPath::start_simulation() {
  	struct Member {
  		TerraWeaverPath *p;
  		PackedVector3Array cl;
@@ -1145,7 +1297,7 @@ index 9d63f8a..274855a 100644
  		std::vector<int> nearest;
  		std::vector<float> dist;
  		float q = 1.f;
-@@ -2422,6 +2459,7 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2422,6 +2460,7 @@ bool TerraWeaverPath::start_simulation() {
  		if (p->mesh_type != 2) p->set_mesh_type(2); // the workflow: rivers with a water mesh, then Simulate
  		Member m;
  		m.p = p;
@@ -1153,7 +1305,7 @@ index 9d63f8a..274855a 100644
  		m.cl = p->get_centerline(1.f);
  		if (m.cl.size() < 2) {
  			if (p == this) {
-@@ -2430,24 +2468,29 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2430,24 +2469,29 @@ bool TerraWeaverPath::start_simulation() {
  			}
  			continue;
  		}
@@ -1185,7 +1337,7 @@ index 9d63f8a..274855a 100644
  		for (int i = 0; i < n; i++) {
  			m.xs[i] = m.cl[i].x;
  			m.zs[i] = m.cl[i].z;
-@@ -2457,13 +2500,20 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2457,13 +2501,20 @@ bool TerraWeaverPath::start_simulation() {
  			z0 = std::min(z0, m.zs[i] - m.rad[i]);
  			z1 = std::max(z1, m.zs[i] + m.rad[i]);
  			const float h = ts->get_terrain_height(m.cl[i]);
@@ -1212,7 +1364,7 @@ index 9d63f8a..274855a 100644
  	}
  	// a river whose mouth lies in another river flows into it: no outlet of its own (a branch always does)
  	for (Member &m : mem) {
-@@ -2471,7 +2521,7 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2471,7 +2522,7 @@ bool TerraWeaverPath::start_simulation() {
  			for (const Member &o : mem)
  				if (o.p == m.p->get_parent_river()) m.tributary = true;
  		}
@@ -1221,7 +1373,7 @@ index 9d63f8a..274855a 100644
  		for (const Member &o : mem) {
  			if (&o == &m) continue;
  			float best = 1e30f, wmax = 0.f;
-@@ -2557,8 +2607,8 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2557,8 +2608,8 @@ bool TerraWeaverPath::start_simulation() {
  			}
  		}
  		job->along[i] = al;
@@ -1232,7 +1384,7 @@ index 9d63f8a..274855a 100644
  		S.manning_at[i] = rough[k][s];
  		job->outside[i] = mem[k].dist[i] - 0.5f * mem[k].ws[s];
  	}
-@@ -2614,17 +2664,19 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2614,17 +2665,19 @@ bool TerraWeaverPath::start_simulation() {
  		const int k = job->owner[i];
  		if (k < 0 || S.kind[i] == sc::RiverSim::INACTIVE) continue;
  		const Member &m = mem[k];
@@ -1258,7 +1410,7 @@ index 9d63f8a..274855a 100644
  		}
  	}
  	for (int k = 0; k < (int)mem.size(); k++) {
-@@ -2632,8 +2684,9 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2632,8 +2685,9 @@ bool TerraWeaverPath::start_simulation() {
  			float best = 1e30f;
  			int bi = -1;
  			for (int i = 0; i < nx * nz; i++) {
@@ -1270,7 +1422,7 @@ index 9d63f8a..274855a 100644
  				if (dx * dx + dz * dz < best) {
  					best = dx * dx + dz * dz;
  					bi = i;
-@@ -2650,7 +2703,7 @@ bool TerraWeaverPath::start_simulation() {
+@@ -2650,7 +2704,7 @@ bool TerraWeaverPath::start_simulation() {
  		if (k >= 0 && S.kind[i] == sc::RiverSim::SOURCE) S.source_rate[i] = mem[k].q / (float)std::max(1, nsrc[k]);
  	}
  	S.finish_setup();
@@ -1279,7 +1431,7 @@ index 9d63f8a..274855a 100644
  		UtilityFunctions::push_warning("TerraWeaverPath '", get_name(), "': the river is not over the terrain, so there is nothing to simulate.");
  		return false;
  	}
-@@ -2969,6 +3022,12 @@ void TerraWeaverPath::finish_simulation() {
+@@ -2969,6 +3023,12 @@ void TerraWeaverPath::finish_simulation() {
  		UtilityFunctions::print("TerraWeaverPath '", get_name(), "': ", scatter_tr("Simulation cancelled. The previous water surface is still in use."));
  		return;
  	}
@@ -1292,7 +1444,7 @@ index 9d63f8a..274855a 100644
  	// one undo step for all the rivers simulated together
  	std::vector<Dictionary> before(members.size());
  	for (size_t k = 0; k < members.size(); k++)
-@@ -3007,7 +3066,11 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
+@@ -3007,7 +3067,11 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
  		surface_mesh.unref();
  		show_mesh();
  	} else {
@@ -1305,7 +1457,7 @@ index 9d63f8a..274855a 100644
  	}
  	// spill: what overflowed from this river's cells, against its share of the water
  	double mine = 0.0;
-@@ -3042,7 +3105,13 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
+@@ -3042,7 +3106,13 @@ void TerraWeaverPath::apply_sim_result(const SimJob &p_job, int p_index) {
  			float lv = NAN;
  			if (cx >= 0 && cz >= 0 && cx < S.nx && cz < S.nz) {
  				const int ci = S.idx(cx, cz);
@@ -1320,7 +1472,7 @@ index 9d63f8a..274855a 100644
  			}
  			sim_levels.set(i, lv);
  		}
-@@ -3112,7 +3181,9 @@ void TerraWeaverPath::reverse_path() {
+@@ -3112,7 +3182,9 @@ void TerraWeaverPath::reverse_path() {
  		}
  	}
  	const float old_source_width = river_source_width, old_mouth_width = river_mouth_width;
@@ -1330,7 +1482,7 @@ index 9d63f8a..274855a 100644
  	set_curve_data(after);
  	TerraWeaverEditorPlugin *pl = TerraWeaverEditorPlugin::get_singleton();
  	EditorUndoRedoManager *ur = pl ? pl->get_undo_redo_manager() : nullptr;
-@@ -3122,6 +3193,10 @@ void TerraWeaverPath::reverse_path() {
+@@ -3122,6 +3194,10 @@ void TerraWeaverPath::reverse_path() {
  		ur->add_do_property(this, "river_mouth_width", river_mouth_width);
  		ur->add_undo_property(this, "river_source_width", old_source_width);
  		ur->add_undo_property(this, "river_mouth_width", old_mouth_width);
@@ -1341,7 +1493,7 @@ index 9d63f8a..274855a 100644
  		ur->add_do_method(this, "set_curve_data", get_curve_data());
  		ur->add_undo_method(this, "set_curve_data", before);
  		ur->commit_action(false);
-@@ -3157,8 +3232,8 @@ void TerraWeaverPath::compute_bank_report() {
+@@ -3157,8 +3233,8 @@ void TerraWeaverPath::compute_bank_report() {
  		b.hw = 0.5f * ws[i];
  		const float hb = H(b.x, b.z);
  		b.bed = std::isfinite(hb) ? hb : cl[i].y - get_surface_offset();
@@ -1352,7 +1504,7 @@ index 9d63f8a..274855a 100644
  		for (int side = 0; side < 2; side++) { // the crest: the highest ground on this side, from the edge out to the reach
  			const float sg = side == 0 ? 1.f : -1.f;
  			float crest = -1e30f, at = b.hw;
-@@ -3175,6 +3250,10 @@ void TerraWeaverPath::compute_bank_report() {
+@@ -3175,6 +3251,10 @@ void TerraWeaverPath::compute_bank_report() {
  		}
  		if (i > 0) bank_len += Vector2(cl[i].x - cl[i - 1].x, cl[i].z - cl[i - 1].z).length();
  	}
@@ -1363,7 +1515,7 @@ index 9d63f8a..274855a 100644
  }
  
  // The samples belonging to curve point p_index: half way to each neighbour.
-@@ -3199,6 +3278,7 @@ bool TerraWeaverPath::get_point_freeboard(int p_index, float &r_freeboard, int &
+@@ -3199,6 +3279,7 @@ bool TerraWeaverPath::get_point_freeboard(int p_index, float &r_freeboard, int &
  	r_side = 0;
  	for (int i = a; i <= b; i++)
  		for (int s = 0; s < 2; s++) {
@@ -1371,7 +1523,7 @@ index 9d63f8a..274855a 100644
  			const float f = bank[i].crest[s] - bank[i].level;
  			if (f < r_freeboard) {
  				r_freeboard = f;
-@@ -3213,6 +3293,7 @@ void TerraWeaverPath::get_bank_marks(PackedVector3Array &r_red, PackedVector3Arr
+@@ -3213,6 +3294,7 @@ void TerraWeaverPath::get_bank_marks(PackedVector3Array &r_red, PackedVector3Arr
  	r_yellow.clear();
  	for (int i = 0; i < (int)bank.size(); i += 2) {
  		const BankSample &b = bank[i];
@@ -1379,7 +1531,7 @@ index 9d63f8a..274855a 100644
  		for (int s = 0; s < 2; s++) {
  			const float f = b.crest[s] - b.level;
  			if (f >= 0.15f) continue;
-@@ -3233,6 +3314,7 @@ float TerraWeaverPath::suggest_widen(int p_index) const {
+@@ -3233,6 +3315,7 @@ float TerraWeaverPath::suggest_widen(int p_index) const {
  	float limit = INFINITY;
  	for (int i = a; i <= b; i++) {
  		const BankSample &s = bank[i];
@@ -1387,7 +1539,7 @@ index 9d63f8a..274855a 100644
  		const float f = std::min(s.crest[0], s.crest[1]) - s.level;
  		if (f >= 0.f) continue;
  		// Manning: discharge ~ width x depth^(5/3), so for the same water a channel W wide and d deep needs
-@@ -3248,9 +3330,16 @@ float TerraWeaverPath::suggest_widen(int p_index) const {
+@@ -3248,9 +3331,16 @@ float TerraWeaverPath::suggest_widen(int p_index) const {
  
  float TerraWeaverPath::suggest_water_level() const {
  	if (bank.empty()) return NAN;
@@ -1407,7 +1559,7 @@ index 9d63f8a..274855a 100644
  }
  
  void TerraWeaverPath::clear_simulation() {
-@@ -3475,6 +3564,22 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
+@@ -3475,6 +3565,22 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
  		if (count > 0) tmp[i] = std::min(surf[i], sum / (float)count + 0.005f);
  	}
  	surf.swap(tmp);
@@ -1430,7 +1582,7 @@ index 9d63f8a..274855a 100644
  	for (int z = 0; z < nz; z++) // the ring: dry neighbours take the mean flow of their wet neighbours, and a level just
  		// under their own ground, so the water surface dips into the bank and the shoreline is where it meets the terrain
  		for (int x = 0; x < nx; x++) {
-@@ -3641,7 +3746,7 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
+@@ -3641,7 +3747,7 @@ void TerraWeaverPath::sim_field(const SimGrid &A, const std::vector<int> &p_samp
  	}
  }
  
@@ -1439,7 +1591,7 @@ index 9d63f8a..274855a 100644
  	ensure_mesh_node();
  	const sc::RiverSim &C = p_job.sim;
  	const SimGrid main_grid = { C, p_job.owner, p_job.mesh_owner, p_job.sample, p_job.outside, p_job.path_level, p_job.along };
-@@ -3733,7 +3838,7 @@ void TerraWeaverPath::build_sim_mesh(const SimJob &p_job, int p_me) {
+@@ -3733,7 +3839,7 @@ void TerraWeaverPath::build_sim_mesh(const SimJob &p_job, int p_me) {
  				st->set_color(Color(1.f, 1.f, 1.f, 1.f)); // the simulation already slows the banks
  				const float sp_sim = std::sqrt(fu[i] * fu[i] + fv[i] * fv[i]);
  				st->set_custom(0, sp_sim > 1e-4f ? Color(fu[i] / sp_sim, fv[i] / sp_sim, -(sp + 0.001f), steep) : Color(1.f, 0.f, -0.001f, steep));
@@ -1448,7 +1600,7 @@ index 9d63f8a..274855a 100644
  				// the normal from the shared surface's slope, so two rivers meeting get the same normals at the join (no seam)
  				st->set_normal(Vector3(-gx, 1.f, -gz).normalized());
  				st->add_vertex(Vector3(wx, surf[i], wz));
-@@ -3822,14 +3927,15 @@ void TerraWeaverPath::build_sim_mesh(const SimJob &p_job, int p_me) {
+@@ -3822,14 +3928,15 @@ void TerraWeaverPath::build_sim_mesh(const SimJob &p_job, int p_me) {
  	}
  	if (count == 0) {
  		UtilityFunctions::push_warning("TerraWeaverPath '", get_name(), "': the simulation left no water (is the river over the terrain, with a channel?). The water is unchanged.");
@@ -1466,7 +1618,7 @@ index 9d63f8a..274855a 100644
  }
  
  // ------------------------------------------------------------------ the live view of a running simulation
-@@ -3956,6 +4062,7 @@ void TerraWeaverPath::update_live_mesh() {
+@@ -3956,6 +4063,7 @@ void TerraWeaverPath::update_live_mesh() {
  			m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a, TypedArray<Array>(), Dictionary(), (BitField<Mesh::ArrayFormat>)fmt);
  			m->surface_set_material(0, surface_material());
  			live_mesh = m;
@@ -1474,27 +1626,42 @@ index 9d63f8a..274855a 100644
  			for (uint64_t id : J.members)
  				if (TerraWeaverPath *p = Object::cast_to<TerraWeaverPath>(UtilityFunctions::instance_from_id((int64_t)id)))
  					if (p->is_inside_tree()) p->show_mesh();
-@@ -4022,6 +4129,19 @@ void TerraWeaverPath::add_obstacles(sc::RiverSim &S, const std::vector<uint8_t>
+@@ -4020,8 +4128,34 @@ void TerraWeaverPath::add_obstacles(sc::RiverSim &S, const std::vector<uint8_t>
+ 	}
+ }
  
++String TerraWeaverPath::get_excavation_conflict() const {
++	if (path_mode != 1 || !carve || river_allow_widening || bank_angle <= 0.f) return String();
++	const PackedVector3Array centerline = get_centerline(1.f);
++	if (centerline.size() < 2) return String();
++	const std::vector<float> offsets = depth_offsets_along((int)centerline.size());
++	const std::vector<float> widths = widths_along((int)centerline.size());
++	const float slope = sc::bank_slope_for_angle(bank_angle);
++	int worst = -1;
++	float worst_difference = 0.05f, limit_at_worst = 0.f;
++	for (int i = 0; i < centerline.size(); ++i) {
++		const float limit = sc::contained_cut_limit(0.5f * widths[i], shoulder_width, slope);
++		const float difference = depth + offsets[i] - limit;
++		if (difference <= worst_difference) continue;
++		worst = i;
++		worst_difference = difference;
++		limit_at_worst = limit;
++	}
++	if (worst < 0) return String();
++	const Vector3 point = centerline[worst];
++	return scatter_tr("At X {x}, Z {z} the requested cut is {depth} m. The manual bank angle and width allow about {limit} m.")
++			.replace("{x}", String::num(point.x, 1)).replace("{z}", String::num(point.z, 1))
++			.replace("{depth}", String::num(depth + offsets[worst], 2)).replace("{limit}", String::num(limit_at_worst, 2));
++}
++
  PackedStringArray TerraWeaverPath::_get_configuration_warnings() const {
  	PackedStringArray w = TerraWeaverArea::_get_configuration_warnings();
-+	if (path_mode == 1 && carve && !river_allow_widening && !bank.empty()) {
-+		const std::vector<float> offsets = depth_offsets_along((int)bank.size());
-+		const float slope = sc::bank_slope_for_angle(sc::river_bank_angle(use_bank_angle()));
-+		for (size_t i = 0; i < bank.size(); i++) {
-+			const BankSample &b = bank[i];
-+			const float limit = sc::contained_cut_limit(b.hw, shoulder_width, slope);
-+			if (depth + offsets[i] <= limit + 0.05f) continue;
-+			w.push_back(scatter_tr("At X {x}, Z {z} the requested cut is {depth} m. This width and bank angle allow about {limit} m. Change the profile or allow excavation beyond the shoulders.")
-+					.replace("{x}", String::num(b.x, 1)).replace("{z}", String::num(b.z, 1))
-+					.replace("{depth}", String::num(depth + offsets[i], 2)).replace("{limit}", String::num(limit, 2)));
-+			break;
-+		}
-+	}
++	const String excavation_conflict = get_excavation_conflict();
++	if (!excavation_conflict.is_empty()) w.push_back(excavation_conflict);
  	if (path_mode == 1 && river_auto_grade && river_grade_conflict)
  		w.push_back(scatter_tr("The requested river grade does not fit the cut limit or fixed endpoints."));
  	if (path_mode == 1 && !river_rapid_mouth && river_mouth_conflict)
-@@ -4039,6 +4159,11 @@ PackedStringArray TerraWeaverPath::_get_configuration_warnings() const {
+@@ -4039,6 +4173,11 @@ PackedStringArray TerraWeaverPath::_get_configuration_warnings() const {
  // Volume settings that mean nothing for a path are hidden (and not saved).
  void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
  	const StringName n = p_property.name;
@@ -1506,7 +1673,7 @@ index 9d63f8a..274855a 100644
  	if (String(n).begins_with("exclusion_")) p_property.usage = PROPERTY_USAGE_NONE;
  	if (path_mode != 1 && String(n).begins_with("river_")) p_property.usage = PROPERTY_USAGE_STORAGE;
  	if (n == StringName("mode") || n == StringName("edge_falloff") || n == StringName("profile") || n == StringName("feather") ||
-@@ -4054,6 +4179,7 @@ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
+@@ -4054,6 +4193,7 @@ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
  	if (n == StringName("smoothing_length") || n == StringName("downhill")) {
  		if (height_mode != 0) p_property.usage = PROPERTY_USAGE_STORAGE;
  	}
@@ -1514,7 +1681,7 @@ index 9d63f8a..274855a 100644
  	if (n == StringName("surface_offset") && height_mode == 1) p_property.usage = PROPERTY_USAGE_STORAGE;
  	if (path_mode != 0 && String(n).begins_with("road_")) p_property.usage = PROPERTY_USAGE_STORAGE;
  	if ((n == StringName("keep_cliffs") || n == StringName("seat_low")) && (height_mode != 0 || path_mode != 1)) p_property.usage = PROPERTY_USAGE_STORAGE;
-@@ -4085,7 +4211,7 @@ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
+@@ -4085,7 +4225,7 @@ void TerraWeaverPath::_validate_property(PropertyInfo &p_property) const {
  	}
  	// P3: the Water group only for water; its colour values only with the Custom preset (the presets fill them)
  	const String ns = String(n);
@@ -1523,7 +1690,7 @@ index 9d63f8a..274855a 100644
  	if (n == StringName("water_debug_view")) p_property.usage = mesh_type == 2 ? PROPERTY_USAGE_EDITOR : PROPERTY_USAGE_NONE; // not saved
  	if ((ns.begins_with("water_absorption_") || n == StringName("water_scatter_color") || n == StringName("water_turbidity")) && water_preset != 6) {
  		p_property.usage = PROPERTY_USAGE_STORAGE;
-@@ -4128,6 +4254,8 @@ void TerraWeaverPath::_bind_methods() {
+@@ -4128,6 +4268,8 @@ void TerraWeaverPath::_bind_methods() {
  	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "river_fit_banks", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "set_river_fit_banks", "get_river_fit_banks");
  	SP_BIND_RANGE(river_source_width, Variant::FLOAT, "0,500,0.1,or_greater,suffix:m")
  	SP_BIND_RANGE(river_mouth_width, Variant::FLOAT, "0,500,0.1,or_greater,suffix:m")
@@ -1532,7 +1699,7 @@ index 9d63f8a..274855a 100644
  	SP_BIND_RANGE(river_target_fill, Variant::FLOAT, "-1,1,0.01")
  	SP_BIND(river_auto_grade, Variant::BOOL)
  	SP_BIND_RANGE(river_min_grade, Variant::FLOAT, "0,5,0.01,suffix:%")
-@@ -4296,6 +4424,13 @@ void TerraWeaverPath::_bind_methods() {
+@@ -4296,6 +4438,13 @@ void TerraWeaverPath::_bind_methods() {
  	ClassDB::bind_method(D_METHOD("set_point_flow_speed", "index", "speed"), &TerraWeaverPath::set_point_flow_speed);
  	ClassDB::bind_method(D_METHOD("get_live_mesh"), &TerraWeaverPath::get_live_mesh);
  	ClassDB::bind_method(D_METHOD("reverse_path"), &TerraWeaverPath::reverse_path);
@@ -1546,7 +1713,7 @@ index 9d63f8a..274855a 100644
  	ADD_GROUP("Live interaction", "live_");
  	SP_BIND(live_in_editor, Variant::BOOL)
  	SP_BIND(live_group, Variant::STRING_NAME)
-@@ -4345,9 +4480,12 @@ void TerraWeaverPath::_bind_methods() {
+@@ -4345,9 +4494,12 @@ void TerraWeaverPath::_bind_methods() {
  	ClassDB::bind_method(D_METHOD("get_spray_stats"), &TerraWeaverPath::get_spray_stats);
  	ADD_SIGNAL(MethodInfo("water_entered", PropertyInfo(Variant::OBJECT, "body", PROPERTY_HINT_NODE_TYPE, "Node3D"), PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::FLOAT, "speed")));
  	ADD_SIGNAL(MethodInfo("water_exited", PropertyInfo(Variant::OBJECT, "body", PROPERTY_HINT_NODE_TYPE, "Node3D"), PropertyInfo(Variant::VECTOR3, "position"), PropertyInfo(Variant::FLOAT, "speed")));
@@ -1562,7 +1729,7 @@ index 9d63f8a..274855a 100644
  	ClassDB::bind_method(D_METHOD("get_sim_quality"), &TerraWeaverPath::get_sim_quality);
  	ADD_PROPERTY(PropertyInfo(Variant::INT, "sim_quality", PROPERTY_HINT_ENUM, "Draft,Normal,High"), "set_sim_quality", "get_sim_quality");
 diff --git a/src/terrain_path.h b/src/terrain_path.h
-index acc7eb5..aeefc9f 100644
+index acc7eb5..7a6d06f 100644
 --- a/src/terrain_path.h
 +++ b/src/terrain_path.h
 @@ -102,6 +102,8 @@ private:
@@ -1639,7 +1806,15 @@ index acc7eb5..aeefc9f 100644
  	SP_WATER_PROP(float, water_flow_speed)
  	SP_WATER_PROP(float, water_flow_turn)
  	SP_WATER_PROP(float, water_wave_strength)
-@@ -724,7 +742,7 @@ public:
+@@ -686,6 +704,7 @@ public:
+ 	Callable get_btn_simulate() const { return Callable(const_cast<TerraWeaverPath *>(this), "start_simulation"); }
+ 	Callable get_btn_cancel_sim() const { return Callable(const_cast<TerraWeaverPath *>(this), "cancel_simulation"); }
+ 	Callable get_btn_clear_sim() const { return Callable(const_cast<TerraWeaverPath *>(this), "clear_simulation"); }
++	String get_excavation_conflict() const;
+ 	PackedStringArray _get_configuration_warnings() const override;
+ 	~TerraWeaverPath();
+ 
+@@ -724,7 +743,7 @@ public:
  	// Metres to add to point p_index's width offset so its water sits 15 cm below the banks (simulated water only: a
  	// wider channel carries the same water lower). 0 when it already fits or there is no simulation.
  	float suggest_widen(int p_index) const;
@@ -1648,7 +1823,7 @@ index acc7eb5..aeefc9f 100644
  	float suggest_water_level() const;
  	bool uses_simulated_levels() const { return sim_active && !sim_stale && sim_levels.size() > 0; }
  	Callable get_btn_rebuild_mesh() const { return Callable(const_cast<TerraWeaverPath *>(this), "rebuild_surface_mesh"); }
-@@ -752,6 +770,7 @@ public:
+@@ -752,6 +771,7 @@ public:
  	PackedFloat32Array get_point_depth_offsets() const { return point_depth_offsets; }
  	// The points' depth offsets blended along the line (same samples as get_centerline with p_count points).
  	std::vector<float> depth_offsets_along(int p_count) const;
@@ -1657,7 +1832,7 @@ index acc7eb5..aeefc9f 100644
  	// deeper water, not lower water). Same samples as get_centerline with p_count points.
  	std::vector<float> bed_offsets_along(int p_count) const;
 diff --git a/src/terrain_scatter.cpp b/src/terrain_scatter.cpp
-index cf2933b..8135e95 100644
+index cf2933b..56eb08e 100644
 --- a/src/terrain_scatter.cpp
 +++ b/src/terrain_scatter.cpp
 @@ -204,6 +204,7 @@ void TerraWeaverWorld::_ready() {
@@ -1668,7 +1843,17 @@ index cf2933b..8135e95 100644
  	refresh_all_warnings();
  	if (scatter_on_ready && !Engine::get_singleton()->is_editor_hint()) {
  		call_deferred("scatter_all");
-@@ -3094,8 +3095,100 @@ void TerraWeaverWorld::clear_area(const AABB &p_area) {
+@@ -2037,7 +2038,8 @@ bool build_path_def(const TerraWeaverPath *p_path, const sc::TerrainView *p_terr
+ 	r_def.step_reach = unstepped.empty() ? -1.f : p_path->get_step_width();
+ 	const float angle = r_def.river ? sc::river_bank_angle(p_path->use_bank_angle()) : p_path->use_bank_angle();
+ 	if (r_def.river && !p_path->get_river_allow_widening()) {
+-		r_def.contained_bank_slope = sc::bank_slope_for_angle(angle);
++		// Automatic banks keep the requested cut inside the existing footprint.
++		r_def.contained_bank_slope = p_path->use_bank_angle() > 0.f ? sc::bank_slope_for_angle(angle) : INFINITY;
+ 	} else if (angle > 0.f) {
+ 		r_def.bank_slope = sc::bank_slope_for_angle(angle);
+ 		r_def.slope_reach = p_path->get_slope_reach();
+@@ -3094,8 +3096,100 @@ void TerraWeaverWorld::clear_area(const AABB &p_area) {
  	flush_touched(terrain);
  }
  
@@ -1769,7 +1954,7 @@ index cf2933b..8135e95 100644
  	const Vector3 edited_end = p_area.position + p_area.size;
  	auto overlaps_edit = [&](const AABB &bounds, float margin) {
  		const Vector3 end = bounds.position + bounds.size;
-@@ -4109,6 +4202,7 @@ void TerraWeaverWorld::_apply_undo_snapshot(int64_t p_id, bool p_use_after) {
+@@ -4109,6 +4203,7 @@ void TerraWeaverWorld::_apply_undo_snapshot(int64_t p_id, bool p_use_after) {
  	save_delta();
  	save_paint();
  	save_color();
@@ -1777,7 +1962,7 @@ index cf2933b..8135e95 100644
  	for (TerraWeaverPath *p : find_paths()) // E1: the meshes follow the restored terrain
  		if (p->get_mesh_type() != 0 || p->get_surface_mesh().is_valid()) p->rebuild_surface_mesh();
  	request_viewport_redraw();
-@@ -4419,6 +4513,7 @@ void TerraWeaverWorld::flush_heights(Object *p_terrain, bool p_live) {
+@@ -4419,6 +4514,7 @@ void TerraWeaverWorld::flush_heights(Object *p_terrain, bool p_live) {
  		if (p_live) return; // E1: the height range and the collision follow when the stroke ends
  		data->call("calc_height_range", false);
  		update_collision(p_terrain, locs);
@@ -1785,7 +1970,7 @@ index cf2933b..8135e95 100644
  	}
  }
  
-@@ -4961,9 +5056,6 @@ void TerraWeaverWorld::_bind_methods() {
+@@ -4961,9 +5057,6 @@ void TerraWeaverWorld::_bind_methods() {
  	ClassDB::bind_method(D_METHOD("set_default_road_texture", "value"), &TerraWeaverWorld::set_default_road_texture);
  	ClassDB::bind_method(D_METHOD("get_default_road_texture"), &TerraWeaverWorld::get_default_road_texture);
  	ADD_PROPERTY(PropertyInfo(Variant::INT, "default_road_texture", PROPERTY_HINT_RANGE, "-1,31,1"), "set_default_road_texture", "get_default_road_texture");
@@ -1827,10 +2012,10 @@ index 683541f..8c85023 100644
  	String get_saved_scene() const { return saved_scene; }
  	void set_scatter_uid(const String &v) { scatter_uid = v; }
 diff --git a/tests/core_test.cpp b/tests/core_test.cpp
-index 7c55df4..cee00d4 100644
+index 7c55df4..d8b9f29 100644
 --- a/tests/core_test.cpp
 +++ b/tests/core_test.cpp
-@@ -180,7 +180,7 @@ static void test_river_profiles_and_exclusions() {
+@@ -180,13 +180,27 @@ static void test_river_profiles_and_exclusions() {
  	field.paths = { river };
  	field.build();
  	float before = field.carve(50.f, 0.f, 20.f, hits);
@@ -1839,7 +2024,27 @@ index 7c55df4..cee00d4 100644
  	for (int i = 1; i <= 80; ++i) {
  		const float after = field.carve(50.f, 0.1f * i, 20.f, hits);
  		CHECK(std::fabs(after - before) <= 0.1f * river.contained_bank_slope + 0.001f, "bank slope stays inside the authored limit");
-@@ -2142,8 +2142,8 @@ int main() {
+ 		before = after;
+ 	}
+ 	CHECK(field.carve(50.f, 8.1f, 20.f, hits) == 0.f, "contained banks do not excavate outside the shoulders");
++	{
++		sc::PathDef automatic = river;
++		automatic.depth = 10.f;
++		automatic.contained_bank_slope = INFINITY;
++		automatic.contained_flat_bed = true;
++		for (auto &point : automatic.s) point.hw = 10.f;
++		sc::PathField auto_field;
++		auto_field.paths = { automatic };
++		auto_field.build();
++		CHECK(std::fabs(auto_field.carve(50.f, 0.f, 20.f, hits) + 10.f) < 0.001f,
++				"automatic banks honor a ten-metre cut in a twenty-metre river");
++		CHECK(auto_field.carve(50.f, 13.1f, 20.f, hits) == 0.f,
++				"automatic banks keep the excavation inside the existing shoulders");
++	}
+ 	CHECK(sc::river_bank_angle(0.f) == 40.f, "zero river bank angle uses a bounded default");
+ 	river.contained_bank_slope = sc::bank_slope_for_angle(sc::river_bank_angle(0.f));
+ 	river.depth = 1.5f;
+@@ -2142,8 +2156,8 @@ int main() {
  	{
  		const uint32_t white = 0x80FFFFFFu; // neutral: white tint, alpha 0.5 (no roughness change)
  		const uint32_t w1 = wet_color(white, 1.f), wh = wet_color(white, 0.5f);
@@ -1850,7 +2055,7 @@ index 7c55df4..cee00d4 100644
  		CHECK((wet_color(0x10FFFFFFu, 1.f) >> 24) == 0x10u, "wetness: ground already painted wetter keeps its wetness");
  		// apply_values: wetness over a sculpt colour, and taken back
  		std::vector<uint32_t> cur(1024, white);
-@@ -3805,6 +3805,8 @@ int main() {
+@@ -3805,6 +3819,8 @@ int main() {
  		const std::vector<float> capped = pond_levels(own, { 1e30f, 1e30f, 1.4f, 1e30f, 1e30f });
  		CHECK(pond[2] == 1.8f && pond[1] == 2.f && pond[0] == 3.f, "fixed water: a dip fills to its outlet, own levels above stay");
  		CHECK(capped[2] == 1.4f, "fixed water: a pond never rises over its lower bank");
