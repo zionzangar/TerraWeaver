@@ -812,7 +812,7 @@ index b8bd5f2..14074e6 100644
  	void cancel_route();
  	void finish_route();
 diff --git a/src/scatter_inspector.cpp b/src/scatter_inspector.cpp
-index f1f4257..8a733da 100644
+index f1f4257..8fa6348 100644
 --- a/src/scatter_inspector.cpp
 +++ b/src/scatter_inspector.cpp
 @@ -402,10 +402,32 @@ void ScatterAssetPicker::rebuild_buttons(Object *p_assets, int p_count) {
@@ -850,6 +850,34 @@ index f1f4257..8a733da 100644
  	}
  	if (p_force_rebuild || sig != asset_signature) {
  		asset_signature = sig;
+@@ -601,7 +623,26 @@ void ScatterInspectorPlugin::_parse_begin(Object *p_object) {
+ }
+ 
+ bool ScatterInspectorPlugin::_parse_property(Object *p_object, Variant::Type p_type, const String &p_name, PropertyHint p_hint_type, const String &p_hint_string, BitField<PropertyUsageFlags> p_usage_flags, bool p_wide) {
+-	if (Object::cast_to<TerraWeaverWorld>(p_object)) return false;
++	if (Object::cast_to<TerraWeaverWorld>(p_object)) {
++		if (p_type != Variant::CALLABLE || p_hint_type != PROPERTY_HINT_TOOL_BUTTON) return false;
++		const Callable action = p_object->get(StringName(p_name));
++		if (!action.is_valid()) return false;
++		Button *button = memnew(Button);
++		button->set_text(scatter_tr(p_hint_string.get_slice(",", 0)));
++		button->set_h_size_flags(Control::SIZE_SHRINK_CENTER);
++		button->set_disabled((p_usage_flags & PROPERTY_USAGE_READ_ONLY) != 0);
++		const StringName icon(p_hint_string.get_slice(",", 1));
++		EditorInterface *editor = EditorInterface::get_singleton();
++		const Ref<Theme> theme = editor ? editor->get_editor_theme() : Ref<Theme>();
++		if (theme.is_valid() && theme->has_icon(icon, "EditorIcons"))
++			button->set_button_icon(theme->get_icon(icon, "EditorIcons"));
++		const String tip = String("property_tip:TerraWeaverWorld.") + p_name;
++		const String translated_tip = scatter_tr(tip);
++		if (translated_tip != tip) button->set_tooltip_text(translated_tip);
++		button->connect("pressed", action);
++		add_custom_control(button);
++		return true;
++	}
+ 	if (Object::cast_to<TerraWeaverProfile>(p_object)) {
+ 		if (p_name != "layers") return false;
+ 		add_property_editor(p_name, memnew(ScatterLayerList)); // B5c
 diff --git a/src/scatter_inspector.h b/src/scatter_inspector.h
 index d1b1f70..7d03427 100644
 --- a/src/scatter_inspector.h
